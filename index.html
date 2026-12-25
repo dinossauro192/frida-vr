@@ -95,7 +95,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>O equipamento</h3>
     <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 80, mede também descargas parciais.</p>
     <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do frida (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm, na configuração ao sair da maleta: flange amarela larga com dois terminais prateados no topo, ponte vermelha entre eles e cabo vermelho descendo até o borne de terra frontal.</p>
-    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, conjunto de conexão AT com adaptador e conjunto de cabos de conexão soltos sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com três terminações, TCs, barra de terra e pontos de ensaio identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Próxima parte do simulador: a sequência de ligação passo a passo do conjunto BAUR nos pontos de ensaio do cubículo.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, e conjunto de cabos de conexão solto sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com três terminações, TCs, barra de terra e pontos de ensaio identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Próxima parte do simulador: a sequência de ligação passo a passo do conjunto BAUR nos pontos de ensaio do cubículo.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -1242,10 +1242,10 @@ mala1G.position.set(-2.57,0,1.03); mala1G.rotation.y=0.28; scene.add(mala1G);
 });
 /* mala 2: 627 x 497 x 303 mm — acessórios */
 var mala2G=transportCase(0.627,0.303,0.497,'MALA 2 — Acessórios',
-  ['Calibrador cali','Conjunto de conexão AT','Conjunto de cabos']);
+  ['Calibrador cali','Conjunto de cabos']);
 mala2G.position.set(1.47,0,1.05); mala2G.rotation.y=-0.28; scene.add(mala2G);
 
-/* conjunto de conexão AT com adaptador: cabo enrolado + adaptador metálico */
+/* bobinas de cabos soltos sobre a bancada */
 function cableCoil(radius,tube,material,x,y,z,parent,turns){
   var coil=new THREE.Group(); coil.position.set(x,y,z); parent.add(coil);
   for(var i=0;i<(turns||3);i++){
@@ -1255,15 +1255,6 @@ function cableCoil(radius,tube,material,x,y,z,parent,turns){
   }
   return coil;
 }
-var conjAtG=new THREE.Group(); conjAtG.position.set(-0.55,0,0.75); scene.add(conjAtG);
-cableCoil(0.105,0.011,M.redCable,1.28,BENCH_Y,0.30,conjAtG,3);
-var adapter=new THREE.Group(); adapter.position.set(1.28,BENCH_Y+0.075,0.30);
-adapter.rotation.z=0.5; conjAtG.add(adapter);
-cyl(0.020,0.026,0.07,M.darkSteel,0,0,0,adapter,24);
-cyl(0.013,0.020,0.055,M.steel,0,0.06,0,adapter,24);
-cyl(0.008,0.008,0.035,brass,0,0.105,0,adapter,16);
-var conjAtTail=blackCable([[1.38,BENCH_Y+0.02,0.36],[1.44,BENCH_Y+0.01,0.18],[1.40,BENCH_Y+0.03,0.02]],conjAtG);
-
 /* conjunto de cabos de conexão: bobinas preta e verde/amarela com conectores */
 var cabosG=new THREE.Group(); cabosG.position.set(-0.55,0,0.75); scene.add(cabosG);
 cableCoil(0.095,0.009,M.rubber,-1.30,BENCH_Y,0.34,cabosG,3);
@@ -1457,8 +1448,7 @@ registerPart('pb-3-laptop','Power Box 3 — Porta Laptop','Porta 3 do manual: po
 registerPart('pb-4-pd','Power Box 4 — Porta PD Detector (PoE)','Porta 4 do manual: porta PD Detector (conector Ethernet redondo metálico). Liga a unidade de medição de DP do PD-TaD 80 à Power Box pelo cabo PoE (Power over Ethernet), que alimenta o PD-TaD 80 e transmite os dados de medição.',pbPort4G,new THREE.Vector3(0.245,BENCH_Y+0.20,0.46));
 registerPart('pb-5-saidas','Power Box 5 — Saídas p/ frida e laptop','Portas 5 do manual: três tomadas IEC de alimentação do sistema (texto “Σ < Imax 16 A”), para ligar o gerador de alta tensão VLF (o frida) e o laptop na alimentação fornecida pela Power Box. Corrente máxima total de 16 A.',pbPort5G,new THREE.Vector3(0.20,BENCH_Y+0.17,0.48));
 registerPart('mala1','Mala 1 — transporte do PD-TaD 80','Mala de transporte 1, de 800 × 581 × 482 mm, no chão ao lado da bancada: guarda o acoplamento AT com a unidade de medição integrada e o filtro HF, as cantoneiras de fixação (sobre a mala, nesta cena) e a Power Box.',mala1G,new THREE.Vector3(-2.02,0.72,0.45));
-registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali (nesta cena ele está sobre a bancada, perto do PD-TaD 80, com os cabos soltos), conjunto de conexão AT com adaptador e conjunto de cabos de conexão, que estão soltos sobre a bancada.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
-registerPart('conjunto-at','Conjunto de conexão AT + adaptador','Conjunto de conexão de alta tensão com adaptador, da mala de acessórios: cabo enrolado e adaptador metálico sobre a bancada. A ordem de ligação será montada na próxima parte — aqui é só reconhecimento.',conjAtG,new THREE.Vector3(1.28,BENCH_Y+0.30,0.36));
+registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali (nesta cena ele está sobre a bancada, perto do PD-TaD 80, com os cabos soltos), e conjunto de cabos de conexão, que está solto sobre a bancada.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
 registerPart('cabos-conexao','Conjunto de cabos de conexão','Conjunto de cabos de conexão da mala de acessórios: bobinas de cabo preto e verde/amarelo com conectores, soltas sobre a bancada e sem nada plugado — são os cabos que você vai conectar (inclusive na Power Box) na etapa de ligação.',cabosG,new THREE.Vector3(-1.20,BENCH_Y+0.26,0.46));
 registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e o Software 4 BAUR (acompanha bolsa no escopo): abas Teste e Diagnóstico, sequência do ensaio, gráfico PRPD das descargas parciais e localização das DP ao longo do cabo. Ainda sem cabo conectado nesta cena: na etapa de ligação ele se conecta à Power Box por Ethernet, com separação galvânica da unidade de DP.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
 registerPart('cali-corpo','Calibrador cali — Corpo do aparelho','Calibrador de descargas parciais cali da BAUR, aparelho de mão de 78 × 135,5 × 37 mm e ~500 g: corpo prateado/metálico com proteções de borracha verde-limão nos cantos e bordas, painel frontal cinza escuro e bolsa de transporte embaixo, sobre a bancada perto do PD-TaD 80. Ele calibra o conjunto de medição de DP antes do ensaio, conforme a IEC 60270, injetando pulsos de carga conhecida — a sequência de calibração entra na etapa de testes, aqui é reconhecimento do equipamento.',caliBodyG,new THREE.Vector3(-0.60,BENCH_Y+0.13,0.34));
@@ -1868,7 +1858,7 @@ var PART_GROUPS=[
   ]},
   {title:'ACESSÓRIOS',sub:'Malas, notebook e cabos soltos',sections:[
     {title:'Transporte e conexão',
-     ids:['mala1','mala2','conjunto-at','cabos-conexao','pd-notebook']}
+     ids:['mala1','mala2','cabos-conexao','pd-notebook']}
   ]}
 ];
 var partEquip={};
