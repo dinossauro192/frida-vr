@@ -365,11 +365,11 @@ function neighborCubicle(x,label,accent){
       box(0.03,0.09,0.03,envMat.seam,hx,sec[0]-sec[1]/3,0.73,g);
     });
   });
-  box(0.30,0.34,0.02,mat(0x9fc4d8,0.15,0.4),-0.12,1.34,0.74,g); /* janela */
-  box(0.26,0.20,0.05,envMat.dark,0.16,1.92,0.74,g);             /* relé */
-  var rs=box(0.20,0.12,0.01,mat(0x9fd8e8,0.2,0.2),0.16,1.94,0.77,g); rs.castShadow=false;
-  [-0.24,-0.13,-0.02].forEach(function(bx,i){
-    var lamp=cyl(0.022,0.022,0.025,[M.red,M.green,M.yellow][i],bx,1.98,0.74,g,14);
+  box(0.30,0.34,0.02,mat(0x9fc4d8,0.15,0.4),-0.12,1.30,0.74,g); /* janela */
+  box(0.24,0.18,0.05,envMat.dark,0.14,1.88,0.74,g);             /* relé */
+  var rs=box(0.18,0.11,0.01,mat(0x9fd8e8,0.2,0.2),0.14,1.90,0.77,g); rs.castShadow=false;
+  [-0.26,-0.17,-0.08].forEach(function(bx,i){
+    var lamp=cyl(0.022,0.022,0.025,[M.red,M.green,M.yellow][i],bx,1.92,0.74,g,14);
     lamp.rotation.x=Math.PI/2;
   });
   for(var v=0;v<5;v++) box(0.5,0.018,0.015,envMat.seam,0,0.24+v*0.055,0.74,g); /* ventilação */
@@ -377,9 +377,9 @@ function neighborCubicle(x,label,accent){
     gg.fillStyle=accent;gg.fillRect(0,0,18,h);
     gg.fillStyle='#fff';gg.font='700 40px system-ui,sans-serif';gg.textAlign='center';
     gg.fillText(label,w/2+8,60);});
-  var plate=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.14),
+  var plate=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.11),
     new THREE.MeshStandardMaterial({map:t,roughness:0.55}));
-  plate.position.set(0,2.13,0.735); g.add(plate);
+  plate.position.set(0,2.10,0.735); g.add(plate);
   return g;
 }
 neighborCubicle(1.68,'Q-01 · ENTRADA','#c8102e');
@@ -1534,9 +1534,8 @@ box(CUB.w-0.06,0.86,0.025,cubMat.inner,0,0.51,-CUB.d/2+0.04,cubShellG);
 [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s){
   box(0.045,CUB.h,0.045,cubMat.shellDark,s[0]*(CUB.w/2-0.022),CUB.h/2,s[1]*(CUB.d/2-0.022),cubShellG);
 });
-/* plaqueta frontal superior e aviso */
-textPlane('13,8 kV · METAL-CLAD',0.52,0.07,'#26313d','#f2c230',cubShellG,0,2.13,CUB.d/2+0.002);
-textPlane('⚡ RISCO DE CHOQUE',0.34,0.06,'#f2c230','#14202e',cubShellG,0,0.885,CUB.d/2+0.002);
+/* plaqueta de identificação no topo da carcaça, acima da porta de BT */
+textPlane('Q-03 · 13,8 kV',0.40,0.045,'#26313d','#f2c230',cubShellG,-0.02,2.185,CUB.d/2+0.002);
 
 /* ----- 1. compartimento de barramentos (topo/traseira) ----- */
 var cubBusG=new THREE.Group(); cubicle.add(cubBusG);
@@ -1615,27 +1614,27 @@ var mechTex=canvasTex(1024,560,function(g,w,h){
   g.fillStyle='#c3c9d1'; g.fillRect(0,0,w,h);
   g.strokeStyle='#7c858f'; g.lineWidth=8; g.strokeRect(12,12,w-24,h-24);
   g.fillStyle='#26313d'; g.textAlign='center';
-  g.font='700 54px system-ui,sans-serif'; g.fillText('DISJUNTOR A VÁCUO',w/2,84);
-  g.font='600 38px system-ui,sans-serif'; g.fillText('13,8 kV · tripolar extraível',w/2,140);
-  g.fillStyle='#1c8a4d'; g.beginPath(); g.arc(300,250,58,0,7); g.fill();
-  g.fillStyle='#fff'; g.font='700 64px system-ui,sans-serif'; g.fillText('I',300,272);
-  g.fillStyle='#c8102e'; g.beginPath(); g.arc(724,250,58,0,7); g.fill();
-  g.fillStyle='#fff'; g.fillText('O',724,272);
-  g.fillStyle='#26313d'; g.font='600 34px system-ui,sans-serif';
-  g.fillText('LIGADO',300,352); g.fillText('DESLIGADO',724,352);
-  g.fillStyle='#eef1f4'; g.fillRect(392,400,240,74);
-  g.strokeStyle='#26313d'; g.strokeRect(392,400,240,74);
-  g.fillStyle='#26313d'; g.font='700 52px monospace'; g.fillText('001247',512,452);
-  g.font='600 30px system-ui,sans-serif'; g.fillText('operações',512,512);
+  g.font='700 68px system-ui,sans-serif'; g.fillText('DISJUNTOR A VÁCUO',w/2,96);
+  g.font='600 42px system-ui,sans-serif'; g.fillText('13,8 kV · tripolar extraível',w/2,158);
+  g.fillStyle='#1c8a4d'; g.beginPath(); g.arc(290,268,66,0,7); g.fill();
+  g.fillStyle='#fff'; g.font='700 76px system-ui,sans-serif'; g.fillText('I',290,294);
+  g.fillStyle='#c8102e'; g.beginPath(); g.arc(734,268,66,0,7); g.fill();
+  g.fillStyle='#fff'; g.fillText('O',734,294);
+  g.fillStyle='#26313d'; g.font='700 42px system-ui,sans-serif';
+  g.fillText('LIGADO',290,386); g.fillText('DESLIGADO',734,386);
+  g.fillStyle='#eef1f4'; g.fillRect(372,420,280,84);
+  g.strokeStyle='#26313d'; g.lineWidth=5; g.strokeRect(372,420,280,84);
+  g.fillStyle='#26313d'; g.font='700 60px monospace'; g.fillText('001247',512,480);
+  g.font='600 34px system-ui,sans-serif'; g.fillText('operações',512,540);
 });
 var mechFace=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.31),
   new THREE.MeshStandardMaterial({map:mechTex,roughness:0.5,metalness:0.2}));
-mechFace.position.set(0,1.20,0.412); cubBreakerG.add(mechFace);
-var crankG=new THREE.Group(); crankG.position.set(0.24,1.04,0.43); cubBreakerG.add(crankG);
-cyl(0.018,0.018,0.07,M.darkSteel,0,0,0.02,crankG,16).rotation.x=Math.PI/2;
-box(0.025,0.16,0.025,M.darkSteel,0,-0.07,0.06,crankG);
-cyl(0.016,0.016,0.09,M.black,0,-0.15,0.10,crankG,16).rotation.x=Math.PI/2;
-textPlane('EXTRAÇÃO',0.16,0.04,'#26313d','#ffffff',cubBreakerG,-0.18,1.04,0.415);
+mechFace.position.set(0,1.21,0.412); cubBreakerG.add(mechFace);
+var crankG=new THREE.Group(); crankG.position.set(0.24,1.06,0.40); cubBreakerG.add(crankG);
+cyl(0.018,0.018,0.06,M.darkSteel,0,0,0.015,crankG,16).rotation.x=Math.PI/2;
+box(0.025,0.13,0.025,M.darkSteel,0,-0.055,0.05,crankG);
+cyl(0.016,0.016,0.07,M.black,0,-0.12,0.05,crankG,16).rotation.x=Math.PI/2;
+textPlane('EXTRAÇÃO',0.17,0.038,'#26313d','#ffffff',cubBreakerG,-0.17,0.995,0.415);
 
 /* ----- 3. compartimento de cabos ----- */
 var cubCableG=new THREE.Group(); cubicle.add(cubCableG);
@@ -1684,7 +1683,7 @@ textPlane('BORNES BT',0.24,0.05,'#26313d','#ffffff',cubLvInnerG,0,1.90,0.325);
 });
 
 /* ----- portas articuladas (abrem individualmente) ----- */
-function makeDoor(y0,y1,label){
+function makeDoor(y0,y1,label,labelY,labelW,labelX){
   var pivot=new THREE.Group(); pivot.position.set(-CUB.w/2+0.03,y0,CUB.d/2); cubicle.add(pivot);
   var g=new THREE.Group(); pivot.add(g);
   var h=y1-y0;
@@ -1694,18 +1693,23 @@ function makeDoor(y0,y1,label){
   [0.12,h-0.12].forEach(function(hy){
     cyl(0.016,0.016,0.09,M.darkSteel,0,hy,0.015,g,14);
   });
-  rbox(0.035,0.16,0.035,0.008,M.black,CUB.w-0.16,h/2,0.05,g);
-  cyl(0.02,0.02,0.03,M.steel,CUB.w-0.16,h/2+0.13,0.04,g,16).rotation.x=Math.PI/2;
-  if(label) textPlane(label,0.42,0.06,'#26313d','#ffffff',g,(CUB.w-0.06)/2,h-0.09,0.032);
+  rbox(0.035,0.16,0.035,0.008,M.black,CUB.w-0.14,h/2,0.05,g);
+  cyl(0.02,0.02,0.03,M.steel,CUB.w-0.14,h/2+0.13,0.04,g,16).rotation.x=Math.PI/2;
+  if(label) textPlane(label,labelW||0.40,0.052,'#26313d','#ffffff',g,
+    labelX||(CUB.w-0.06)/2,labelY||(h-0.07),0.032);
   return {pivot:pivot,g:g,h:h};
 }
-var doorLv=makeDoor(1.74,2.18,'BAIXA TENSÃO');
-var doorBreaker=makeDoor(0.96,1.72,'DISJUNTOR');
-var doorCable=makeDoor(0.10,0.94,'CABOS');
+var doorLv=makeDoor(1.74,2.18,'BAIXA TENSÃO',0.398,0.44,0.32);
+var doorBreaker=makeDoor(0.96,1.72,'DISJUNTOR',0.695,0.36,0.34);
+var doorCable=makeDoor(0.10,0.94,'CABOS',0.78,0.30,0.34);
+/* aviso de risco na porta de cabos, em área livre abaixo da etiqueta */
+textPlane('⚡ RISCO DE CHOQUE',0.34,0.055,'#f2c230','#14202e',doorCable.g,0.34,0.64,0.032);
 /* janela de inspeção na porta do disjuntor */
-rbox(0.44,0.34,0.012,0.006,cubMat.glass,0.37,0.44,0.032,doorBreaker.g);
-box(0.48,0.03,0.016,cubMat.shellDark,0.37,0.625,0.032,doorBreaker.g);
-box(0.48,0.03,0.016,cubMat.shellDark,0.37,0.255,0.032,doorBreaker.g);
+rbox(0.40,0.28,0.012,0.006,cubMat.glass,0.34,0.46,0.032,doorBreaker.g);
+box(0.44,0.03,0.016,cubMat.shellDark,0.34,0.615,0.032,doorBreaker.g);
+box(0.44,0.03,0.016,cubMat.shellDark,0.34,0.305,0.032,doorBreaker.g);
+box(0.03,0.34,0.016,cubMat.shellDark,0.125,0.46,0.032,doorBreaker.g);
+box(0.03,0.34,0.016,cubMat.shellDark,0.555,0.46,0.032,doorBreaker.g);
 /* porta traseira do compartimento de barramentos */
 var doorBusPivot=new THREE.Group(); doorBusPivot.position.set(-CUB.w/2+0.03,1.74,-CUB.d/2); cubicle.add(doorBusPivot);
 var doorBusG=new THREE.Group(); doorBusPivot.add(doorBusG);
@@ -1715,40 +1719,40 @@ rbox(0.035,0.14,0.035,0.008,M.black,CUB.w-0.16,0.20,-0.05,doorBusG);
 
 /* relé e comandos na porta de BT */
 var relayG=new THREE.Group(); doorLv.g.add(relayG);
-rbox(0.30,0.24,0.05,0.01,cubMat.relay,0.24,0.24,0.045,relayG);
+rbox(0.30,0.23,0.05,0.01,cubMat.relay,0.19,0.205,0.045,relayG);
 var relayTex=canvasTex(512,400,function(g,w,h){
   g.fillStyle='#22282f'; g.fillRect(0,0,w,h);
   g.fillStyle='#0d2b26'; g.fillRect(36,36,w-72,150);
   g.strokeStyle='#35b6dd'; g.lineWidth=4; g.strokeRect(36,36,w-72,150);
-  g.fillStyle='#7fe3c3'; g.textAlign='left'; g.font='700 44px monospace';
-  g.fillText('13,8 kV',58,102);
-  g.font='600 36px monospace'; g.fillText('I= 0 A  f=60Hz',58,156);
-  g.fillStyle='#eef4fa'; g.font='700 40px system-ui,sans-serif'; g.textAlign='center';
-  g.fillText('RELÉ DE PROTEÇÃO',w/2,246);
-  g.font='500 30px system-ui,sans-serif'; g.fillStyle='#9db0c2';
-  g.fillText('sobrecorrente · terra',w/2,290);
+  g.fillStyle='#7fe3c3'; g.textAlign='center'; g.font='700 62px monospace';
+  g.fillText('13,8 kV',w/2,112);
+  g.font='600 40px monospace'; g.fillText('I=0 A · 60 Hz',w/2,164);
+  g.fillStyle='#eef4fa'; g.font='700 46px system-ui,sans-serif';
+  g.fillText('RELÉ DE PROTEÇÃO',w/2,252);
+  g.font='500 32px system-ui,sans-serif'; g.fillStyle='#9db0c2';
+  g.fillText('sobrecorrente · terra',w/2,294);
   for(var i=0;i<4;i++){
     g.fillStyle='#3a424c'; g.beginPath(); g.roundRect(56+i*108,318,84,52,10); g.fill();
     g.fillStyle='#eef4fa'; g.font='700 34px system-ui,sans-serif';
     g.fillText(['◀','▲','▼','▶'][i],98+i*108,356);
   }
 });
-var relayFace=new THREE.Mesh(new THREE.PlaneGeometry(0.27,0.21),
+var relayFace=new THREE.Mesh(new THREE.PlaneGeometry(0.27,0.20),
   new THREE.MeshStandardMaterial({map:relayTex,roughness:0.4,metalness:0.2}));
-relayFace.position.set(0.24,0.24,0.072); relayG.add(relayFace);
+relayFace.position.set(0.19,0.205,0.072); relayG.add(relayFace);
 /* sinaleiros e comandos */
 var cubSignalG=new THREE.Group(); doorLv.g.add(cubSignalG);
-[['LIGADO',0xc8102e,0.52],['DESLIGADO',0x1c8a4d,0.60],['MOLA',0xf2c230,0.68]].forEach(function(s){
-  cyl(0.022,0.026,0.03,mat(s[1],0.35,0.1),s[2],0.34,0.04,cubSignalG,18).rotation.x=Math.PI/2;
-  textPlane(s[0],0.11,0.032,'#26313d','#ffffff',cubSignalG,s[2],0.285,0.032);
+[['LIGADO',0xc8102e,0.315],['DESLIGADO',0x1c8a4d,0.265],['MOLA',0xf2c230,0.215]].forEach(function(s){
+  cyl(0.020,0.024,0.03,mat(s[1],0.35,0.1),0.42,s[2],0.04,cubSignalG,18).rotation.x=Math.PI/2;
+  textPlane(s[0],0.15,0.034,'#26313d','#ffffff',cubSignalG,0.525,s[2],0.032);
 });
-[['LIGA',0x1c8a4d,0.52],['DESLIGA',0xc8102e,0.63]].forEach(function(s){
-  cyl(0.028,0.032,0.035,mat(s[1],0.4,0.1),s[2],0.17,0.045,cubSignalG,20).rotation.x=Math.PI/2;
-  textPlane(s[0],0.12,0.034,'#26313d','#ffffff',cubSignalG,s[2],0.115,0.032);
+[['LIGA',0x1c8a4d,0.45],['DESLIGA',0xc8102e,0.56]].forEach(function(s){
+  cyl(0.026,0.030,0.035,mat(s[1],0.4,0.1),s[2],0.145,0.045,cubSignalG,20).rotation.x=Math.PI/2;
+  textPlane(s[0],0.10,0.032,'#26313d','#ffffff',cubSignalG,s[2],0.098,0.032);
 });
-rbox(0.07,0.07,0.04,0.008,M.black,0.63,0.055,0.04,cubSignalG);
-box(0.018,0.07,0.018,M.steel,0.63,0.055,0.075,cubSignalG).rotation.z=0.5;
-textPlane('COMANDO',0.13,0.034,'#26313d','#ffffff',cubSignalG,0.63,0.005,0.032);
+rbox(0.06,0.06,0.04,0.008,M.black,0.575,0.042,0.04,cubSignalG);
+box(0.016,0.06,0.016,M.steel,0.575,0.042,0.072,cubSignalG).rotation.z=0.5;
+textPlane('COMANDO',0.12,0.032,'#26313d','#ffffff',cubSignalG,0.47,0.042,0.032);
 
 /* ----- estado e animações do cubículo ----- */
 var cubDoors={
@@ -1758,8 +1762,8 @@ var cubDoors={
   bus:{pivot:doorBusPivot,cur:0,target:0,open:1.85}
 };
 var BREAKER_POS=[
-  {name:'DESCONECTADO',z:0.34},
-  {name:'TESTE',z:0.20},
+  {name:'DESCONECTADO',z:0.20},
+  {name:'TESTE',z:0.14},
   {name:'SERVIÇO',z:0.08}
 ];
 var breakerIndex=0,breakerZ=BREAKER_POS[0].z;
@@ -1769,7 +1773,7 @@ function applyCubicle(){
   });
   truckG.position.z=breakerZ;
   /* obturadores: fechados fora de serviço, abertos em serviço */
-  var openK=Math.max(0,Math.min(1,(0.14-breakerZ)/0.06));
+  var openK=Math.max(0,Math.min(1,(0.11-breakerZ)/0.03));
   shutterPlates.forEach(function(sp){
     sp.g.position.y=sp.y+openK*0.20;
     sp.g.visible=openK<0.98;
