@@ -77,7 +77,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>O equipamento</h3>
     <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 80, mede também descargas parciais.</p>
     <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do frida (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm.</p>
-    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali, conjunto de conexão AT com adaptador e conjunto de cabos de conexão; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p class="muted">Próximas partes do simulador: o cubículo/terminação do cabo e a sequência de ligação passo a passo.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali (guardado na mala, fora da bancada nesta cena), conjunto de conexão AT com adaptador e conjunto de cabos de conexão soltos sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p class="muted">Próximas partes do simulador: o cubículo/terminação do cabo e a sequência de ligação passo a passo.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -635,45 +635,130 @@ pdCable.castShadow=true; pdCableG.add(pdCable);
 var pdPlug=cyl(0.009,0.011,0.035,M.red,0.045,0.583,0.082,pdCableG,16);
 pdPlug.rotation.z=1.15; pdPlug.rotation.x=-0.35;
 
-/* Power Box: alimenta o PD-TaD e troca dados via Power over Ethernet */
+/* Power Box (manual): unidade central de alimentação, SEM nenhum cabo plugado —
+   portas expostas e numeradas 1–5 para o usuário conectar na etapa de ligação */
 var powerBoxG=new THREE.Group(); powerBoxG.position.set(0.20,BENCH_Y,0.31);
 powerBoxG.rotation.y=-0.18; scene.add(powerBoxG);
 rbox(0.16,0.12,0.24,0.008,M.white,0,0.06,0,powerBoxG); /* 160 x 120 x 240 mm, ~1,7 kg */
-var pbTex=canvasTex(560,420,function(g,w,h){
+box(0.162,0.006,0.242,M.aluDark,0,0.117,0,powerBoxG);   /* tampa superior */
+[-1,1].forEach(function(sd){                              /* nervuras laterais frontais */
+  box(0.006,0.11,0.01,M.alu,sd*0.077,0.06,0.112,powerBoxG);
+});
+/* frente impressa conforme o manual: textos originais + números 1–5 e nomes em português.
+   Mapeamento: plano de 0,154 x 0,116 m centrado em (0, 0,06) */
+var pbTex=canvasTex(1024,768,function(g,w,h){
+  function X(x){return (x/0.154+0.5)*w;}
+  function Y(y){return (0.5-(y-0.06)/0.116)*h;}
   g.fillStyle='#f4f5f6'; g.fillRect(0,0,w,h);
-  g.fillStyle='#3a424c'; g.font='700 46px system-ui,sans-serif'; g.textAlign='left';
-  g.fillText('Power Box',30,62);
-  g.font='italic 700 38px system-ui,sans-serif'; g.textAlign='right';
-  g.fillText('BAUR',w-30,62);
-  g.font='600 25px system-ui,sans-serif'; g.fillStyle='#5b6570'; g.textAlign='center';
-  g.fillText('90–264 V',95,150); g.fillText('Ethernet PoE',280,150);
-  g.fillText('Notebook/frida',465,150);
-  g.font='500 23px system-ui,sans-serif';
-  g.fillText('alimentação',95,392); g.fillText('→ PD-TaD',280,392);
-  g.fillText('dados',465,392);
+  g.strokeStyle='#c3c8ce'; g.lineWidth=4; g.strokeRect(10,10,w-20,h-20);
+  g.textAlign='center';
+  /* nomes em português (linha de cima) e especificação impressa (linha de baixo) */
+  var tops=[[-0.052,'rede','100–240 V · 50/60 Hz'],[-0.010,'fusível','2 x T 16 AH'],
+            [0.020,'laptop','Ethernet'],[0.052,'PD Detector','PoE']];
+  tops.forEach(function(t){
+    g.fillStyle='#3a424c'; g.font='700 34px system-ui,sans-serif';
+    g.fillText(t[1],X(t[0]),Y(0.110));
+    g.fillStyle='#5b6570'; g.font='600 25px system-ui,sans-serif';
+    g.fillText(t[2],X(t[0]),Y(0.1015));
+  });
+  /* fileira inferior: saídas do sistema */
+  g.fillStyle='#3a424c'; g.font='700 30px system-ui,sans-serif'; g.textAlign='left';
+  g.fillText('saídas do sistema',X(-0.072),Y(0.052));
+  g.fillStyle='#5b6570'; g.font='600 27px system-ui,sans-serif'; g.textAlign='right';
+  g.fillText('Σ < Imax 16 A',X(0.072),Y(0.052));
+  g.strokeStyle='#9aa3ad'; g.lineWidth=3;
+  g.beginPath(); g.moveTo(X(-0.072),Y(0.047)); g.lineTo(X(0.072),Y(0.047)); g.stroke();
+  /* rodapé: nome do equipamento à esquerda, logo à direita */
+  g.fillStyle='#3a424c'; g.font='700 40px system-ui,sans-serif'; g.textAlign='left';
+  g.fillText('Power Box',X(-0.072),Y(0.013));
+  g.fillStyle='#6b7682'; g.font='500 23px system-ui,sans-serif';
+  g.fillText('Central power supply unit',X(-0.072),Y(0.0045));
+  g.fillStyle='#3a424c'; g.font='italic 700 44px system-ui,sans-serif'; g.textAlign='right';
+  g.fillText('BAUR',X(0.072),Y(0.010));
+  /* selos numerados 1–5 (numeração do manual) */
+  function badge(n,x,y){
+    g.fillStyle='#f2c230'; g.beginPath(); g.arc(X(x),Y(y),27,0,Math.PI*2); g.fill();
+    g.strokeStyle='#3a424c'; g.lineWidth=4; g.stroke();
+    g.fillStyle='#1c2733'; g.font='800 36px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(n,X(x),Y(y)+13);
+  }
+  badge('1',-0.071,0.094); badge('2',-0.026,0.096); badge('3',0.004,0.094);
+  badge('4',0.036,0.094);  badge('5',-0.002,0.058);
+  /* colchete ligando as três tomadas do item 5 */
+  g.strokeStyle='#3a424c'; g.lineWidth=4;
+  g.beginPath();
+  g.moveTo(X(-0.052),Y(0.044)); g.lineTo(X(-0.052),Y(0.049));
+  g.lineTo(X(0.048),Y(0.049));  g.lineTo(X(0.048),Y(0.044));
+  g.stroke();
 });
-var pbFace=new THREE.Mesh(new THREE.PlaneGeometry(0.15,0.112),
+var pbFace=new THREE.Mesh(new THREE.PlaneGeometry(0.154,0.116),
   new THREE.MeshStandardMaterial({map:pbTex,roughness:0.5,metalness:0.08}));
-pbFace.position.set(0,0.06,0.121); powerBoxG.add(pbFace);
-/* portas frontais rotuladas: alimentação, Ethernet PoE p/ PD-TaD, notebook/frida */
-var pbInlet=rbox(0.034,0.028,0.018,0.003,M.black,-0.052,0.055,0.124,powerBoxG);
-[-0.052,0,0.052].forEach(function(x,i){
-  var c=cyl(0.011,0.012,0.02,i===1?M.yellow:M.black,x,0.088,0.124,powerBoxG,18);
-  c.rotation.x=Math.PI/2;
+pbFace.position.set(0,0.06,0.1205); pbFace.receiveShadow=true; powerBoxG.add(pbFace);
+
+/* grupos das 5 portas (subpartes identificáveis; nada plugado) */
+var pbPort1G=new THREE.Group(), pbPort2G=new THREE.Group(), pbPort3G=new THREE.Group(),
+    pbPort4G=new THREE.Group(), pbPort5G=new THREE.Group();
+[pbPort1G,pbPort2G,pbPort3G,pbPort4G,pbPort5G].forEach(function(gr){powerBoxG.add(gr);});
+var pbDark=mat(0x050607,0.7,0), pbGold=mat(0xc9a227,0.35,0.9);
+function pbScrew(x,y,parent){
+  var sc=cyl(0.0022,0.0022,0.003,M.steel,x,y,0.128,parent,12);
+  sc.rotation.x=Math.PI/2; return sc;
+}
+/* 1 — conexão de alimentação da rede: tomada IEC macho + LED ao lado */
+rbox(0.036,0.030,0.010,0.003,M.black,-0.052,0.080,0.124,pbPort1G);
+box(0.025,0.019,0.005,pbDark,-0.052,0.080,0.128,pbPort1G);
+[[-0.0585,0.0845],[-0.0455,0.0845],[-0.052,0.0755]].forEach(function(q){
+  box(0.0022,0.006,0.004,M.steel,q[0],q[1],0.130,pbPort1G);   /* pinos IEC */
 });
-rbox(0.036,0.03,0.016,0.003,M.darkSteel,0,0.032,0.124,powerBoxG);   /* RJ45 PoE */
-rbox(0.036,0.03,0.016,0.003,M.darkSteel,0.052,0.032,0.124,powerBoxG); /* RJ45 dados */
-/* cabos pretos da Power Box (para o PD-TaD e para o notebook) */
+pbScrew(-0.066,0.080,pbPort1G); pbScrew(-0.038,0.080,pbPort1G);
+var pbLedMat=new THREE.MeshStandardMaterial({color:0x14532d,roughness:0.4,
+  emissive:0x0a2e18,emissiveIntensity:0.35});
+var pbLed=cyl(0.003,0.003,0.004,pbLedMat,-0.027,0.080,0.124,pbPort1G,14);
+pbLed.rotation.x=Math.PI/2;                                    /* acende com a rede ligada */
+/* 2 — fusível de proteção: dois porta-fusíveis redondos empilhados */
+[0.092,0.070].forEach(function(y){
+  var cap=cyl(0.0078,0.0078,0.009,M.black,-0.010,y,0.125,pbPort2G,22);
+  cap.rotation.x=Math.PI/2;
+  var slot=box(0.0095,0.0019,0.002,M.darkSteel,-0.010,y,0.130,pbPort2G);
+  slot.rotation.z=0.6;                                         /* fenda da tampa */
+});
+/* 3 e 4 — portas Ethernet redondas metálicas (Laptop e PD Detector) */
+function pbEthernet(x,parent){
+  rbox(0.027,0.029,0.005,0.002,M.steel,x,0.080,0.123,parent); /* flange metálica */
+  var sock=cyl(0.0108,0.0108,0.010,M.black,x,0.080,0.127,parent,26);
+  sock.rotation.x=Math.PI/2;
+  var hole=cyl(0.0084,0.0084,0.004,pbDark,x,0.080,0.132,parent,26);
+  hole.rotation.x=Math.PI/2;
+  for(var i=0;i<4;i++)                                         /* contatos dourados */
+    box(0.0016,0.004,0.002,pbGold,x-0.0045+i*0.003,0.0855,0.133,parent);
+  pbScrew(x-0.0105,0.0915,parent); pbScrew(x+0.0105,0.0685,parent);
+}
+pbEthernet(0.020,pbPort3G);                                    /* 3 — Laptop */
+pbEthernet(0.052,pbPort4G);                                    /* 4 — PD Detector (PoE) */
+/* 5 — três tomadas IEC fêmea de alimentação do sistema (frida e laptop) */
+function pbOutlet(x,hex){
+  if(hex){
+    var fl=cyl(0.0195,0.0195,0.007,M.black,x,0.030,0.124,pbPort5G,6);
+    fl.rotation.x=Math.PI/2; fl.scale.set(1.25,1,0.82);       /* flange hexagonal */
+    pbScrew(x-0.021,0.030,pbPort5G); pbScrew(x+0.021,0.030,pbPort5G);
+  }else{
+    rbox(0.038,0.032,0.010,0.003,M.black,x,0.030,0.124,pbPort5G);
+    pbScrew(x-0.015,0.030,pbPort5G); pbScrew(x+0.015,0.030,pbPort5G);
+  }
+  rbox(0.024,0.020,0.006,0.002,mat(0x2a2e33,0.6,0.1),x,0.030,0.128,pbPort5G);
+  [[-0.006,0.0345],[0.006,0.0345],[0,0.0255]].forEach(function(q){
+    box(0.0026,0.006,0.003,pbDark,x+q[0],q[1],0.1315,pbPort5G); /* furos da tomada */
+  });
+}
+pbOutlet(-0.052,false); pbOutlet(-0.002,true); pbOutlet(0.048,true);
+/* helper de cabo (usado nos conjuntos soltos; a Power Box fica SEM cabos plugados,
+   portas expostas para o usuário conectar na etapa de ligação) */
 function blackCable(pts,parent){
   var curve=new THREE.CatmullRomCurve3(pts.map(function(q){
     return new THREE.Vector3(q[0],q[1],q[2]);}));
   var tube=new THREE.Mesh(new THREE.TubeGeometry(curve,56,0.0055,8),M.rubber);
   tube.castShadow=true; parent.add(tube); return tube;
 }
-var pbCable1=blackCable([[0.16,BENCH_Y+0.09,0.42],[-0.02,BENCH_Y+0.03,0.40],[-0.20,BENCH_Y+0.05,0.30],
-            [-0.30,BENCH_Y+0.07,0.16]],scene);
-var pbCable2=blackCable([[0.22,BENCH_Y+0.06,0.44],[-0.10,BENCH_Y+0.02,0.46],[-0.55,BENCH_Y+0.02,0.42],
-            [-0.88,BENCH_Y+0.04,0.22]],scene);
 
 /* notebook com software de DP (gráfico PRPD) */
 var nbG=new THREE.Group(); nbG.position.set(-1.08,BENCH_Y,0.06);
@@ -751,7 +836,7 @@ var nbDisp=new THREE.Mesh(new THREE.PlaneGeometry(0.335,0.218),
 nbDisp.position.set(0,0.1225,0.007); nbScreenPivot.add(nbDisp);
 
 
-/* ---------- malas de transporte, calibrador e conjuntos (datasheet PD-TaD 80) ---------- */
+/* ---------- malas de transporte e conjuntos (datasheet PD-TaD 80) ---------- */
 function transportCase(w,h,d,title,lines){
   var gcase=new THREE.Group();
   var shell=mat(0x2b3138,0.65,0.15), shell2=mat(0x39414b,0.6,0.15);
@@ -799,25 +884,6 @@ mala1G.position.set(-2.02,0,0.28); mala1G.rotation.y=0.28; scene.add(mala1G);
 var mala2G=transportCase(0.627,0.303,0.497,'MALA 2 — Acessórios',
   ['Calibrador DP cali','Conjunto de conexão AT','Conjunto de cabos']);
 mala2G.position.set(2.02,0,0.30); mala2G.rotation.y=-0.28; scene.add(mala2G);
-
-/* calibrador DP cali sobre a bancada */
-var caliG=new THREE.Group(); caliG.position.set(-0.04,BENCH_Y,0.40); caliG.rotation.y=0.15; scene.add(caliG);
-rbox(0.17,0.075,0.115,0.008,M.white,0,0.038,0,caliG);
-var caliTex=canvasTex(512,220,function(g,cw,ch){
-  g.fillStyle='#f4f5f6'; g.fillRect(0,0,cw,ch);
-  g.fillStyle='#14202e'; g.font='700 58px system-ui,sans-serif'; g.textAlign='center';
-  g.fillText('DP cali',cw/2,84);
-  g.font='500 34px system-ui,sans-serif'; g.fillStyle='#5b6570';
-  g.fillText('calibrador de DP · IEC 60270',cw/2,140);
-  g.font='italic 700 38px system-ui,sans-serif'; g.fillText('BAUR',cw/2,196);
-});
-var caliFace=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.069),
-  new THREE.MeshStandardMaterial({map:caliTex,roughness:0.5,metalness:0.08}));
-caliFace.position.set(0,0.038,0.0585); caliG.add(caliFace);
-var caliKnob=cyl(0.016,0.018,0.02,M.black,-0.055,0.085,0.02,caliG,20);
-cyl(0.006,0.006,0.01,M.green,0.02,0.08,0.02,caliG,12);
-var caliBnc=cyl(0.009,0.009,0.025,M.steel,0.062,0.045,0.062,caliG,16);
-caliBnc.rotation.x=Math.PI/2;
 
 /* conjunto de conexão AT com adaptador: cabo enrolado + adaptador metálico */
 function cableCoil(radius,tube,material,x,y,z,parent,turns){
@@ -874,14 +940,17 @@ registerPart('pd-base','PD-TaD 80 — Base / unidade de medição','Base branca 
 registerPart('pd-painel','PD-TaD 80 — Painel frontal (PD Detector)','Painel frontal da base com conector coaxial, botão ON e bornes amarelo, verde e preto/alimentação. Ao lado, o borne frontal esquerdo de latão com botão preto em estrela, onde chega o cabo vermelho do topo.',pdPanelG,new THREE.Vector3(-0.39,BENCH_Y+0.17,0.22));
 pdBorneG.traverse(function(o){if(o.isMesh){o.userData.partId='pd-painel';pickables.push(o);}});
 registerPart('pd-cabo','PD-TaD 80 — Cabo de ligação vermelho','Cabo vermelho que desce de um terminal do topo do capacitor até o borne frontal esquerdo da base, com o botão preto em estrela. Faz parte da montagem interna do conjunto de medição de DP.',pdCableG,new THREE.Vector3(-0.70,BENCH_Y+0.44,0.20));
-registerPart('pd-powerbox','Power Box (PoE)','Caixa branca de 160 × 120 × 240 mm e ~1,7 kg, com portas rotuladas: entrada de alimentação 90–264 V, interface Ethernet com Power over Ethernet (PoE) que alimenta o PD-TaD 80 e troca dados, e ligação ao notebook/frida. Mantém o operador afastado da alta tensão.',powerBoxG,new THREE.Vector3(0.20,BENCH_Y+0.24,0.36));
-[pbCable1,pbCable2].forEach(function(t){t.userData.partId='pd-powerbox';pickables.push(t);});
+registerPart('pd-powerbox','Power Box — unidade central','Caixa branca de 160 × 120 × 240 mm e ~1,7 kg (logo BAUR, “Central power supply unit”): é a unidade central de alimentação do conjunto. Nesta cena está sem nenhum cabo plugado, com as 5 portas do manual expostas e numeradas na frente, pronta para você conectar os cabos na etapa de ligação. Selecione os itens “Power Box 1” a “Power Box 5” para ver a função de cada porta.',powerBoxG,new THREE.Vector3(0.20,BENCH_Y+0.24,0.36));
+registerPart('pb-1-rede','Power Box 1 — Alimentação da rede','Porta 1 do manual: conexão de alimentação da rede (tomada IEC, 100–240 V, 50/60 Hz). É por ela que a Power Box recebe energia da tomada; o LED ao lado da conexão acende quando a rede está conectada — nesta cena está apagado, pois nada está plugado.',pbPort1G,new THREE.Vector3(0.115,BENCH_Y+0.20,0.47));
+registerPart('pb-2-fusivel','Power Box 2 — Fusível de proteção','Porta 2 do manual: fusível de proteção do equipamento, tipo T 16 AH (texto “2 x T 16 AH” no painel, dois porta-fusíveis redondos empilhados). Protege a Power Box e os componentes do sistema ligados a ela.',pbPort2G,new THREE.Vector3(0.165,BENCH_Y+0.21,0.47));
+registerPart('pb-3-laptop','Power Box 3 — Porta Laptop','Porta 3 do manual: porta Laptop (conector Ethernet redondo metálico). Liga o notebook à Power Box pelo cabo Ethernet, para transmissão de dados entre o Software 4 e o sistema de medição.',pbPort3G,new THREE.Vector3(0.205,BENCH_Y+0.20,0.47));
+registerPart('pb-4-pd','Power Box 4 — Porta PD Detector (PoE)','Porta 4 do manual: porta PD Detector (conector Ethernet redondo metálico). Liga a unidade de medição de DP do PD-TaD 80 à Power Box pelo cabo PoE (Power over Ethernet), que alimenta o PD-TaD 80 e transmite os dados de medição.',pbPort4G,new THREE.Vector3(0.245,BENCH_Y+0.20,0.46));
+registerPart('pb-5-saidas','Power Box 5 — Saídas p/ frida e laptop','Portas 5 do manual: três tomadas IEC de alimentação do sistema (texto “Σ < Imax 16 A”), para ligar o gerador de alta tensão VLF (o frida) e o laptop na alimentação fornecida pela Power Box. Corrente máxima total de 16 A.',pbPort5G,new THREE.Vector3(0.20,BENCH_Y+0.17,0.48));
 registerPart('mala1','Mala 1 — transporte do PD-TaD 80','Mala de transporte 1, de 800 × 581 × 482 mm, no chão ao lado da bancada: guarda o acoplamento AT com a unidade de medição integrada e o filtro HF, as cantoneiras de fixação (sobre a mala, nesta cena) e a Power Box.',mala1G,new THREE.Vector3(-2.02,0.72,0.45));
-registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali, conjunto de conexão AT com adaptador e conjunto de cabos de conexão, que estão sobre a bancada nesta cena.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
-registerPart('pd-cali','Calibrador DP cali','Calibrador de descargas parciais DP cali, da mala de acessórios: injeta pulsos de carga conhecida para calibrar a medição de DP conforme a IEC 60270 antes do ensaio.',caliG,new THREE.Vector3(-0.04,BENCH_Y+0.22,0.46));
+registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali (fica guardado na mala nesta cena), conjunto de conexão AT com adaptador e conjunto de cabos de conexão, que estão soltos sobre a bancada.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
 registerPart('conjunto-at','Conjunto de conexão AT + adaptador','Conjunto de conexão de alta tensão com adaptador, da mala de acessórios: cabo enrolado e adaptador metálico sobre a bancada. A ordem de ligação será montada na próxima parte — aqui é só reconhecimento.',conjAtG,new THREE.Vector3(1.28,BENCH_Y+0.30,0.36));
-registerPart('cabos-conexao','Conjunto de cabos de conexão','Conjunto de cabos de conexão da mala de acessórios: bobinas de cabo preto e verde/amarelo com conectores, sobre a bancada. A sequência de ligação será montada na próxima parte.',cabosG,new THREE.Vector3(-1.20,BENCH_Y+0.26,0.46));
-registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e o Software 4 BAUR (acompanha bolsa no escopo): abas Teste e Diagnóstico, sequência do ensaio, gráfico PRPD das descargas parciais e localização das DP ao longo do cabo. Ligado à Power Box por Ethernet, com separação galvânica da unidade de DP.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
+registerPart('cabos-conexao','Conjunto de cabos de conexão','Conjunto de cabos de conexão da mala de acessórios: bobinas de cabo preto e verde/amarelo com conectores, soltas sobre a bancada e sem nada plugado — são os cabos que você vai conectar (inclusive na Power Box) na etapa de ligação.',cabosG,new THREE.Vector3(-1.20,BENCH_Y+0.26,0.46));
+registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e o Software 4 BAUR (acompanha bolsa no escopo): abas Teste e Diagnóstico, sequência do ensaio, gráfico PRPD das descargas parciais e localização das DP ao longo do cabo. Ainda sem cabo conectado nesta cena: na etapa de ligação ele se conecta à Power Box por Ethernet, com separação galvânica da unidade de DP.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
 
 
 /* etiquetas flutuantes */
