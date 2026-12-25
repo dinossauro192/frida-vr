@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>BAUR frida + PD-TaD 80 em VR — identificação das partes</title>
+<title>BAUR frida + PD-TaD 80 + cubículo MT em VR — treinamento</title>
 <style>
 :root{--bg:#e9edf2;--panel:#fff;--panel2:#f2f5f8;--ink:#14202e;--muted:#5b6b7c;--line:#cfd9e3;--accent:#c8102e;--accent2:#0b7ea4;--chip:rgba(10,18,28,.82);--chip-ink:#eef4fa}
 @media(prefers-color-scheme:dark){:root{--bg:#0c131c;--panel:#141f2c;--panel2:#101926;--ink:#e8eff6;--muted:#9db0c2;--line:#2a3a4c;--accent:#e63950;--accent2:#35b6dd}}
@@ -49,7 +49,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
 </head>
 <body>
 <div id="stage" aria-label="Cena 3D dos equipamentos BAUR frida e PD-TaD 80 sobre bancada, com malas de transporte">
-  <div class="chip" id="chipTitle"><b>BAUR frida + PD-TaD 80</b><br>Ensaio VLF e descargas parciais · escala real<br><span id="chipSel">Toque numa parte para identificar</span></div>
+  <div class="chip" id="chipTitle"><b>BAUR frida + PD-TaD 80 + cubículo MT</b><br>Ensaio VLF, descargas parciais e cubículo 13,8 kV · escala real<br><span id="chipSel">Toque numa parte para identificar</span></div>
   <button id="vrBtn" type="button">🥽 Entrar em VR</button>
   <button id="lidBtn" type="button">Fechar a tampa</button>
   <div class="chip" id="chipHint">Arraste para girar · WASD/setas ou botões para andar · clique na tampa ou numa parte do painel</div>
@@ -66,9 +66,20 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
 <main>
   <section aria-label="Partes do frida">
     <h3>Partes identificadas</h3>
+    <h3>Cubículo MT — portas e disjuntor</h3>
+    <div class="equipBtns" id="cubControls">
+      <button type="button" data-cub-door="lv" aria-pressed="false">Porta baixa tensão</button>
+      <button type="button" data-cub-door="breaker" aria-pressed="false">Porta do disjuntor</button>
+      <button type="button" data-cub-door="cable" aria-pressed="false">Porta de cabos</button>
+      <button type="button" data-cub-door="bus" aria-pressed="false">Porta de barramentos</button>
+      <button type="button" data-breaker-pos="0" aria-pressed="true">Disjuntor: DESCONECTADO</button>
+      <button type="button" data-breaker-pos="1" aria-pressed="false">Disjuntor: TESTE</button>
+      <button type="button" data-breaker-pos="2" aria-pressed="false">Disjuntor: SERVIÇO</button>
+    </div>
+    <p class="muted" id="breakerState">Disjuntor: DESCONECTADO — contatos primários afastados, obturadores fechados</p>
     <div class="partgrid" id="partGrid" aria-label="Partes identificadas separadas por equipamento"></div>
     <div id="infoBox"><b>Comece pela tampa</b><p class="muted">Abra e feche a tampa oca (o cabo vermelho da saída AT recolhe para dentro dela), ande em volta do equipamento e selecione cada ponto — repare na botoeira de emergência com chave, ao lado do conector do cabo. Nesta primeira parte não há ensaio — é reconhecimento do equipamento em escala real.</p></div>
-    <div class="warn"><b>Segurança:</b> este simulador é só para estudo e reconhecimento. Ele não substitui o manual do fabricante, o procedimento da planta nem equipe habilitada. Nunca energize equipamento real seguindo apenas esta cena.</div>
+    <div class="warn"><b>Segurança:</b> este simulador é só para estudo e reconhecimento. Ele não substitui o manual do fabricante, o procedimento da planta, a NR-10 nem equipe habilitada. No cubículo, só as posições do disjuntor são mostradas — nenhuma sequência de manobra é ensinada. Nunca energize equipamento real seguindo apenas esta cena.</div>
   </section>
   <section aria-label="Como usar">
     <h2>Como usar</h2>
@@ -84,7 +95,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>O equipamento</h3>
     <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 80, mede também descargas parciais.</p>
     <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do frida (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm, na configuração ao sair da maleta: flange amarela larga com dois terminais prateados no topo, ponte vermelha entre eles e cabo vermelho descendo até o borne de terra frontal.</p>
-    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, conjunto de conexão AT com adaptador e conjunto de cabos de conexão soltos sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p class="muted">Próximas partes do simulador: o cubículo/terminação do cabo e a sequência de ligação passo a passo.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, conjunto de conexão AT com adaptador e conjunto de cabos de conexão soltos sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>O <b>cubículo Metal-Clad de 13,8 kV</b> fica ao lado da bancada, em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com três terminações, TCs, barra de terra e pontos de ensaio identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Próxima parte do simulador: a sequência de ligação passo a passo do conjunto BAUR nos pontos de ensaio do cubículo.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -1250,6 +1261,362 @@ registerPart('cali-cabos','Calibrador cali — Cabos com garras','Cabos de conex
 
 
 
+
+/* ---------- cubículo Metal-Clad 13,8 kV (treinamento) ----------
+   800 × 2200 × 1400 mm, trifásico, disjuntor a vácuo extraível.
+   Cada fase L1/L2/L3 é um objeto independente, com etiqueta própria.
+   Posições do disjuntor: DESCONECTADO / TESTE / SERVIÇO (só as posições;
+   nenhuma sequência de manobra é ensinada aqui). */
+var cubicle=new THREE.Group(); cubicle.position.set(3.32,0,-1.58); scene.add(cubicle);
+var CUB={w:0.80,h:2.20,d:1.40};
+var cubMat={
+  shell:mat(0xb8bfc7,0.45,0.55), shellDark:mat(0x8d959f,0.5,0.55),
+  inner:mat(0x6e767f,0.6,0.4), partition:mat(0x9aa2ab,0.55,0.45),
+  copper:mat(0xb87333,0.32,0.9), copperDark:mat(0x96582a,0.38,0.9),
+  epoxy:mat(0x7a2e22,0.5,0.1), epoxyDark:mat(0x5d2119,0.55,0.1),
+  insulator:mat(0xd8d3c8,0.45,0.05), cable:mat(0x1d1f22,0.75,0),
+  term:mat(0x8a3324,0.55,0.05), shutter:mat(0xc7a23a,0.5,0.3),
+  relay:mat(0x2e343b,0.45,0.3), glass:mat(0x9fc4d8,0.15,0.4)
+};
+cubMat.glass.transparent=true; cubMat.glass.opacity=0.35;
+var phaseMats=[0,1,2].map(function(){return mat(0xb87333,0.3,0.9);});
+var phaseTagMats=[mat(0xc8102e,0.5,0.05),mat(0xf2c230,0.5,0.05),mat(0x1c5fa8,0.5,0.05)];
+var PHASE_X=[-0.22,0,0.22], PHASE_NAMES=['L1','L2','L3'];
+function textPlane(text,w,h,bg,fg,parent,x,y,z,ry){
+  var t=canvasTex(512,Math.max(64,Math.round(512*h/w)),function(g,cw,ch){
+    g.fillStyle=bg; g.fillRect(0,0,cw,ch);
+    g.strokeStyle=fg; g.lineWidth=6; g.strokeRect(6,6,cw-12,ch-12);
+    g.fillStyle=fg; g.textAlign='center';
+    var fs=Math.min(ch*0.62,Math.floor(cw/(text.length*0.62)));
+    g.font='700 '+fs+'px system-ui,sans-serif';
+    g.fillText(text,cw/2,ch/2+fs*0.36);
+  });
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({map:t,roughness:0.55,metalness:0.1}));
+  m.position.set(x||0,y||0,z||0); if(ry)m.rotation.y=ry;
+  m.castShadow=false; m.receiveShadow=true;
+  (parent||cubicle).add(m); return m;
+}
+function phaseTag(i,parent,x,y,z,ry){
+  var g=new THREE.Group(); g.position.set(x,y,z); if(ry)g.rotation.y=ry;
+  (parent||cubicle).add(g);
+  rbox(0.085,0.05,0.006,0.004,phaseTagMats[i],0,0,0,g);
+  textPlane(PHASE_NAMES[i],0.075,0.04,'rgba(0,0,0,0)','#ffffff',g,0,0,0.004);
+  return g;
+}
+function insulatorPost(parent,x,y,z,h){
+  var g=new THREE.Group(); g.position.set(x,y,z); parent.add(g);
+  cyl(0.016,0.02,h,cubMat.insulator,0,h/2,0,g,18);
+  for(var i=0;i<4;i++) cyl(0.032,0.032,0.012,cubMat.insulator,0,0.02+i*(h-0.04)/3,0,g,18);
+  cyl(0.02,0.02,0.014,M.darkSteel,0,0.007,0,g,18);
+  return g;
+}
+/* carcaça: laterais, teto, fundo, divisórias entre compartimentos */
+var cubShellG=new THREE.Group(); cubicle.add(cubShellG);
+box(0.03,CUB.h,CUB.d,cubMat.shell,-CUB.w/2+0.015,CUB.h/2,0,cubShellG);
+box(0.03,CUB.h,CUB.d,cubMat.shell, CUB.w/2-0.015,CUB.h/2,0,cubShellG);
+box(CUB.w,0.04,CUB.d,cubMat.shellDark,0,CUB.h-0.02,0,cubShellG);
+box(CUB.w,0.08,CUB.d,cubMat.shellDark,0,0.04,0,cubShellG);
+box(CUB.w-0.06,0.025,CUB.d-0.06,cubMat.partition,0,1.72,0,cubShellG); /* BT / disjuntor */
+box(CUB.w-0.06,0.025,CUB.d-0.06,cubMat.partition,0,0.94,0,cubShellG); /* disjuntor / cabos */
+/* parede traseira dos contatos fixos (com aberturas dos obturadores) */
+box(CUB.w-0.06,0.78,0.025,cubMat.partition,0,1.33,-0.42,cubShellG);
+box(CUB.w-0.06,0.86,0.025,cubMat.inner,0,0.51,-CUB.d/2+0.04,cubShellG);
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(s){
+  box(0.045,CUB.h,0.045,cubMat.shellDark,s[0]*(CUB.w/2-0.022),CUB.h/2,s[1]*(CUB.d/2-0.022),cubShellG);
+});
+/* plaqueta frontal superior e aviso */
+textPlane('13,8 kV · METAL-CLAD',0.52,0.07,'#26313d','#f2c230',cubShellG,0,2.13,CUB.d/2+0.002);
+textPlane('⚡ RISCO DE CHOQUE',0.34,0.06,'#f2c230','#14202e',cubShellG,0,0.885,CUB.d/2+0.002);
+
+/* ----- 1. compartimento de barramentos (topo/traseira) ----- */
+var cubBusG=new THREE.Group(); cubicle.add(cubBusG);
+var busPhaseG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+PHASE_X.forEach(function(px,i){
+  var g=busPhaseG[i]; cubBusG.add(g);
+  /* barramento de cobre independente, correndo na profundidade */
+  box(0.07,0.012,1.05,phaseMats[i],px,2.02,-0.08,g);
+  box(0.07,0.012,0.30,phaseMats[i],px,1.93,-0.42,g).rotation.x=0.5;
+  /* derivação descendo ao contato fixo superior */
+  box(0.055,0.42,0.012,phaseMats[i],px,1.76,-0.50,g);
+  insulatorPost(g,px,1.74,-0.52,0.24);
+  insulatorPost(g,px,1.74,0.28,0.24);
+  phaseTag(i,g,px,2.10,0.30);
+});
+/* contatos fixos superiores e inferiores (tulipas) por fase */
+var cubFixedG=new THREE.Group(); cubicle.add(cubFixedG);
+PHASE_X.forEach(function(px,i){
+  [1.56,1.14].forEach(function(cy){
+    var g=new THREE.Group(); g.position.set(px,cy,-0.40); cubFixedG.add(g);
+    cyl(0.045,0.05,0.07,cubMat.epoxyDark,0,0,-0.05,g,20).rotation.x=Math.PI/2;
+    for(var f=0;f<8;f++){
+      var a=f/8*Math.PI*2;
+      var finger=box(0.012,0.012,0.09,M.steel,Math.cos(a)*0.032,Math.sin(a)*0.032,0.02,g);
+      finger.rotation.z=a;
+    }
+    cyl(0.028,0.028,0.05,cubMat.copperDark,0,0,-0.10,g,18).rotation.x=Math.PI/2;
+    phaseTag(i,g,0,0.085,0.03);
+  });
+  /* ligação contato inferior -> compartimento de cabos */
+  box(0.05,0.30,0.012,phaseMats[i],px,0.99,-0.52,cubFixedG);
+});
+/* obturadores de segurança: placas que cobrem os contatos fixos */
+var shutterG=new THREE.Group(); cubicle.add(shutterG);
+var shutterPlates=[];
+PHASE_X.forEach(function(px,i){
+  [1.56,1.14].forEach(function(cy){
+    var plate=new THREE.Group(); plate.position.set(px,cy,-0.395); shutterG.add(plate);
+    rbox(0.15,0.17,0.012,0.006,cubMat.shutter,0,0,0,plate);
+    textPlane('OBTURADOR',0.13,0.032,'#c7a23a','#14202e',plate,0,0.045,0.008);
+    textPlane(PHASE_NAMES[i],0.07,0.04,'#14202e','#f2c230',plate,0,-0.035,0.008);
+    shutterPlates.push({g:plate,y:cy});
+  });
+});
+
+/* ----- 2. disjuntor tripolar a vácuo extraível ----- */
+var truckG=new THREE.Group(); cubicle.add(truckG);
+var cubBreakerG=new THREE.Group(); truckG.add(cubBreakerG);
+box(0.66,0.07,0.78,cubMat.shellDark,0,0.985,0,cubBreakerG);       /* carro */
+box(0.62,0.34,0.10,cubMat.shell,0,1.20,0.36,cubBreakerG);          /* mecanismo frontal */
+[[-0.27,-0.28],[0.27,-0.28],[-0.27,0.28],[0.27,0.28]].forEach(function(p){
+  var wheel=cyl(0.045,0.045,0.03,M.black,p[0],0.945,p[1],cubBreakerG,20);
+  wheel.rotation.z=Math.PI/2;
+});
+/* trilhos fixos no piso do compartimento */
+[-0.27,0.27].forEach(function(rx){
+  box(0.05,0.025,1.15,M.darkSteel,rx,0.955,0.05,cubShellG);
+});
+var poleG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+PHASE_X.forEach(function(px,i){
+  var g=poleG[i]; g.position.set(px,0,-0.10); cubBreakerG.add(g);
+  /* polo/ampola a vácuo em invólucro epóxi com saias */
+  cyl(0.062,0.07,0.46,cubMat.epoxy,0,1.35,0,g,24);
+  for(var s=0;s<5;s++) cyl(0.082,0.082,0.016,cubMat.epoxyDark,0,1.18+s*0.085,0,g,24);
+  cyl(0.045,0.045,0.05,M.steel,0,1.60,0,g,20);
+  cyl(0.045,0.045,0.05,M.steel,0,1.10,0,g,20);
+  /* braços de contato primário (superior e inferior) para as tulipas */
+  [1.56,1.14].forEach(function(cy){
+    box(0.05,0.035,0.34,phaseMats[i],0,cy,-0.20,g);
+    cyl(0.026,0.026,0.10,cubMat.copper,0,cy,-0.38,g,18).rotation.x=Math.PI/2;
+  });
+  phaseTag(i,g,0,1.68,0.02);
+});
+/* frente do mecanismo: indicadores, contador, manivela de extração */
+var mechTex=canvasTex(1024,560,function(g,w,h){
+  g.fillStyle='#c3c9d1'; g.fillRect(0,0,w,h);
+  g.strokeStyle='#7c858f'; g.lineWidth=8; g.strokeRect(12,12,w-24,h-24);
+  g.fillStyle='#26313d'; g.textAlign='center';
+  g.font='700 54px system-ui,sans-serif'; g.fillText('DISJUNTOR A VÁCUO',w/2,84);
+  g.font='600 38px system-ui,sans-serif'; g.fillText('13,8 kV · tripolar extraível',w/2,140);
+  g.fillStyle='#1c8a4d'; g.beginPath(); g.arc(300,250,58,0,7); g.fill();
+  g.fillStyle='#fff'; g.font='700 64px system-ui,sans-serif'; g.fillText('I',300,272);
+  g.fillStyle='#c8102e'; g.beginPath(); g.arc(724,250,58,0,7); g.fill();
+  g.fillStyle='#fff'; g.fillText('O',724,272);
+  g.fillStyle='#26313d'; g.font='600 34px system-ui,sans-serif';
+  g.fillText('LIGADO',300,352); g.fillText('DESLIGADO',724,352);
+  g.fillStyle='#eef1f4'; g.fillRect(392,400,240,74);
+  g.strokeStyle='#26313d'; g.strokeRect(392,400,240,74);
+  g.fillStyle='#26313d'; g.font='700 52px monospace'; g.fillText('001247',512,452);
+  g.font='600 30px system-ui,sans-serif'; g.fillText('operações',512,512);
+});
+var mechFace=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.31),
+  new THREE.MeshStandardMaterial({map:mechTex,roughness:0.5,metalness:0.2}));
+mechFace.position.set(0,1.20,0.412); cubBreakerG.add(mechFace);
+var crankG=new THREE.Group(); crankG.position.set(0.24,1.04,0.43); cubBreakerG.add(crankG);
+cyl(0.018,0.018,0.07,M.darkSteel,0,0,0.02,crankG,16).rotation.x=Math.PI/2;
+box(0.025,0.16,0.025,M.darkSteel,0,-0.07,0.06,crankG);
+cyl(0.016,0.016,0.09,M.black,0,-0.15,0.10,crankG,16).rotation.x=Math.PI/2;
+textPlane('EXTRAÇÃO',0.16,0.04,'#26313d','#ffffff',cubBreakerG,-0.18,1.04,0.415);
+
+/* ----- 3. compartimento de cabos ----- */
+var cubCableG=new THREE.Group(); cubicle.add(cubCableG);
+var termG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+var testPointG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+PHASE_X.forEach(function(px,i){
+  var g=termG[i]; g.position.set(px,0,-0.18); cubCableG.add(g);
+  /* cabo de potência subindo do piso */
+  cyl(0.038,0.038,0.62,cubMat.cable,0,0.36,0,g,22);
+  /* TC toroidal no cabo */
+  var tc=new THREE.Mesh(new THREE.TorusGeometry(0.065,0.032,14,28),cubMat.epoxyDark);
+  tc.position.set(0,0.30,0); tc.rotation.x=Math.PI/2; tc.castShadow=true; g.add(tc);
+  box(0.05,0.035,0.03,M.black,0.085,0.30,0,g);
+  textPlane('TC',0.055,0.032,'#26313d','#ffffff',g,0.085,0.345,0.017);
+  /* terminação MT (mufla) com saias */
+  cyl(0.045,0.058,0.34,cubMat.term,0,0.72,0,g,24);
+  for(var s=0;s<4;s++) cyl(0.085-s*0.008,0.09-s*0.008,0.018,cubMat.term,0,0.60+s*0.085,0,g,24);
+  cyl(0.02,0.02,0.10,M.steel,0,0.93,0,g,18);
+  /* ligação da terminação ao contato fixo inferior */
+  box(0.045,0.012,0.34,phaseMats[i],0,0.97,-0.17,g);
+  phaseTag(i,g,0,0.86,0.085);
+  /* ponto de conexão do cabo de ensaio (só identificado, nada conectado) */
+  var tp=testPointG[i]; tp.position.set(px+0.10,0.80,0.02); cubCableG.add(tp);
+  box(0.09,0.03,0.03,phaseMats[i],-0.045,0.10,-0.02,tp);
+  cyl(0.014,0.014,0.07,M.steel,0,0.06,0,tp,16);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.032,0.008,10,24),M.yellow);
+  ring.position.set(0,0.10,0); ring.rotation.x=Math.PI/2; ring.castShadow=true; tp.add(ring);
+  textPlane('ENSAIO '+PHASE_NAMES[i],0.15,0.042,'#f2c230','#14202e',tp,0,-0.02,0.03);
+});
+/* barra de aterramento de cobre com conectores */
+var cubEarthG=new THREE.Group(); cubicle.add(cubEarthG);
+box(0.68,0.045,0.012,cubMat.copper,0,0.20,0.52,cubEarthG);
+PHASE_X.concat([0.32]).forEach(function(px){
+  cyl(0.016,0.016,0.05,M.steel,px,0.20,0.55,cubEarthG,16).rotation.x=Math.PI/2;
+  box(0.05,0.05,0.02,cubMat.copperDark,px,0.20,0.535,cubEarthG);
+});
+textPlane('⏚ TERRA',0.20,0.055,'#1c8a4d','#ffffff',cubEarthG,0,0.29,0.535);
+
+/* ----- 4. compartimento de baixa tensão (interior) ----- */
+var cubLvInnerG=new THREE.Group(); cubicle.add(cubLvInnerG);
+box(0.62,0.38,0.03,cubMat.inner,0,1.95,0.30,cubLvInnerG);
+for(var tb=0;tb<8;tb++) box(0.055,0.07,0.05,tb%2?M.black:M.white,-0.245+tb*0.07,1.82,0.35,cubLvInnerG);
+textPlane('BORNES BT',0.24,0.05,'#26313d','#ffffff',cubLvInnerG,0,1.90,0.325);
+[-0.18,0,0.18].forEach(function(px,i){
+  cyl(0.035,0.035,0.05,cubMat.epoxyDark,px,2.06,0.34,cubLvInnerG,18).rotation.x=Math.PI/2;
+});
+
+/* ----- portas articuladas (abrem individualmente) ----- */
+function makeDoor(y0,y1,label){
+  var pivot=new THREE.Group(); pivot.position.set(-CUB.w/2+0.03,y0,CUB.d/2); cubicle.add(pivot);
+  var g=new THREE.Group(); pivot.add(g);
+  var h=y1-y0;
+  rbox(CUB.w-0.06,h,0.03,0.008,cubMat.shell,(CUB.w-0.06)/2,h/2,0.015,g);
+  box(CUB.w-0.14,h-0.10,0.012,cubMat.shellDark,(CUB.w-0.06)/2,h/2,-0.004,g);
+  /* dobradiças e maçaneta com trava */
+  [0.12,h-0.12].forEach(function(hy){
+    cyl(0.016,0.016,0.09,M.darkSteel,0,hy,0.015,g,14);
+  });
+  rbox(0.035,0.16,0.035,0.008,M.black,CUB.w-0.16,h/2,0.05,g);
+  cyl(0.02,0.02,0.03,M.steel,CUB.w-0.16,h/2+0.13,0.04,g,16).rotation.x=Math.PI/2;
+  if(label) textPlane(label,0.42,0.06,'#26313d','#ffffff',g,(CUB.w-0.06)/2,h-0.09,0.032);
+  return {pivot:pivot,g:g,h:h};
+}
+var doorLv=makeDoor(1.74,2.18,'BAIXA TENSÃO');
+var doorBreaker=makeDoor(0.96,1.72,'DISJUNTOR');
+var doorCable=makeDoor(0.10,0.94,'CABOS');
+/* janela de inspeção na porta do disjuntor */
+rbox(0.44,0.34,0.012,0.006,cubMat.glass,0.37,0.44,0.032,doorBreaker.g);
+box(0.48,0.03,0.016,cubMat.shellDark,0.37,0.625,0.032,doorBreaker.g);
+box(0.48,0.03,0.016,cubMat.shellDark,0.37,0.255,0.032,doorBreaker.g);
+/* porta traseira do compartimento de barramentos */
+var doorBusPivot=new THREE.Group(); doorBusPivot.position.set(-CUB.w/2+0.03,1.74,-CUB.d/2); cubicle.add(doorBusPivot);
+var doorBusG=new THREE.Group(); doorBusPivot.add(doorBusG);
+rbox(CUB.w-0.06,0.44,0.03,0.008,cubMat.shell,(CUB.w-0.06)/2,0.22,-0.015,doorBusG);
+textPlane('BARRAMENTOS L1 · L2 · L3',0.56,0.07,'#26313d','#f2c230',doorBusG,(CUB.w-0.06)/2,0.36,-0.032,Math.PI);
+rbox(0.035,0.14,0.035,0.008,M.black,CUB.w-0.16,0.20,-0.05,doorBusG);
+
+/* relé e comandos na porta de BT */
+var relayG=new THREE.Group(); doorLv.g.add(relayG);
+rbox(0.30,0.24,0.05,0.01,cubMat.relay,0.24,0.24,0.045,relayG);
+var relayTex=canvasTex(512,400,function(g,w,h){
+  g.fillStyle='#22282f'; g.fillRect(0,0,w,h);
+  g.fillStyle='#0d2b26'; g.fillRect(36,36,w-72,150);
+  g.strokeStyle='#35b6dd'; g.lineWidth=4; g.strokeRect(36,36,w-72,150);
+  g.fillStyle='#7fe3c3'; g.textAlign='left'; g.font='700 44px monospace';
+  g.fillText('13,8 kV',58,102);
+  g.font='600 36px monospace'; g.fillText('I= 0 A  f=60Hz',58,156);
+  g.fillStyle='#eef4fa'; g.font='700 40px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText('RELÉ DE PROTEÇÃO',w/2,246);
+  g.font='500 30px system-ui,sans-serif'; g.fillStyle='#9db0c2';
+  g.fillText('sobrecorrente · terra',w/2,290);
+  for(var i=0;i<4;i++){
+    g.fillStyle='#3a424c'; g.beginPath(); g.roundRect(56+i*108,318,84,52,10); g.fill();
+    g.fillStyle='#eef4fa'; g.font='700 34px system-ui,sans-serif';
+    g.fillText(['◀','▲','▼','▶'][i],98+i*108,356);
+  }
+});
+var relayFace=new THREE.Mesh(new THREE.PlaneGeometry(0.27,0.21),
+  new THREE.MeshStandardMaterial({map:relayTex,roughness:0.4,metalness:0.2}));
+relayFace.position.set(0.24,0.24,0.072); relayG.add(relayFace);
+/* sinaleiros e comandos */
+var cubSignalG=new THREE.Group(); doorLv.g.add(cubSignalG);
+[['LIGADO',0xc8102e,0.52],['DESLIGADO',0x1c8a4d,0.60],['MOLA',0xf2c230,0.68]].forEach(function(s){
+  cyl(0.022,0.026,0.03,mat(s[1],0.35,0.1),s[2],0.34,0.04,cubSignalG,18).rotation.x=Math.PI/2;
+  textPlane(s[0],0.11,0.032,'#26313d','#ffffff',cubSignalG,s[2],0.285,0.032);
+});
+[['LIGA',0x1c8a4d,0.52],['DESLIGA',0xc8102e,0.63]].forEach(function(s){
+  cyl(0.028,0.032,0.035,mat(s[1],0.4,0.1),s[2],0.17,0.045,cubSignalG,20).rotation.x=Math.PI/2;
+  textPlane(s[0],0.12,0.034,'#26313d','#ffffff',cubSignalG,s[2],0.115,0.032);
+});
+rbox(0.07,0.07,0.04,0.008,M.black,0.63,0.055,0.04,cubSignalG);
+box(0.018,0.07,0.018,M.steel,0.63,0.055,0.075,cubSignalG).rotation.z=0.5;
+textPlane('COMANDO',0.13,0.034,'#26313d','#ffffff',cubSignalG,0.63,0.005,0.032);
+
+/* ----- estado e animações do cubículo ----- */
+var cubDoors={
+  lv:{pivot:doorLv.pivot,cur:0,target:0,open:-1.85},
+  breaker:{pivot:doorBreaker.pivot,cur:0,target:0,open:-1.85},
+  cable:{pivot:doorCable.pivot,cur:0,target:0,open:-1.85},
+  bus:{pivot:doorBusPivot,cur:0,target:0,open:1.85}
+};
+var BREAKER_POS=[
+  {name:'DESCONECTADO',z:0.34},
+  {name:'TESTE',z:0.20},
+  {name:'SERVIÇO',z:0.08}
+];
+var breakerIndex=0,breakerZ=BREAKER_POS[0].z;
+function applyCubicle(){
+  Object.keys(cubDoors).forEach(function(k){
+    cubDoors[k].pivot.rotation.y=cubDoors[k].cur;
+  });
+  truckG.position.z=breakerZ;
+  /* obturadores: fechados fora de serviço, abertos em serviço */
+  var openK=Math.max(0,Math.min(1,(0.14-breakerZ)/0.06));
+  shutterPlates.forEach(function(sp){
+    sp.g.position.y=sp.y+openK*0.20;
+    sp.g.visible=openK<0.98;
+  });
+  crankG.rotation.z=breakerZ*9;
+}
+function toggleCubDoor(k){
+  var d=cubDoors[k]; d.target=d.target===0?d.open:0;
+  syncCubButtons(); drawVrPanel();
+}
+function setBreakerPosition(idx){
+  breakerIndex=idx; syncCubButtons(); drawVrPanel();
+}
+function cycleBreakerPosition(){ setBreakerPosition((breakerIndex+1)%3); }
+function syncCubButtons(){
+  document.querySelectorAll('[data-cub-door]').forEach(function(b){
+    b.setAttribute('aria-pressed',cubDoors[b.dataset.cubDoor].target!==0?'true':'false');
+  });
+  document.querySelectorAll('[data-breaker-pos]').forEach(function(b){
+    b.setAttribute('aria-pressed',Number(b.dataset.breakerPos)===breakerIndex?'true':'false');
+  });
+  var st=document.getElementById('breakerState');
+  if(st)st.textContent='Disjuntor: '+BREAKER_POS[breakerIndex].name+
+    (breakerIndex===2?' — contatos primários encaixados, obturadores abertos':
+     ' — contatos primários afastados, obturadores fechados');
+}
+applyCubicle();
+
+/* ----- registro das partes do cubículo ----- */
+var CUBX=3.32,CUBZ=-1.58;
+registerPart('cub-carcaça','Cubículo MT — Carcaça Metal-Clad 13,8 kV','Cubículo Metal-Clad de 13,8 kV, trifásico, aprox. 800 × 2200 × 1400 mm, com quatro compartimentos funcionalmente separados: barramentos (topo/traseira), disjuntor extraível (centro), cabos (inferior) e baixa tensão (porta superior frontal). Modelo de treinamento: não substitui procedimento da planta nem a NR-10.',cubShellG,new THREE.Vector3(CUBX,2.32,CUBZ+0.75));
+registerPart('cub-barramentos','Cubículo MT — Compartimento de barramentos','Compartimento superior/traseiro com os três barramentos de cobre independentes L1, L2 e L3 sobre isoladores, com derivações para os contatos fixos superiores. Abra a porta traseira “BARRAMENTOS” para inspecionar. Cada fase é um condutor independente, identificado por etiqueta.',cubBusG,new THREE.Vector3(CUBX,2.18,CUBZ-0.2));
+PHASE_NAMES.forEach(function(pn,i){
+  registerPart('cub-fase-'+pn.toLowerCase(),'Cubículo MT — Fase '+pn,'Fase '+pn+' como objeto independente: barramento de cobre próprio sobre isoladores, derivação ao contato fixo, polo do disjuntor, terminação de MT e ponto de ensaio identificados com a etiqueta '+pn+'. Selecione as outras fases para comparar — nunca é um condutor único.',busPhaseG[i],new THREE.Vector3(CUBX+PHASE_X[i],2.20,CUBZ+0.35));
+});
+registerPart('cub-contatos-fixos','Cubículo MT — Contatos fixos (tulipas)','Contatos fixos superiores e inferiores por fase, tipo tulipa, na parede traseira do compartimento do disjuntor: é neles que encaixam os braços de contato primário do disjuntor na posição de SERVIÇO. Fora de serviço, ficam cobertos pelos obturadores.',cubFixedG,new THREE.Vector3(CUBX+0.30,1.66,CUBZ-0.35));
+registerPart('cub-obturadores','Cubículo MT — Obturadores de segurança','Placas amarelas (shutters) que cobrem os contatos fixos quando o disjuntor está em TESTE ou DESCONECTADO e se abrem quando o carro entra em SERVIÇO. Movimente o disjuntor pelas posições e observe os obturadores.',shutterG,new THREE.Vector3(CUBX-0.30,1.30,CUBZ-0.30));
+registerPart('cub-disjuntor','Cubículo MT — Disjuntor tripolar a vácuo extraível','Disjuntor tripolar a vácuo sobre carro extraível com rodas e trilhos: três polos/ampolas independentes (L1, L2, L3), braços de contato primário, mecanismo frontal com indicadores ligado/desligado, contador de operações e manivela de extração. Use os botões DESCONECTADO / TESTE / SERVIÇO para movimentar o carro — aqui só as posições, sem sequência de manobra.',cubBreakerG,new THREE.Vector3(CUBX,1.78,CUBZ+0.55));
+PHASE_NAMES.forEach(function(pn,i){
+  registerPart('cub-polo-'+pn.toLowerCase(),'Cubículo MT — Polo '+pn+' do disjuntor','Polo/ampola a vácuo da fase '+pn+', em invólucro epóxi com saias, com braços de contato primário superior e inferior que encaixam nas tulipas fixas em SERVIÇO.',poleG[i],new THREE.Vector3(CUBX+PHASE_X[i],1.74,CUBZ+0.30));
+});
+registerPart('cub-terminacoes','Cubículo MT — Terminações de MT','Três terminações de média tensão independentes (muflas com saias), uma por fase, no compartimento inferior: inspeção visual de saias, corpo e terminal superior. Os cabos de potência descem pelo piso do cubículo.',cubCableG,new THREE.Vector3(CUBX,1.02,CUBZ+0.35));
+PHASE_NAMES.forEach(function(pn,i){
+  registerPart('cub-term-'+pn.toLowerCase(),'Cubículo MT — Terminação '+pn,'Terminação de MT da fase '+pn+' com saias, terminal superior e ligação ao contato fixo inferior. Inspecione visualmente; o ponto de ensaio '+pn+' fica ao lado, identificado em amarelo.',termG[i],new THREE.Vector3(CUBX+PHASE_X[i],0.98,CUBZ+0.15));
+  registerPart('cub-ensaio-'+pn.toLowerCase(),'Cubículo MT — Ponto de ensaio '+pn,'Ponto de conexão identificado para o cabo de ensaio da fase '+pn+' — é onde, na etapa de ligação, o jacaré do frida e o conjunto do PD-TaD 80 serão conectados. Nesta cena está só identificado, sem nada conectado.',testPointG[i],new THREE.Vector3(CUBX+PHASE_X[i]+0.10,0.98,CUBZ+0.15));
+});
+registerPart('cub-terra','Cubículo MT — Barra de aterramento','Barra de cobre de aterramento no compartimento de cabos, com conectores e símbolo de terra: referência de terra do cubículo para as ligações do ensaio, conforme o procedimento da planta.',cubEarthG,new THREE.Vector3(CUBX,0.42,CUBZ+0.60));
+registerPart('cub-bt','Cubículo MT — Compartimento de baixa tensão','Compartimento de baixa tensão na parte superior frontal: relé de proteção, instrumentos, sinaleiros e comandos na porta, bornes BT no interior. Abra a porta “BAIXA TENSÃO” para ver o interior.',cubLvInnerG,new THREE.Vector3(CUBX,2.02,CUBZ+0.45));
+registerPart('cub-rele','Cubículo MT — Relé de proteção','Relé de proteção na porta de BT, com display, teclas de navegação e plaqueta de funções (sobrecorrente e terra, como exemplo didático). Os ajustes reais seguem o estudo de proteção da planta.',relayG,new THREE.Vector3(CUBX-0.13,2.06,CUBZ+0.80));
+registerPart('cub-sinalizacao','Cubículo MT — Sinalização e comandos','Sinaleiros ligado/desligado/mola carregada, botões liga/desliga e chave de comando na porta de baixa tensão. Nesta cena são só identificação — nenhum comando é executado.',cubSignalG,new THREE.Vector3(CUBX+0.24,2.02,CUBZ+0.80));
+registerPart('cub-porta-bt','Cubículo MT — Porta de baixa tensão','Porta do compartimento de baixa tensão. Toque/clique nela (ou no botão) para abrir e fechar individualmente.',doorLv.g,new THREE.Vector3(CUBX,2.26,CUBZ+0.75));
+registerPart('cub-porta-disjuntor','Cubículo MT — Porta do disjuntor','Porta do compartimento do disjuntor, com janela de inspeção. Toque/clique nela (ou no botão) para abrir e fechar individualmente e movimentar o carro.',doorBreaker.g,new THREE.Vector3(CUBX,1.80,CUBZ+0.75));
+registerPart('cub-porta-cabos','Cubículo MT — Porta de cabos','Porta do compartimento de cabos: terminações, TCs, barra de terra e pontos de ensaio. Toque/clique nela (ou no botão) para abrir e fechar individualmente.',doorCable.g,new THREE.Vector3(CUBX,1.02,CUBZ+0.75));
+registerPart('cub-porta-barramentos','Cubículo MT — Porta de barramentos','Porta traseira do compartimento de barramentos L1 · L2 · L3. Ande até atrás do cubículo e toque/clique nela (ou no botão) para abrir e fechar.',doorBusG,new THREE.Vector3(CUBX,2.26,CUBZ-0.75));
+
+
 /* ---------- partes separadas por equipamento ----------
    A numeração vale só dentro de cada equipamento (frida 1–11 do painel,
    Power Box 1–5); nada de lista única misturando tudo. */
@@ -1273,6 +1640,16 @@ var PART_GROUPS=[
     {title:'Aparelho e cabos',
      ids:['cali-corpo','cali-display','cali-botoes','cali-bornes','cali-usb','cali-cabos']}
   ]},
+  {title:'CUBÍCULO MT',tab:'CUBÍCULO',sub:'Metal-Clad 13,8 kV · disjuntor a vácuo extraível',sections:[
+    {title:'Estrutura e barramentos',
+     ids:['cub-carcaça','cub-barramentos','cub-fase-l1','cub-fase-l2','cub-fase-l3','cub-porta-barramentos']},
+    {title:'Disjuntor extraível',
+     ids:['cub-disjuntor','cub-polo-l1','cub-polo-l2','cub-polo-l3','cub-contatos-fixos','cub-obturadores','cub-porta-disjuntor']},
+    {title:'Cabos e pontos de ensaio',
+     ids:['cub-terminacoes','cub-term-l1','cub-term-l2','cub-term-l3','cub-ensaio-l1','cub-ensaio-l2','cub-ensaio-l3','cub-terra','cub-porta-cabos']},
+    {title:'Baixa tensão',
+     ids:['cub-bt','cub-rele','cub-sinalizacao','cub-porta-bt']}
+  ]},
   {title:'ACESSÓRIOS',sub:'Malas, notebook e cabos soltos',sections:[
     {title:'Transporte e conexão',
      ids:['mala1','mala2','conjunto-at','cabos-conexao','pd-notebook']}
@@ -1291,7 +1668,8 @@ function shortPartName(id){
     .replace(/^Power Box (\d) — /,'$1 — ')
     .replace(/^Power Box — unidade central$/,'Unidade central')
     .replace(/^frida · Lateral — /,'')
-    .replace(/^Calibrador cali — /,'');
+    .replace(/^Calibrador cali — /,'')
+    .replace(/^Cubículo MT — /,'');
 }
 
 /* etiquetas flutuantes */
@@ -1372,6 +1750,9 @@ function selectPart(id){
   });
   if(!id){highlight.visible=false;return;}
   var p=parts[id];
+  phaseMats.forEach(function(m){m.emissive=new THREE.Color(0x000000);});
+  var phMatch=id.match(/-(l[123])$/);
+  if(phMatch) phaseMats['l1 l2 l3'.split(' ').indexOf(phMatch[1])].emissive=new THREE.Color(0x7a3c00);
   highlight.position.copy(p.labelPos); highlight.position.y-=0.045; highlight.visible=true;
   chipSel.textContent=p.name;
   if(partEquip[id]) vrGroupIndex=partEquip[id].index;
@@ -1415,19 +1796,26 @@ function toggleLid(){
   drawVrPanel();
 }
 lidBtn.addEventListener('click',toggleLid);
+document.querySelectorAll('[data-cub-door]').forEach(function(b){
+  b.addEventListener('click',function(){toggleCubDoor(b.dataset.cubDoor);});
+});
+document.querySelectorAll('[data-breaker-pos]').forEach(function(b){
+  b.addEventListener('click',function(){setBreakerPosition(Number(b.dataset.breakerPos));});
+});
+syncCubButtons();
 
 /* ---------- painel flutuante VR ---------- */
 var vrPanel=new THREE.Group(); scene.add(vrPanel);
 var vrButtons=[];
-var panelCanvas=document.createElement('canvas'); panelCanvas.width=640; panelCanvas.height=1160;
+var panelCanvas=document.createElement('canvas'); panelCanvas.width=640; panelCanvas.height=1420;
 var panelTexture=new THREE.CanvasTexture(panelCanvas); panelTexture.colorSpace=THREE.SRGBColorSpace;
-var PANEL_H=1.28;
+var PANEL_H=1.42;
 var panelMesh=new THREE.Mesh(new THREE.PlaneGeometry(0.62,PANEL_H),
   new THREE.MeshBasicMaterial({map:panelTexture,transparent:true}));
 vrPanel.add(panelMesh);
 var PANEL_W=0.62;
 function drawVrPanel(){
-  var g=panelCanvas.getContext('2d'),w=640,h=1160;
+  var g=panelCanvas.getContext('2d'),w=640,h=1420;
   g.fillStyle='rgba(13,22,34,0.94)';
   g.beginPath(); g.roundRect(4,4,w-8,h-8,28); g.fill();
   g.strokeStyle='#f2c230'; g.lineWidth=4; g.stroke();
@@ -1451,7 +1839,7 @@ function drawVrPanel(){
     g.fillStyle=active?'#f2c230':'rgba(255,255,255,0.10)';
     g.beginPath(); g.roundRect(x,tabY,tabW,tabH,14); g.fill();
     g.fillStyle=active?'#14202e':'#eef4fa';
-    g.font='700 '+(gr.title.length>9?20:23)+'px system-ui,sans-serif'; g.textAlign='center';
+    g.font='700 '+(((gr.tab||gr.title).length>8)?17:21)+'px system-ui,sans-serif'; g.textAlign='center';
     g.fillText(gr.tab||gr.title,x+tabW/2,tabY+35);
     addHit(x,tabY,tabW,tabH,(function(idx){return function(){vrGroupIndex=idx;drawVrPanel();};})(gi));
   });
@@ -1459,19 +1847,32 @@ function drawVrPanel(){
   g.fillStyle='#9db0c2'; g.font='500 24px system-ui,sans-serif'; g.textAlign='center';
   g.fillText(group.sub,w/2,tabY+tabH+34);
   var y=tabY+tabH+52;
+  var totalBtns=group.sections.reduce(function(n,sec){return n+sec.ids.length;},0)+
+    (group.title==='CUBÍCULO MT'?7:(vrGroupIndex===0?1:0));
+  var btnH=totalBtns>24?27:34;
   function addBtn(label,action,active){
-    var bh=34;
+    var bh=btnH;
     g.fillStyle=active?'#c8102e':'rgba(255,255,255,0.10)';
     g.beginPath(); g.roundRect(28,y,w-56,bh,12); g.fill();
-    g.fillStyle='#eef4fa'; g.font='600 22px system-ui,sans-serif'; g.textAlign='left';
+    g.fillStyle='#eef4fa'; g.font='600 '+(bh-12)+'px system-ui,sans-serif'; g.textAlign='left';
     var text=label;
     while(g.measureText(text).width>w-92&&text.length>8) text=text.slice(0,-2);
     if(text!==label) text=text.slice(0,-1)+'…';
-    g.fillText(text,44,y+24);
+    g.fillText(text,44,y+bh-9);
     addHit(28,y,w-56,bh,action);
-    y+=bh+4;
+    y+=bh+3;
   }
   if(vrGroupIndex===0) addBtn(lidTarget>0.5?'Fechar a tampa do frida':'Abrir a tampa do frida',toggleLid,false);
+  if(group.title==='CUBÍCULO MT'){
+    [['Porta BT', 'lv'],['Porta disjuntor','breaker'],['Porta cabos','cable'],['Porta barramentos','bus']].forEach(function(d){
+      addBtn((cubDoors[d[1]].target!==0?'Fechar ':'Abrir ')+d[0].toLowerCase(),
+        (function(k){return function(){toggleCubDoor(k);};})(d[1]),cubDoors[d[1]].target!==0);
+    });
+    BREAKER_POS.forEach(function(bp,bi){
+      addBtn('Disjuntor: '+bp.name,(function(i){return function(){setBreakerPosition(i);};})(bi),breakerIndex===bi);
+    });
+    y+=8;
+  }
   group.sections.forEach(function(sec){
     g.fillStyle='#f2c230'; g.font='700 21px system-ui,sans-serif'; g.textAlign='left';
     g.fillText(sec.title.toUpperCase(),32,y+22);
@@ -1503,9 +1904,11 @@ var controllers=[];
     if(!hit) return;
     if(hit.btn) hit.btn.action();
     else if(hit.partId==='tampa'){selectPart('tampa');toggleLid();}
+    else if(CUB_DOOR_PARTS[hit.partId]){selectPart(hit.partId);toggleCubDoor(CUB_DOOR_PARTS[hit.partId]);}
     else if(hit.partId) selectPart(hit.partId);
   });
 });
+var CUB_DOOR_PARTS={'cub-porta-bt':'lv','cub-porta-disjuntor':'breaker','cub-porta-cabos':'cable','cub-porta-barramentos':'bus'};
 var raycaster=new THREE.Raycaster(), tmpMat=new THREE.Matrix4();
 function pickVr(ctrl){
   tmpMat.identity().extractRotation(ctrl.matrixWorld);
@@ -1548,7 +1951,7 @@ function keepHeadInRoom(){
   var cz=Math.max(-2.9,Math.min(4.6,head.z));
   rig.position.x+=cx-head.x; rig.position.z+=cz-head.z; head.x=cx; head.z=cz;
   /* bancada + malas de transporte no chão (caixas aproximadas) */
-  [[-1.68,1.68,-0.80,0.80],[-2.52,-1.52,-0.25,0.85],[1.58,2.46,-0.12,0.72]].forEach(function(bx){
+  [[-1.68,1.68,-0.80,0.80],[-2.52,-1.52,-0.25,0.85],[1.58,2.46,-0.12,0.72],[2.86,3.78,-2.34,-0.82]].forEach(function(bx){
     if(head.x>bx[0]&&head.x<bx[1]&&head.z>bx[2]&&head.z<bx[3]){
       var pushes=[
         {d:head.x-bx[0],x:bx[0]-head.x,z:0},{d:bx[1]-head.x,x:bx[1]-head.x,z:0},
@@ -1626,8 +2029,8 @@ function updateVrLocomotion(dt){
 /* ---------- câmera fora do VR ---------- */
 var cam={az:0.45,el:0.34,dist:3.15,tx:0,ty:1.02,tz:0,tAz:0.45,tEl:0.34,tDist:3.15,tTx:0,tTy:1.02,tTz:0};
 function setViewGeral(){
-  cam.tAz=0.45;cam.tEl=0.34;cam.tDist=(stage.clientWidth<640?4.1:3.15);
-  cam.tTx=0;cam.tTy=1.05;cam.tTz=0;
+  cam.tAz=0.45;cam.tEl=0.34;cam.tDist=(stage.clientWidth<640?5.2:4.3);
+  cam.tTx=0.65;cam.tTy=1.05;cam.tTz=-0.25;
 }
 setViewGeral(); cam.az=cam.tAz;cam.el=cam.tEl;cam.dist=cam.tDist;
 var moveKeys={},padHeld={};
@@ -1635,7 +2038,7 @@ function moveDesktopBy(strafe,forward,amount){
   var len=Math.hypot(strafe,forward); if(!len)return;
   var fx=-Math.sin(cam.tAz),fz=-Math.cos(cam.tAz);
   var rx=Math.cos(cam.tAz),rz=-Math.sin(cam.tAz);
-  cam.tTx=Math.max(-3.4,Math.min(3.4,cam.tTx+(fx*forward+rx*strafe)/len*amount));
+  cam.tTx=Math.max(-3.4,Math.min(4.0,cam.tTx+(fx*forward+rx*strafe)/len*amount));
   cam.tTz=Math.max(-2.4,Math.min(3.6,cam.tTz+(fz*forward+rz*strafe)/len*amount));
 }
 window.addEventListener('keydown',function(e){
@@ -1695,6 +2098,7 @@ function endPointer(e){
     if(hits.length){
       var pid=hits[0].object.userData.partId;
       if(pid==='tampa'){selectPart('tampa');toggleLid();}
+      else if(CUB_DOOR_PARTS[pid]){selectPart(pid);toggleCubDoor(CUB_DOOR_PARTS[pid]);}
       else if(pid)selectPart(pid);
     }
   }
@@ -1744,6 +2148,14 @@ renderer.setAnimationLoop(function(){
   lidOpen+=(lidTarget-lidOpen)*Math.min(1,dt*4.5);
   if(Math.abs(lidTarget-lidOpen)<0.001)lidOpen=lidTarget;
   applyLid();
+  Object.keys(cubDoors).forEach(function(k){
+    var d=cubDoors[k];
+    d.cur+=(d.target-d.cur)*Math.min(1,dt*3.2);
+    if(Math.abs(d.target-d.cur)<0.001)d.cur=d.target;
+  });
+  breakerZ+=(BREAKER_POS[breakerIndex].z-breakerZ)*Math.min(1,dt*2.2);
+  if(Math.abs(BREAKER_POS[breakerIndex].z-breakerZ)<0.001)breakerZ=BREAKER_POS[breakerIndex].z;
+  applyCubicle();
   updateCable(); /* cabo vermelho recolhe/desdobra com a tampa */
   /* destaque pulsante + LED verde respirando */
   if(highlight.visible){
