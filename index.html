@@ -44,6 +44,7 @@ p{margin:6px 0;line-height:1.55}.muted{color:var(--muted);font-size:14px}
 #infoBox b{font-size:16px}
 .warn{border-left:4px solid #e8a10c;background:var(--panel2);border-radius:8px;padding:10px 12px;margin-top:12px;line-height:1.5}
 ol{margin:8px 0;padding-left:22px;line-height:1.65}
+.connGrid{display:grid;gap:8px}.connRow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}.connRow span{line-height:1.3}.connOk{color:#137333;font-weight:700}.connMissing{color:var(--muted)}.connAlert{border-left:4px solid #c8102e;background:var(--panel2);border-radius:8px;padding:10px 12px;margin:10px 0;line-height:1.45}.connReady{border-left-color:#137333}progress{width:100%;height:18px}.termGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.termGrid button{text-align:left}button:disabled{opacity:.45;cursor:not-allowed}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);font-size:13.5px;line-height:1.55}
 </style>
 </head>
@@ -52,7 +53,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
   <div class="chip" id="chipTitle"><b>Subestação 13,8 kV — ensaio de cabos MT</b><br>BAUR frida + PD-TaD 80 · fileira Metal-Clad · escala real<br><span id="chipSel">Toque numa parte para identificar</span></div>
   <button id="vrBtn" type="button">🥽 Entrar em VR</button>
   <button id="lidBtn" type="button">Fechar a tampa</button>
-  <div class="chip" id="chipHint">Arraste para girar · WASD/setas ou botões para andar · clique na tampa ou numa parte do painel</div>
+  <div class="chip" id="chipHint">Arraste para girar · WASD/setas para andar · clique num cabo e depois no terminal para conectar</div>
   <div id="movePad" role="group" aria-label="Andar pela cena">
     <button type="button" data-move="fwd" aria-label="Andar para frente">↑</button>
     <button type="button" data-move="left" aria-label="Andar para a esquerda">←</button>
@@ -77,6 +78,18 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <button type="button" data-breaker-pos="2" aria-pressed="false">Disjuntor: SERVIÇO</button>
     </div>
     <p class="muted" id="breakerState">Disjuntor: DESCONECTADO — contatos primários afastados, obturadores fechados</p>
+    <h3>Montagem do ensaio — conexões (Etapa 1)</h3>
+    <p class="muted">Selecione uma extremidade de cabo e depois o terminal de destino, na cena, na lista abaixo ou no painel VR. Conexão incorreta é recusada com explicação. Nesta etapa nenhum ensaio é executado.</p>
+    <div class="equipBtns" id="modalityBtns" role="group" aria-label="Modalidade para verificar prontidão">
+      <button type="button" data-modality="vlf" aria-pressed="true">Prontidão: VLF</button>
+      <button type="button" data-modality="td" aria-pressed="false">Prontidão: Tan Delta</button>
+      <button type="button" data-modality="dp" aria-pressed="false">Prontidão: DP</button>
+      <button type="button" id="startTestBtn" disabled>Iniciar ensaio (bloqueado)</button>
+    </div>
+    <p id="connProgressText" class="muted"></p><progress id="connProgress" max="1" value="0"></progress>
+    <div id="connAlert" class="connAlert" role="status">Selecione uma extremidade de cabo para começar. Abra a porta de cabos do cubículo antes de ligar nos pontos ENSAIO/TERRA.</div>
+    <h4>Cabos</h4><div class="connGrid" id="cableList"></div>
+    <h4>Terminais de destino</h4><div class="termGrid" id="terminalList"></div>
     <div class="partgrid" id="partGrid" aria-label="Partes identificadas separadas por equipamento"></div>
     <div id="infoBox"><b>Comece pela tampa</b><p class="muted">Abra e feche a tampa oca (o cabo vermelho da saída AT recolhe para dentro dela), ande em volta do equipamento e selecione cada ponto — repare na botoeira de emergência com chave, ao lado do conector do cabo. Nesta primeira parte não há ensaio — é reconhecimento do equipamento em escala real.</p></div>
     <div class="warn"><b>Segurança:</b> este simulador é só para estudo e reconhecimento. Ele não substitui o manual do fabricante, o procedimento da planta, a NR-10 nem equipe habilitada. No cubículo, só as posições do disjuntor são mostradas — nenhuma sequência de manobra é ensinada. Nunca energize equipamento real seguindo apenas esta cena.</div>
@@ -95,7 +108,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>O equipamento</h3>
     <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 80, mede também descargas parciais.</p>
     <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do frida (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm, na configuração ao sair da maleta: flange amarela larga com dois terminais prateados no topo, ponte vermelha entre eles e cabo vermelho descendo até o borne de terra frontal.</p>
-    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, e conjunto de cabos de conexão solto sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com três terminações, TCs, barra de terra e pontos de ensaio identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Próxima parte do simulador: a sequência de ligação passo a passo do conjunto BAUR nos pontos de ensaio do cubículo.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, e conjunto de cabos de conexão solto sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com três terminações, TCs, barra de terra e pontos de ensaio identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Etapa 1 do módulo de ensaios: área isolada junto ao cubículo, cabos conectáveis com verificação lógica e intertravamento de prontidão para VLF, Tan Delta e DP. A execução dos ensaios entra nas próximas etapas, sem parâmetros presumidos.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -245,7 +258,7 @@ function signPlane(lines,w,h,bg,fg,x,y,z,ry,accent){
 signPlane(['SUBESTAÇÃO','13,8 kV'],1.5,0.62,'#eef1f3','#26313d',-2.9,2.75,ROOM.z0+0.03,0,'#c8102e');
 signPlane(['⚡ RISCO','ELÉTRICO'],0.52,0.52,'#f2c230','#14202e',0.55,2.05,ROOM.z0+0.03);
 signPlane(['USE EPI','CAPACETE · LUVAS · ÓCULOS'],0.95,0.5,'#14532d','#ffffff',-4.55,2.0,ROOM.z0+0.03);
-signPlane(['ÁREA DE ENSAIO','CABOS MT'],1.05,0.5,'#eef1f3','#26313d',-0.55,2.62,ROOM.z1-0.03,Math.PI,'#e8b90c');
+signPlane(['ÁREA DE ENSAIO','CABOS MT'],1.05,0.5,'#eef1f3','#26313d',2.30,2.62,ROOM.z1-0.03,Math.PI,'#e8b90c');
 signPlane(['SAÍDA →'],0.72,0.26,'#14532d','#ffffff',-3.4,2.42,ROOM.z1-0.03,Math.PI);
 /* luminárias LED retangulares acesas */
 var ledPanelMat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:1.6,roughness:0.4});
@@ -321,10 +334,10 @@ function floorLine(x0,z0,x1,z1){
 }
 floorLine(1.05,-0.62,5.62,-0.62);            /* limite do corredor em frente à fileira */
 floorLine(1.05,-0.62,1.05,0.02);
-floorLine(-2.95,0.02,1.95,0.02);             /* área de montagem do ensaio */
-floorLine(-2.95,0.02,-2.95,2.35);
-floorLine(-2.95,2.35,1.95,2.35);
-floorLine(1.95,0.02,1.95,2.35);
+floorLine(0.35,-0.58,4.25,-0.58);            /* área de montagem do ensaio junto ao Q-03 */
+floorLine(0.35,-0.58,0.35,1.12);
+floorLine(0.35,1.12,4.25,1.12);
+floorLine(4.25,-0.58,4.25,1.12);
 for(var hx=1.35;hx<5.5;hx+=0.55) floorLine(hx,-0.62,hx+0.28,-0.30); /* hachura de segurança */
 /* painéis de proteção e controle na parede de fundo, à esquerda */
 function controlPanel(x,label){
@@ -388,8 +401,8 @@ neighborCubicle(4.14,'Q-04 · ALIMENTADOR','#1c5fa8');
 neighborCubicle(4.96,'Q-05 · BANCO CAP.','#1c8a4d');
 
 /* bancada/mesa de ensaio na área delimitada */
-var BENCH_Y=0.74;
-var benchG=new THREE.Group(); benchG.position.set(-0.55,0,0.75); scene.add(benchG);
+var BENCH_Y=0.44; /* bancada baixa de campo, junto ao cubículo */
+var benchG=new THREE.Group(); benchG.position.set(1.95,0,0.05); scene.add(benchG);
 box(2.95,0.05,1.05,M.benchTop,0,BENCH_Y-0.025,0,benchG);
 box(2.95,0.03,1.05,M.bench,0,BENCH_Y-0.065,0,benchG);
 [[-1.38,-0.45],[1.38,-0.45],[-1.38,0.45],[1.38,0.45]].forEach(function(p){
@@ -399,7 +412,7 @@ box(2.8,0.04,0.9,M.bench,0,0.18,0,benchG);
 
 /* ---------- o frida (escala real, metros) ---------- */
 var W=0.438,H=0.456,D=0.220,BODY_H=0.345;
-var frida=new THREE.Group(); frida.position.set(0.25,BENCH_Y,0.73); scene.add(frida);
+var frida=new THREE.Group(); frida.position.set(2.72,BENCH_Y,0.02); scene.add(frida);
 var parts={}, pickables=[];
 function registerPart(id,name,desc,group,labelPos){
   parts[id]={id:id,name:name,desc:desc,group:group,labelPos:labelPos};
@@ -828,7 +841,7 @@ applyLid();
 
 /* ---------- PD-TaD 80 + Power Box + notebook (escala real, metros) ---------- */
 var yellowBright=mat(0xffd400,0.32,0.05), brass=mat(0xa8842c,0.35,0.85);
-var pd=new THREE.Group(); pd.position.set(-0.97,BENCH_Y,0.71); scene.add(pd);
+var pd=new THREE.Group(); pd.position.set(1.48,BENCH_Y,-0.02); scene.add(pd);
 /* base / unidade de medição: 410 x 369 mm, pés pretos, frente com nome e logo */
 var pdBaseG=new THREE.Group(); pd.add(pdBaseG);
 [[-0.18,-0.155],[0.18,-0.155],[-0.18,0.155],[0.18,0.155]].forEach(function(q){
@@ -998,7 +1011,7 @@ pdCableSleeve.rotation.x=0.38; pdCableSleeve.rotation.z=-0.12;
 
 /* Power Box (manual): unidade central de alimentação, SEM nenhum cabo plugado —
    portas expostas e numeradas 1–5 para o usuário conectar na etapa de ligação */
-var powerBoxG=new THREE.Group(); powerBoxG.position.set(-0.35,BENCH_Y,1.06);
+var powerBoxG=new THREE.Group(); powerBoxG.position.set(2.08,BENCH_Y,0.36);
 powerBoxG.rotation.y=-0.18; scene.add(powerBoxG);
 rbox(0.16,0.12,0.24,0.008,M.white,0,0.06,0,powerBoxG); /* 160 x 120 x 240 mm, ~1,7 kg */
 box(0.162,0.006,0.242,M.aluDark,0,0.117,0,powerBoxG);   /* tampa superior */
@@ -1122,7 +1135,7 @@ function blackCable(pts,parent){
 }
 
 /* notebook com software de DP (gráfico PRPD) */
-var nbG=new THREE.Group(); nbG.position.set(-1.63,BENCH_Y,0.81);
+var nbG=new THREE.Group(); nbG.position.set(0.82,BENCH_Y,0.10);
 nbG.rotation.y=0.32; scene.add(nbG);
 rbox(0.36,0.02,0.25,0.006,M.black,0,0.01,0,nbG);
 var kbTex=canvasTex(640,440,function(g,w,h){
@@ -1234,7 +1247,7 @@ function transportCase(w,h,d,title,lines){
 /* mala 1: 800 x 581 x 482 mm — acoplamento AT, medição, filtro HF, Power Box */
 var mala1G=transportCase(0.800,0.482,0.581,'MALA 1 — PD-TaD 80',
   ['Acoplamento AT + unidade','de medição + filtro HF','Power Box · cantoneiras']);
-mala1G.position.set(-2.57,0,1.03); mala1G.rotation.y=0.28; scene.add(mala1G);
+mala1G.position.set(-0.12,0,0.31); mala1G.rotation.y=0.28; scene.add(mala1G);
 /* cantoneiras de fixação sobre a mala 1 */
 [-0.18,0.18].forEach(function(x){
   var br=new THREE.Group(); br.position.set(x,0.482,0.05); mala1G.add(br);
@@ -1244,7 +1257,7 @@ mala1G.position.set(-2.57,0,1.03); mala1G.rotation.y=0.28; scene.add(mala1G);
 /* mala 2: 627 x 497 x 303 mm — acessórios */
 var mala2G=transportCase(0.627,0.303,0.497,'MALA 2 — Acessórios',
   ['Calibrador cali','Conjunto de cabos']);
-mala2G.position.set(1.47,0,1.05); mala2G.rotation.y=-0.28; scene.add(mala2G);
+mala2G.position.set(3.92,0,0.42); mala2G.rotation.y=-0.28; scene.add(mala2G);
 
 /* bobinas de cabos soltos sobre a bancada */
 function cableCoil(radius,tube,material,x,y,z,parent,turns){
@@ -1257,7 +1270,7 @@ function cableCoil(radius,tube,material,x,y,z,parent,turns){
   return coil;
 }
 /* conjunto de cabos de conexão: bobinas preta e verde/amarela com conectores */
-var cabosG=new THREE.Group(); cabosG.position.set(-0.55,0,0.75); scene.add(cabosG);
+var cabosG=new THREE.Group(); cabosG.position.set(1.95,0,0.05); scene.add(cabosG);
 cableCoil(0.095,0.009,M.rubber,-1.30,BENCH_Y,0.34,cabosG,3);
 cableCoil(0.075,0.008,M.green,-1.08,BENCH_Y,0.40,cabosG,2);
 cableCoil(0.075,0.0045,M.yellow,-1.08,BENCH_Y+0.028,0.40,cabosG,1);
@@ -1271,7 +1284,7 @@ cableCoil(0.075,0.0045,M.yellow,-1.08,BENCH_Y+0.028,0.40,cabosG,1);
    1,5 m com garras SOLTOS ao lado: quem conecta é o usuário, no simulador. */
 var caliLime=mat(0x8bd400,0.82,0), caliSilver=mat(0xd4d8dc,0.32,0.72),
     caliPanel=mat(0x4a4f55,0.5,0.25), caliBtn=mat(0x5b6168,0.55,0.2);
-var caliG=new THREE.Group(); caliG.position.set(-1.15,BENCH_Y,1.105);
+var caliG=new THREE.Group(); caliG.position.set(1.22,BENCH_Y,0.40);
 caliG.rotation.y=0.38; scene.add(caliG);
 /* bolsa de transporte sob o aparelho */
 var caliBagG=new THREE.Group(); caliG.add(caliBagG);
@@ -1375,7 +1388,7 @@ var caliUsbLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.026,0.0098),
   new THREE.MeshStandardMaterial({map:caliUsbTex,roughness:0.4,metalness:0.4}));
 caliUsbLabel.position.set(0,0.030,0.0702); caliUsbG.add(caliUsbLabel);
 /* cabos de conexão vermelho e preto (1,5 m) com garras, SOLTOS ao lado */
-var caliCablesG=new THREE.Group(); caliCablesG.position.set(-0.85,BENCH_Y,1.145);
+var caliCablesG=new THREE.Group(); caliCablesG.position.set(1.60,BENCH_Y,0.42);
 scene.add(caliCablesG);
 cableCoil(0.042,0.0038,M.redCable,-0.045,0,0,caliCablesG,3);
 cableCoil(0.042,0.0038,M.rubber,0.055,0,0.01,caliCablesG,3);
@@ -1881,8 +1894,11 @@ registerPart('cub-porta-disjuntor','Cubículo MT — Porta do disjuntor','Porta 
 registerPart('cub-porta-cabos','Cubículo MT — Porta de cabos','Porta do compartimento de cabos: terminações, TCs, barra de terra e pontos de ensaio. Toque/clique nela (ou no botão) para abrir e fechar individualmente.',doorCable.g,new THREE.Vector3(CUBX,1.02,CUBZ+0.75));
 registerPart('cub-porta-barramentos','Cubículo MT — Porta de barramentos','Porta traseira do compartimento de barramentos L1 · L2 · L3. Ande até atrás do cubículo e toque/clique nela (ou no botão) para abrir e fechar.',doorBusG,new THREE.Vector3(CUBX,2.26,CUBZ-0.75));
 
+var FRIDA_PART_IDS=['usb','botoes-at','display','leds','emerg-externa','cabo-at','emergencia','ajuste-at','voltar','botao','chave-geral','tampa','lat-alimentacao','lat-terra','lat-vse','lat-pd','lat-fecho','fechos','alca'];
 Object.keys(parts).forEach(function(id){
-  if(id.indexOf('cub-')!==0){parts[id].labelPos.x-=0.55;parts[id].labelPos.z+=0.75;}
+  if(id.indexOf('cub-')!==0&&FRIDA_PART_IDS.indexOf(id)<0){parts[id].labelPos.x+=1.90;parts[id].labelPos.z+=0.03;}
+  if(id==='mala1')parts[id].labelPos.y=0.62;
+  if(id==='mala2')parts[id].labelPos.y=0.44;
 });
 
 /* ---------- partes separadas por equipamento ----------
@@ -1979,6 +1995,30 @@ function cableCoilPoint(t){
 }
 var lastCableK=-1;
 function updateCable(){
+  if(typeof cableById!=='undefined'&&cableById.at&&cableById.at.ends[1].terminal){
+    var e=cableById.at.ends[1];
+    var targetLocal=e.pos.clone().sub(frida.position);
+    var start=new THREE.Vector3(0.15,BODY_H+0.082,-0.064);
+    var pts2=[];
+    for(var i3=0;i3<CABLE_N;i3++){
+      var t3=i3/(CABLE_N-1),p3=start.clone().lerp(targetLocal,t3);
+      p3.y+=Math.sin(Math.min(1,t3*3)*Math.PI*0.5)*0.16*(1-t3);
+      p3.y-=Math.sin(t3*Math.PI)*0.10;
+      pts2.push(p3);
+    }
+    var curve2=new THREE.CatmullRomCurve3(pts2);
+    var old2=cable.geometry;cable.geometry=new THREE.TubeGeometry(curve2,72,0.0062,8);old2.dispose();
+    cableRings.forEach(function(ring,ri){
+      var rt=0.006+ri*0.011;
+      ring.position.copy(curve2.getPoint(rt));
+      ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),curve2.getTangent(rt));
+    });
+    clampG.position.copy(targetLocal);clampG.rotation.set(0,-0.7,0);
+    var mid2=curve2.getPoint(0.45);mid2.y+=0.075;mid2.add(frida.position);
+    parts['cabo-at'].labelPos.copy(mid2);
+    if(labelSprites['cabo-at'])labelSprites['cabo-at'].position.copy(mid2);
+    lastCableK=-2;return;
+  }
   var k=lidOpen*lidOpen*(3-2*lidOpen); /* 1 = tampa aberta, 0 = fechada */
   if(Math.abs(k-lastCableK)<0.0004) return;
   lastCableK=k;
@@ -2062,6 +2102,9 @@ PART_GROUPS.forEach(function(gr){
 /* tampa abrir/fechar */
 var lidBtn=document.getElementById('lidBtn');
 function toggleLid(){
+  if(lidTarget>0.5&&typeof cableById!=='undefined'&&cableById.at&&cableById.at.ends[1].terminal){
+    setConnMessage('Não feche a tampa com o jacaré AT conectado. Desconecte o cabo AT primeiro.',false);beep(false);return;
+  }
   lidTarget=lidTarget>0.5?0:1;
   lidBtn.textContent=lidTarget>0.5?'Fechar a tampa':'Abrir a tampa';
   drawVrPanel();
@@ -2104,7 +2147,7 @@ function drawVrPanel(){
     vrButtons.push({mesh:mesh,action:action});
   }
   /* abas: um equipamento por vez, sem misturar numerações */
-  var tabY=108,tabH=54,tabW=(w-56-6*(PART_GROUPS.length-1))/PART_GROUPS.length;
+  var tabY=108,tabH=54,tabW=(w-56-6*PART_GROUPS.length)/(PART_GROUPS.length+1);
   PART_GROUPS.forEach(function(gr,gi){
     var x=28+gi*(tabW+6),active=(gi===vrGroupIndex);
     g.fillStyle=active?'#f2c230':'rgba(255,255,255,0.10)';
@@ -2112,8 +2155,19 @@ function drawVrPanel(){
     g.fillStyle=active?'#14202e':'#eef4fa';
     g.font='700 '+(((gr.tab||gr.title).length>8)?17:21)+'px system-ui,sans-serif'; g.textAlign='center';
     g.fillText(gr.tab||gr.title,x+tabW/2,tabY+35);
-    addHit(x,tabY,tabW,tabH,(function(idx){return function(){vrGroupIndex=idx;drawVrPanel();};})(gi));
+    addHit(x,tabY,tabW,tabH,(function(idx){return function(){vrGroupIndex=idx;vrPanelMode='parts';drawVrPanel();};})(gi));
   });
+  (function(){
+    var x=28+PART_GROUPS.length*(tabW+6),active=(vrPanelMode==='connections');
+    g.fillStyle=active?'#137333':'rgba(255,255,255,0.10)';
+    g.beginPath();g.roundRect(x,tabY,tabW,tabH,14);g.fill();
+    g.fillStyle='#eef4fa';g.font='700 17px system-ui,sans-serif';g.textAlign='center';
+    g.fillText('CONEXÕES',x+tabW/2,tabY+35);
+    addHit(x,tabY,tabW,tabH,function(){vrPanelMode='connections';drawVrPanel();});
+  })();
+  if(vrPanelMode==='connections'&&typeof drawConnectionVrPanel==='function'){
+    drawConnectionVrPanel(g,w,h,addHit);panelTexture.needsUpdate=true;return;
+  }
   var group=PART_GROUPS[vrGroupIndex];
   g.fillStyle='#9db0c2'; g.font='500 24px system-ui,sans-serif'; g.textAlign='center';
   g.fillText(group.sub,w/2,tabY+tabH+34);
@@ -2157,7 +2211,7 @@ function drawVrPanel(){
   panelTexture.needsUpdate=true;
 }
 drawVrPanel();
-vrPanel.position.set(-0.85,1.45,1.55); vrPanel.rotation.y=0.5; vrPanel.visible=false;
+vrPanel.position.set(1.15,1.45,1.75); vrPanel.rotation.y=0.5; vrPanel.visible=false;
 
 /* ---------- controles VR + locomoção (mesmo padrão do simulador de falhas) ---------- */
 var controllers=[];
@@ -2174,6 +2228,7 @@ var controllers=[];
     var hit=pickVr(ctrl);
     if(!hit) return;
     if(hit.btn) hit.btn.action();
+    else if(hit.object&&typeof handleConnectionPick==='function'&&handleConnectionPick(hit.object)){}
     else if(hit.partId==='tampa'){selectPart('tampa');toggleLid();}
     else if(CUB_DOOR_PARTS[hit.partId]){selectPart(hit.partId);toggleCubDoor(CUB_DOOR_PARTS[hit.partId]);}
     else if(hit.partId) selectPart(hit.partId);
@@ -2190,7 +2245,7 @@ function pickVr(ctrl){
   if(!hits.length) return null;
   var o=hits[0].object;
   if(o.userData.btn) return {btn:o.userData.btn};
-  return {partId:o.userData.partId};
+  return {partId:o.userData.partId,object:o};
 }
 var SPAWN={x:0.55,z:3.35,rot:0};
 var snapReady=true;
@@ -2222,7 +2277,7 @@ function keepHeadInRoom(){
   var cz=Math.max(-3.0,Math.min(4.55,head.z));
   rig.position.x+=cx-head.x; rig.position.z+=cz-head.z; head.x=cx; head.z=cz;
   /* bancada + malas de transporte no chão (caixas aproximadas) */
-  [[-2.10,1.00,0.10,1.40],[-3.05,-2.10,0.45,1.60],[1.05,1.92,0.55,1.55],[1.22,2.92,-2.32,-0.80],[2.90,3.74,-2.32,-0.80],[3.72,5.42,-2.32,-0.80],[-4.35,-2.45,-3.30,-2.85]].forEach(function(bx){
+  [[0.42,3.48,-0.52,0.62],[-0.55,0.32,-0.02,0.68],[3.52,4.35,0.08,0.78],[1.22,2.92,-2.32,-0.80],[2.90,3.74,-2.32,-0.80],[3.72,5.42,-2.32,-0.80],[-4.35,-2.45,-3.30,-2.85]].forEach(function(bx){
     if(head.x>bx[0]&&head.x<bx[1]&&head.z>bx[2]&&head.z<bx[3]){
       var pushes=[
         {d:head.x-bx[0],x:bx[0]-head.x,z:0},{d:bx[1]-head.x,x:bx[1]-head.x,z:0},
@@ -2298,10 +2353,10 @@ function updateVrLocomotion(dt){
 }
 
 /* ---------- câmera fora do VR ---------- */
-var cam={az:0.24,el:0.25,dist:5.25,tx:1.05,ty:1.05,tz:-0.25,tAz:0.24,tEl:0.25,tDist:5.25,tTx:1.05,tTy:1.05,tTz:-0.25};
+var cam={az:0.18,el:0.28,dist:5.0,tx:1.95,ty:0.95,tz:-0.10,tAz:0.18,tEl:0.28,tDist:5.0,tTx:1.95,tTy:0.95,tTz:-0.10};
 function setViewGeral(){
-  cam.tAz=0.24;cam.tEl=0.25;cam.tDist=(stage.clientWidth<640?5.45:5.25);
-  cam.tTx=1.05;cam.tTy=1.05;cam.tTz=-0.25;
+  cam.tAz=0.18;cam.tEl=0.28;cam.tDist=(stage.clientWidth<640?5.45:5.0);
+  cam.tTx=1.95;cam.tTy=0.95;cam.tTz=-0.10;
 }
 setViewGeral(); cam.az=cam.tAz;cam.el=cam.tEl;cam.dist=cam.tDist;
 var moveKeys={},padHeld={};
@@ -2366,7 +2421,8 @@ function endPointer(e){
       -((e.clientY-rect.top)/rect.height)*2+1);
     raycaster.setFromCamera(ndc,camera);
     var hits=raycaster.intersectObjects(pickables,false);
-    if(hits.length){
+    if(hits.length&&typeof handleConnectionPick==='function'&&handleConnectionPick(hits[0].object)){
+    }else if(hits.length){
       var pid=hits[0].object.userData.partId;
       if(pid==='tampa'){selectPart('tampa');toggleLid();}
       else if(CUB_DOOR_PARTS[pid]){selectPart(pid);toggleCubDoor(CUB_DOOR_PARTS[pid]);}
@@ -2406,6 +2462,547 @@ vrBtn.addEventListener('click',function(){
 });
 
 
+/* ---------- ETAPA 1: área de ensaio, cabos e verificação de conexões ----------
+   Base operacional do módulo de ensaios: posicionamento junto ao cubículo,
+   cabos independentes, terminais nomeados, validação lógica e intertravamento
+   didático de prontidão (VLF / Tan Delta / DP). Nenhum ensaio é executado
+   nesta etapa e nenhum parâmetro de ensaio é presumido. */
+var vrPanelMode='parts';
+var connModality='vlf';
+var pendingEnd=null; /* {cableId,endIndex} */
+var connMessage='Selecione uma extremidade de cabo para começar. Abra a porta de cabos do cubículo antes de ligar nos pontos ENSAIO/TERRA.';
+var connMessageOk=false;
+
+/* fitas zebradas vermelhas/brancas em pedestais ao redor da área de ensaio */
+(function(){
+  var tapeTex=canvasTex(256,64,function(g,w,h){
+    g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.fillStyle='#c8102e';
+    for(var x=-h;x<w+h;x+=64){g.beginPath();g.moveTo(x,h);g.lineTo(x+32,0);g.lineTo(x+64,0);g.lineTo(x+32,h);g.fill();}
+  });
+  tapeTex.wrapS=THREE.RepeatWrapping;
+  var postMat=mat(0xd8dde1,0.45,0.55), baseMat=mat(0x2e343b,0.7,0.2);
+  var posts=[[0.35,1.18],[1.55,1.18],[2.75,1.18],[4.25,1.18],[4.25,0.25],[0.35,0.25]];
+  posts.forEach(function(p){
+    cyl(0.16,0.19,0.035,baseMat,p[0],0.018,p[1],scene,24);
+    cyl(0.021,0.021,0.92,postMat,p[0],0.48,p[1],scene,16);
+    cyl(0.032,0.032,0.035,M.red,p[0],0.955,p[1],scene,16);
+  });
+  function tape(a,b){
+    var A=new THREE.Vector3(a[0],0.90,a[1]),B=new THREE.Vector3(b[0],0.90,b[1]);
+    var mid=A.clone().lerp(B,0.5);mid.y-=0.10;
+    var curve=new THREE.QuadraticBezierCurve3(A,mid,B);
+    var pts=curve.getPoints(24),pos=[],uv=[],idx=[];
+    pts.forEach(function(p,i){
+      pos.push(p.x,p.y-0.035,p.z,p.x,p.y+0.035,p.z);
+      uv.push(i/3,0,i/3,1);
+      if(i<24){var k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2);}
+    });
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    var m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tapeTex,side:THREE.DoubleSide,roughness:0.75}));
+    m.castShadow=true;scene.add(m);
+  }
+  tape(posts[0],posts[1]);tape(posts[1],posts[2]);tape(posts[2],posts[3]);
+  tape(posts[3],posts[4]);tape(posts[5],posts[0]);
+  signPlane(['ÁREA DE ENSAIO','ACESSO RESTRITO'],0.62,0.30,'#f2c230','#14202e',2.75,0.62,1.19,0,'#c8102e');
+})();
+
+/* tomada de rede da sala na parede de fundo, entre painéis e a fileira */
+var wallOutletG=new THREE.Group();wallOutletG.position.set(0.95,0.48,ROOM.z0+0.035);scene.add(wallOutletG);
+rbox(0.19,0.13,0.035,0.008,M.white,0,0,0,wallOutletG);
+[-0.045,0.045].forEach(function(x){
+  rbox(0.055,0.055,0.018,0.006,M.black,x,0,0.022,wallOutletG);
+  [[-0.011,0.008],[0.011,0.008],[0,-0.012]].forEach(function(q){
+    cyl(0.004,0.004,0.006,M.black,x+q[0],q[1],0.034,wallOutletG,10).rotation.x=Math.PI/2;
+  });
+});
+(function(){
+  var t=canvasTex(512,96,function(g,w,h){g.fillStyle='#26313d';g.fillRect(0,0,w,h);
+    g.fillStyle='#fff';g.font='700 44px system-ui,sans-serif';g.textAlign='center';
+    g.fillText('REDE 100–240 V',w/2,62);});
+  var p=new THREE.Mesh(new THREE.PlaneGeometry(0.19,0.036),
+    new THREE.MeshStandardMaterial({map:t,roughness:0.55}));
+  p.position.set(0,0.095,0.021);wallOutletG.add(p);
+})();
+
+/* portas Ethernet/alimentação do notebook (lateral direita) */
+var nbPortG=new THREE.Group();nbG.add(nbPortG);
+rbox(0.012,0.018,0.030,0.002,M.black,0.182,0.012,0.045,nbPortG);
+rbox(0.012,0.014,0.020,0.002,M.rubber,0.182,0.012,-0.035,nbPortG);
+box(0.004,0.008,0.018,mat(0xc9a227,0.35,0.9),0.188,0.014,0.045,nbPortG);
+
+/* âncoras dos terminais nomeados (seguem os grupos dos equipamentos) */
+function anchor(parent,x,y,z){var o=new THREE.Object3D();o.position.set(x,y,z);parent.add(o);return o;}
+var TERMINALS={};
+function defTerminal(id,name,parent,x,y,z,capacity,partId){
+  var marker=new THREE.Mesh(new THREE.SphereGeometry(0.020,16,12),
+    new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:0.9,depthTest:false}));
+  marker.renderOrder=12;marker.visible=false;scene.add(marker);
+  var hit=new THREE.Mesh(new THREE.SphereGeometry(0.055,12,8),
+    new THREE.MeshBasicMaterial({visible:false}));
+  hit.userData.terminalId=id;scene.add(hit);pickables.push(hit);
+  TERMINALS[id]={id:id,name:name,anchor:anchor(parent,x,y,z),capacity:capacity||1,
+    partId:partId||null,marker:marker,hit:hit};
+}
+defTerminal('ensaio-l1','ENSAIO L1 (cubículo)',cubicle,-0.152,0.615,0.10,3,'cub-ensaio-l1');
+defTerminal('ensaio-l2','ENSAIO L2 (cubículo)',cubicle,0.068,0.615,0.10,3,'cub-ensaio-l2');
+defTerminal('ensaio-l3','ENSAIO L3 (cubículo)',cubicle,0.288,0.615,0.10,3,'cub-ensaio-l3');
+defTerminal('cub-terra','Barra TERRA do cubículo',cubicle,0,0.155,0.575,5,'cub-terra');
+defTerminal('frida-hv','Saída AT do frida (plug)',frida,0.15,BODY_H+0.095,-0.064,1,'cabo-at');
+defTerminal('frida-terra','Terra do frida (lateral)',frida,-W/2-0.050,0.128,-0.062,1,'lat-terra');
+defTerminal('frida-power','Alimentação do frida (lateral)',frida,-W/2-0.040,0.262,-0.062,1,'lat-alimentacao');
+defTerminal('frida-vse','VSE do frida (lateral)',frida,-W/2-0.040,0.258,0.062,1,'lat-vse');
+defTerminal('frida-pd','PD Detector do frida (lateral)',frida,-W/2-0.040,0.152,0.062,1,'lat-pd');
+defTerminal('pd-top-a','Terminal superior A do PD-TaD 80',pd,-0.105,0.605,0,2,'pd-terminais');
+defTerminal('pd-top-b','Terminal superior B do PD-TaD 80',pd,0.105,0.605,0,2,'pd-terminais');
+defTerminal('pd-borne','Borne de terra do PD-TaD 80',pd,-0.155,0.070,0.220,3,'pd-borne-terra');
+defTerminal('pd-poe','Painel PD Detector — Power Box/PoE',pd,0.052,0.062,0.220,1,'pd-painel');
+defTerminal('pd-vlfgen','Painel PD Detector — VLF Generator',pd,-0.038,0.062,0.220,1,'pd-painel');
+defTerminal('pd-vse','Painel PD Detector — bornes VSE',pd,0.111,0.062,0.220,1,'pd-painel');
+defTerminal('pd-screen','Screen (HV Cable) do PD-TaD 80',pd,0.240,0.062,0.115,1,'pd-screen');
+defTerminal('pb1','Power Box 1 — rede',powerBoxG,-0.052,0.080,0.140,1,'pb-1-rede');
+defTerminal('pb3','Power Box 3 — Laptop (Ethernet)',powerBoxG,0.020,0.080,0.143,1,'pb-3-laptop');
+defTerminal('pb4','Power Box 4 — PD Detector (PoE)',powerBoxG,0.052,0.080,0.143,1,'pb-4-pd');
+defTerminal('pb5a','Power Box 5 — saída A',powerBoxG,-0.052,0.030,0.140,1,'pb-5-saidas');
+defTerminal('pb5b','Power Box 5 — saída B',powerBoxG,-0.002,0.030,0.140,1,'pb-5-saidas');
+defTerminal('pb5c','Power Box 5 — saída C',powerBoxG,0.048,0.030,0.140,1,'pb-5-saidas');
+defTerminal('nb-eth','Ethernet do notebook',nbG,0.195,0.014,0.045,1,'pd-notebook');
+defTerminal('nb-power','Alimentação do notebook',nbG,0.195,0.014,-0.035,1,'pd-notebook');
+defTerminal('cali-red','Borne vermelho do cali',caliBodyG,-0.017,0.058,-0.058,1,'cali-bornes');
+defTerminal('cali-black','Borne preto do cali',caliBodyG,0.017,0.058,-0.058,1,'cali-bornes');
+defTerminal('wall','Tomada de rede da sala',wallOutletG,0.045,0,0.045,1,null);
+function terminalPos(id){
+  var p=new THREE.Vector3();TERMINALS[id].anchor.getWorldPosition(p);return p;
+}
+function refreshTerminalMarkers(){
+  Object.keys(TERMINALS).forEach(function(id){
+    var t=TERMINALS[id],p=terminalPos(id);
+    t.marker.position.copy(p);t.hit.position.copy(p);
+    t.marker.visible=!!pendingEnd;
+    t.marker.material.color.set(terminalOccupancy(id)>=t.capacity?0x8a949e:0xf2c230);
+  });
+}
+
+/* cabos independentes: extremidades identificadas, pares compatíveis */
+var ENSAIOS=['ensaio-l1','ensaio-l2','ensaio-l3'];
+var PB5=['pb5a','pb5b','pb5c'];
+function pairsWith(listA,listB){var out=[];listA.forEach(function(a){listB.forEach(function(b){out.push([a,b]);});});return out;}
+var CABLES=[
+ {id:'at',name:'Cabo AT vermelho do frida (jacaré)',color:0xb00d24,radius:0.0062,existing:true,
+  ends:[{label:'plug no frida',fixed:'frida-hv'},{label:'jacaré',home:new THREE.Vector3(3.18,0.455,0.28)}],
+  pairs:pairsWith(['frida-hv'],ENSAIOS.concat(['pd-top-a']))},
+ {id:'pd-hv',name:'Cabo AT do PD-TaD 80 ao ponto de ensaio',color:0xc8102e,radius:0.0055,
+  ends:[{label:'ponta do PD-TaD',home:new THREE.Vector3(1.72,0.455,0.42)},{label:'jacaré p/ fase',home:new THREE.Vector3(1.86,0.455,0.42)}],
+  pairs:pairsWith(['pd-top-b'],ENSAIOS)},
+ {id:'earth-frida',name:'Cabo terra verde/amarelo — frida',color:0x1c8a4d,radius:0.005,
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.42,0.455,0.46)},{label:'ponta B',home:new THREE.Vector3(2.56,0.455,0.46)}],
+  pairs:[['frida-terra','cub-terra']]},
+ {id:'earth-pd',name:'Cabo terra verde/amarelo — PD-TaD 80',color:0x1c8a4d,radius:0.005,
+  ends:[{label:'ponta A',home:new THREE.Vector3(1.30,0.455,0.52)},{label:'ponta B',home:new THREE.Vector3(1.44,0.455,0.52)}],
+  pairs:[['pd-borne','cub-terra']]},
+ {id:'screen',name:'Cabo Screen/retorno do PD-TaD 80',color:0x23262a,radius:0.0045,
+  ends:[{label:'ponta A',home:new THREE.Vector3(1.82,0.455,0.30)},{label:'ponta B',home:new THREE.Vector3(1.94,0.455,0.30)}],
+  pairs:[['pd-screen','cub-terra']]},
+ {id:'mains',name:'Cabo de alimentação da rede → Power Box',color:0x17191c,radius:0.0055,
+  ends:[{label:'plugue da tomada',home:new THREE.Vector3(2.02,0.455,0.56)},{label:'conector IEC',home:new THREE.Vector3(2.16,0.455,0.56)}],
+  pairs:[['wall','pb1']]},
+ {id:'pb-frida',name:'Cabo Power Box 5 → alimentação do frida',color:0x17191c,radius:0.0055,
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.28,0.455,0.50)},{label:'ponta B',home:new THREE.Vector3(2.40,0.455,0.50)}],
+  pairs:pairsWith(PB5,['frida-power'])},
+ {id:'pb-nb',name:'Cabo Power Box 5 → alimentação do notebook',color:0x2b3138,radius:0.0045,
+  ends:[{label:'ponta A',home:new THREE.Vector3(0.72,0.455,0.42)},{label:'ponta B',home:new THREE.Vector3(0.84,0.455,0.42)}],
+  pairs:pairsWith(PB5,['nb-power'])},
+ {id:'ethernet',name:'Cabo Ethernet notebook ↔ Power Box 3',color:0x2456a6,radius:0.004,
+  ends:[{label:'ponta A',home:new THREE.Vector3(1.02,0.455,0.50)},{label:'ponta B',home:new THREE.Vector3(1.14,0.455,0.50)}],
+  pairs:[['nb-eth','pb3']]},
+ {id:'poe',name:'Cabo PoE Power Box 4 ↔ PD-TaD 80',color:0x3a424c,radius:0.004,
+  ends:[{label:'ponta A',home:new THREE.Vector3(1.92,0.455,0.24)},{label:'ponta B',home:new THREE.Vector3(2.02,0.455,0.24)}],
+  pairs:[['pb4','pd-poe']]},
+ {id:'pd-link',name:'Cabo frida PD Detector ↔ PD-TaD (VLF Generator)',color:0x5b3a8a,radius:0.004,
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.20,0.455,0.16)},{label:'ponta B',home:new THREE.Vector3(2.32,0.455,0.16)}],
+  pairs:[['frida-pd','pd-vlfgen']]},
+ {id:'vse',name:'Cabo VSE frida ↔ bornes VSE do PD-TaD',color:0xe8a10c,radius:0.004,
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.20,0.455,0.28)},{label:'ponta B',home:new THREE.Vector3(2.32,0.455,0.28)}],
+  pairs:[['frida-vse','pd-vse']]},
+ {id:'cali-red',name:'Cabo vermelho do cali (garra)',color:0xc8102e,radius:0.0038,
+  ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(1.16,0.455,0.56)},{label:'garra vermelha',home:new THREE.Vector3(1.28,0.455,0.56)}],
+  pairs:pairsWith(['cali-red'],ENSAIOS.concat(['pd-top-b']))},
+ {id:'cali-black',name:'Cabo preto do cali (garra)',color:0x17191c,radius:0.0038,
+  ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(1.40,0.455,0.56)},{label:'garra preta',home:new THREE.Vector3(1.52,0.455,0.56)}],
+  pairs:[['cali-black','cub-terra'],['cali-black','pd-borne']]}
+];
+var cableById={};
+CABLES.forEach(function(c){
+  cableById[c.id]=c;
+  c.ends.forEach(function(e,i){
+    e.cable=c;e.index=i;e.terminal=e.fixed||null;
+    e.pos=e.terminal?terminalPos(e.terminal):e.home.clone();
+    e.from=e.pos.clone();e.to=e.pos.clone();e.anim=1;
+    if(!c.existing){
+      var plug=new THREE.Group();
+      var body=cyl(0.011,0.013,0.045,mat(c.color,0.55,0.08),0,0,0,plug,14);
+      body.rotation.z=Math.PI/2;
+      var tip=cyl(0.004,0.004,0.025,M.steel,0.032,0,0,plug,10);tip.rotation.z=Math.PI/2;
+      var ring=new THREE.Mesh(new THREE.TorusGeometry(0.020,0.0035,8,24),
+        new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:0.95,depthTest:false}));
+      ring.renderOrder=12;ring.visible=false;plug.add(ring);e.ring=ring;
+      plug.position.copy(e.pos);scene.add(plug);e.mesh=plug;
+      plug.traverse(function(o){if(o.isMesh){o.userData.connEnd={cableId:c.id,endIndex:i};pickables.push(o);}});
+    }
+  });
+  if(!c.existing){
+    c.mesh=new THREE.Mesh(new THREE.BufferGeometry(),
+      new THREE.MeshStandardMaterial({color:c.color,roughness:0.6,metalness:0.05}));
+    c.mesh.castShadow=true;c.mesh.receiveShadow=true;scene.add(c.mesh);
+    c.mesh.userData.connCable=c.id;pickables.push(c.mesh);
+  }
+});
+/* bobinas decorativas antigas saem: agora os cabos são os objetos conectáveis */
+cabosG.visible=false;caliCablesG.visible=false;
+if(parts['cabos-conexao'])parts['cabos-conexao'].desc='Os cabos de conexão agora são objetos independentes sobre a bancada baixa, cada um com extremidades identificadas: selecione uma extremidade e depois o terminal de destino no painel de conexões.';
+if(parts['cali-cabos'])parts['cali-cabos'].desc='Cabos vermelho e preto do cali como objetos conectáveis: plugue ø4 mm num borne do cali e garra no ponto de ensaio/terra, conforme a montagem de calibração.';
+
+function cableCurvePoints(c){
+  var a=c.ends[0].pos,b=c.ends[1].pos,pts=[];
+  var bothFree=!c.ends[0].terminal&&!c.ends[1].terminal;
+  if(bothFree){
+    var center=a.clone().lerp(b,0.5);
+    for(var i=0;i<=40;i++){
+      var t=i/40,ang=t*Math.PI*2*3;
+      var p=center.clone();
+      p.x+=Math.cos(ang)*0.055;p.z+=Math.sin(ang)*0.055;
+      p.y+=0.006+0.010*Math.sin(t*Math.PI*6);
+      if(i===0)p.copy(a);if(i===40)p.copy(b);
+      pts.push(p);
+    }
+    return pts;
+  }
+  if(c.route&&c.ends[0].terminal&&c.ends[1].terminal){
+    var routed=new THREE.CatmullRomCurve3([a].concat(c.route).concat([b]));
+    return routed.getPoints(48).map(function(p,i,arr){
+      if(i>0&&i<arr.length-1)p.y=Math.max(p.y,0.035);return p;});
+  }
+  var dist=a.distanceTo(b),sag=Math.min(0.28,0.06+dist*0.16);
+  for(var j=0;j<=32;j++){
+    var t2=j/32,p2=a.clone().lerp(b,t2);
+    p2.y-=Math.sin(t2*Math.PI)*sag;
+    p2.y=Math.max(p2.y,0.035);
+    p2.z+=Math.sin(t2*Math.PI)*0.05;
+    pts.push(p2);
+  }
+  return pts;
+}
+function redrawCable(c){
+  if(c.existing)return;
+  var curve=new THREE.CatmullRomCurve3(cableCurvePoints(c));
+  var old=c.mesh.geometry;
+  c.mesh.geometry=new THREE.TubeGeometry(curve,56,c.radius,8);
+  if(old)old.dispose();
+  c.ends.forEach(function(e){
+    e.mesh.position.copy(e.pos);
+    if(e.ring)e.ring.visible=!!(pendingEnd&&pendingEnd.cableId===c.id&&pendingEnd.endIndex===e.index);
+  });
+}
+CABLES.forEach(redrawCable);
+function animateEndTo(e,target){
+  e.from=e.pos.clone();e.to=target.clone();e.anim=0;
+}
+function updateConnections(dt){
+  CABLES.forEach(function(c){
+    var moving=false;
+    c.ends.forEach(function(e){
+      if(e.anim<1){
+        e.anim=Math.min(1,e.anim+dt/0.75);
+        var k=e.anim*e.anim*(3-2*e.anim);
+        e.pos.copy(e.from).lerp(e.to,k);
+        e.pos.y+=Math.sin(k*Math.PI)*0.12;
+        moving=true;
+      }
+    });
+    if(moving)redrawCable(c);
+  });
+  if(pendingEnd)refreshTerminalMarkers();
+}
+function terminalOccupancy(id){
+  var n=0;
+  CABLES.forEach(function(c){c.ends.forEach(function(e){if(e.terminal===id)n++;});});
+  return n;
+}
+function cableConnected(c){return !!(c.ends[0].terminal&&c.ends[1].terminal);}
+function pairAllowed(c,t0,t1){
+  return c.pairs.some(function(p){
+    return (p[0]===t0&&p[1]===t1)||(p[0]===t1&&p[1]===t0);
+  });
+}
+function endCanUse(c,endIndex,terminalId){
+  var other=c.ends[1-endIndex].terminal;
+  return c.pairs.some(function(p){
+    var mine=(p[0]===terminalId||p[1]===terminalId);
+    if(!mine)return false;
+    if(!other)return true;
+    return (p[0]===terminalId&&p[1]===other)||(p[1]===terminalId&&p[0]===other);
+  });
+}
+var audioCtx=null;
+function beep(ok){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=ok?880:220;o.type='sine';
+    g.gain.setValueAtTime(0.045,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.16);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.17);
+  }catch(err){}
+}
+function setConnMessage(msg,ok){
+  connMessage=msg;connMessageOk=!!ok;
+  var el=document.getElementById('connAlert');
+  if(el){el.textContent=msg;el.className='connAlert'+(ok?' connReady':'');}
+  chipSel.textContent=msg;
+}
+function selectCableEnd(cableId,endIndex){
+  var c=cableById[cableId],e=c.ends[endIndex];
+  if(e.fixed){setConnMessage('Essa extremidade já está fixa em '+TERMINALS[e.fixed].name+'. Selecione a outra extremidade do cabo.',false);beep(false);return;}
+  if(e.terminal){disconnectEnd(cableId,endIndex);return;}
+  pendingEnd={cableId:cableId,endIndex:endIndex};
+  setConnMessage('Extremidade selecionada: '+c.name+' — '+e.label+'. Agora selecione o terminal de destino (marcadores amarelos na cena ou lista).',false);
+  refreshTerminalMarkers();CABLES.forEach(redrawCable);updateConnectionUi();
+}
+function disconnectEnd(cableId,endIndex){
+  var c=cableById[cableId],e=c.ends[endIndex];
+  if(e.fixed)return;
+  var was=e.terminal;e.terminal=null;pendingEnd=null;
+  animateEndTo(e,e.home);
+  if(c.existing)lastCableK=-1;
+  setConnMessage('Desconectado: '+c.name+' ('+e.label+') saiu de '+(was?TERMINALS[was].name:'—')+'.',false);
+  refreshTerminalMarkers();updateConnectionUi();
+}
+function tryConnectTerminal(terminalId){
+  if(!pendingEnd){
+    var t=TERMINALS[terminalId];
+    if(t.partId)selectPart(t.partId);
+    setConnMessage('Terminal '+t.name+'. Primeiro selecione uma extremidade de cabo, depois este terminal.',false);
+    return;
+  }
+  var c=cableById[pendingEnd.cableId],e=c.ends[pendingEnd.endIndex],term=TERMINALS[terminalId];
+  function refuse(why){setConnMessage('Conexão recusada: '+why,false);beep(false);updateConnectionUi();}
+  if((terminalId.indexOf('ensaio-')===0||terminalId==='cub-terra')&&cubDoors.cable.target===0){
+    refuse('a porta de cabos do cubículo está fechada. Abra a porta CABOS antes de ligar em '+term.name+'.');return;
+  }
+  if(c.id==='at'&&lidTarget<0.5){refuse('a tampa do frida está fechada e o cabo AT está guardado nela. Abra a tampa primeiro.');return;}
+  if(terminalOccupancy(terminalId)>=term.capacity){
+    refuse(term.name+' já está ocupado. Desconecte o cabo atual antes de ligar outro aqui.');return;
+  }
+  if(!endCanUse(c,pendingEnd.endIndex,terminalId)){
+    var expected=[];
+    c.pairs.forEach(function(p){
+      var other=c.ends[1-pendingEnd.endIndex].terminal;
+      if(other){expected.push(p[0]===other?p[1]:p[0]);}
+      else{p.forEach(function(x){if(expected.indexOf(x)<0)expected.push(x);});}
+    });
+    refuse(c.name+' ('+e.label+') não vai em '+term.name+'. Destino compatível: '+
+      expected.map(function(x){return TERMINALS[x].name;}).join(' ou ')+'.');return;
+  }
+  e.terminal=terminalId;pendingEnd=null;
+  animateEndTo(e,terminalPos(terminalId));
+  if(c.existing)lastCableK=-1;
+  beep(true);
+  setConnMessage('Conexão correta: '+c.name+' ligado em '+term.name+'.'+
+    (cableConnected(c)?' Cabo completo.':' Falta ligar a outra extremidade.'),true);
+  refreshTerminalMarkers();updateConnectionUi();
+}
+function handleConnectionPick(obj){
+  if(!obj||!obj.userData)return false;
+  if(obj.userData.terminalId){tryConnectTerminal(obj.userData.terminalId);return true;}
+  if(obj.userData.connEnd){selectCableEnd(obj.userData.connEnd.cableId,obj.userData.connEnd.endIndex);return true;}
+  if(obj.userData.connCable){
+    var c=cableById[obj.userData.connCable];
+    var free=c.ends.filter(function(e){return !e.fixed&&!e.terminal;})[0]||c.ends[1];
+    selectCableEnd(c.id,free.index);return true;
+  }
+  return false;
+}
+/* jacaré do cabo AT existente vira a extremidade conectável */
+clampG.traverse(function(o){
+  if(o.isMesh){o.userData.connEnd={cableId:'at',endIndex:1};}
+});
+cable.userData.connCable='at';
+
+/* prontidão por modalidade: só verificação de conexões, sem parâmetros */
+function connDone(id){return cableConnected(cableById[id]);}
+function atDirectToPhase(){
+  var t=cableById.at.ends[1].terminal;return ENSAIOS.indexOf(t)>=0;
+}
+function atViaPdToPhase(){
+  return cableById.at.ends[1].terminal==='pd-top-a'&&connDone('pd-hv');
+}
+var READINESS={
+  vlf:{name:'VLF',items:[
+    ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
+    ['Power Box 5 alimentando o frida',function(){return connDone('pb-frida');}],
+    ['Aterramento do frida na barra TERRA',function(){return connDone('earth-frida');}],
+    ['Jacaré AT num ponto ENSAIO (L1, L2 ou L3)',atDirectToPhase]
+  ]},
+  td:{name:'Tan Delta',items:[
+    ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
+    ['Power Box 5 alimentando o frida',function(){return connDone('pb-frida');}],
+    ['Aterramento do frida na barra TERRA',function(){return connDone('earth-frida');}],
+    ['AT na fase (direto ou via PD-TaD 80)',function(){return atDirectToPhase()||atViaPdToPhase();}],
+    ['Cabo VSE frida ↔ PD-TaD',function(){return connDone('vse');}],
+    ['Ethernet notebook ↔ Power Box 3',function(){return connDone('ethernet');}]
+  ]},
+  dp:{name:'Descargas Parciais',items:[
+    ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
+    ['Power Box 5 alimentando frida e notebook',function(){return connDone('pb-frida')&&connDone('pb-nb');}],
+    ['Ethernet notebook ↔ Power Box 3',function(){return connDone('ethernet');}],
+    ['PoE Power Box 4 ↔ PD-TaD 80',function(){return connDone('poe');}],
+    ['Ligação frida PD Detector ↔ PD-TaD',function(){return connDone('pd-link');}],
+    ['Aterramentos frida e PD-TaD na barra TERRA',function(){return connDone('earth-frida')&&connDone('earth-pd');}],
+    ['AT do frida no terminal superior A do PD-TaD',function(){return cableById.at.ends[1].terminal==='pd-top-a';}],
+    ['PD-TaD (terminal B) ligado ao ponto ENSAIO da fase',function(){return connDone('pd-hv');}],
+    ['Cali ligado (vermelho na fase/PD-TaD e preto no terra)',function(){return connDone('cali-red')&&connDone('cali-black');}]
+  ]}
+};
+function readiness(){
+  var r=READINESS[connModality];
+  var done=r.items.filter(function(it){return it[1]();});
+  return {name:r.name,total:r.items.length,done:done.length,
+    missing:r.items.filter(function(it){return !it[1]();}).map(function(it){return it[0];}),
+    ready:done.length===r.items.length};
+}
+function updateConnectionUi(){
+  document.querySelectorAll('[data-modality]').forEach(function(b){
+    b.setAttribute('aria-pressed',b.dataset.modality===connModality?'true':'false');
+  });
+  var r=readiness();
+  var txt=document.getElementById('connProgressText');
+  if(txt)txt.textContent='Prontidão '+r.name+': '+r.done+' de '+r.total+' requisitos de conexão.'+
+    (r.ready?' Montagem completa para esta modalidade.':' Falta: '+r.missing.join('; ')+'.');
+  var bar=document.getElementById('connProgress');
+  if(bar){bar.max=r.total;bar.value=r.done;}
+  var start=document.getElementById('startTestBtn');
+  if(start){
+    start.disabled=!r.ready;
+    start.textContent=r.ready?'Iniciar ensaio '+r.name+' (próxima etapa)':'Iniciar ensaio (bloqueado: faltam conexões/aterramentos)';
+  }
+  var list=document.getElementById('cableList');
+  if(list){
+    list.innerHTML='';
+    CABLES.forEach(function(c){
+      var row=document.createElement('div');row.className='connRow';
+      var label=document.createElement('span');
+      label.innerHTML=(cableConnected(c)?'<span class="connOk">✓ </span>':'<span class="connMissing">○ </span>');
+      label.appendChild(document.createTextNode(c.name+' — '+
+        c.ends.map(function(e){return e.label+': '+(e.terminal?TERMINALS[e.terminal].name:'solto');}).join(' · ')));
+      row.appendChild(label);
+      c.ends.forEach(function(e){
+        var b=document.createElement('button');b.type='button';
+        b.textContent=e.fixed?'fixo':(e.terminal?'desconectar '+e.label:'selecionar '+e.label);
+        b.disabled=!!e.fixed;
+        b.setAttribute('aria-pressed',pendingEnd&&pendingEnd.cableId===c.id&&pendingEnd.endIndex===e.index?'true':'false');
+        b.addEventListener('click',function(){selectCableEnd(c.id,e.index);});
+        row.appendChild(b);
+      });
+      list.appendChild(row);
+    });
+  }
+  var tlist=document.getElementById('terminalList');
+  if(tlist){
+    tlist.innerHTML='';
+    Object.keys(TERMINALS).forEach(function(id){
+      var t=TERMINALS[id],b=document.createElement('button');b.type='button';
+      b.textContent=t.name+' ('+terminalOccupancy(id)+'/'+t.capacity+')';
+      b.addEventListener('click',function(){tryConnectTerminal(id);});
+      tlist.appendChild(b);
+    });
+  }
+  if(typeof pbLedMat!=='undefined')pbLedMat.emissiveIntensity=connDone('mains')?2.2:0.35;
+  drawVrPanel();
+}
+document.querySelectorAll('[data-modality]').forEach(function(b){
+  b.addEventListener('click',function(){connModality=b.dataset.modality;updateConnectionUi();});
+});
+document.getElementById('startTestBtn').addEventListener('click',function(){
+  var r=readiness();
+  if(!r.ready){setConnMessage('Ensaio bloqueado: faltam '+r.missing.join('; ')+'.',false);beep(false);return;}
+  setConnMessage('Montagem de '+r.name+' completa e verificada. A execução do ensaio entra na próxima etapa do simulador — nenhum parâmetro foi presumido aqui.',true);
+  beep(true);
+});
+
+/* painel VR de conexões: lista de cabos ou, com extremidade pendente, terminais */
+function drawConnectionVrPanel(g,w,h,addHit){
+  g.fillStyle='#eef4fa';g.font='700 38px system-ui,sans-serif';g.textAlign='center';
+  g.fillText('Conexões do ensaio',w/2,54);
+  var r=readiness();
+  g.font='500 23px system-ui,sans-serif';g.fillStyle='#9db0c2';
+  g.fillText('Prontidão '+r.name+': '+r.done+'/'+r.total+' · toque num cabo e depois no terminal',w/2,90);
+  var y=196,btnH=34;
+  function addBtn(label,action,active,disabled){
+    g.fillStyle=disabled?'rgba(255,255,255,0.05)':(active?'#137333':'rgba(255,255,255,0.10)');
+    g.beginPath();g.roundRect(28,y,w-56,btnH,12);g.fill();
+    g.fillStyle=disabled?'#7d8b99':'#eef4fa';g.font='600 21px system-ui,sans-serif';g.textAlign='left';
+    var text=label;
+    while(g.measureText(text).width>w-92&&text.length>8)text=text.slice(0,-2);
+    if(text!==label)text=text.slice(0,-1)+'…';
+    g.fillText(text,44,y+btnH-11);
+    if(!disabled)addHit(28,y,w-56,btnH,action);
+    y+=btnH+3;
+  }
+  ['vlf','td','dp'].forEach(function(m){
+    addBtn('Modalidade: '+READINESS[m].name,(function(mm){return function(){
+      connModality=mm;updateConnectionUi();};})(m),connModality===m,false);
+  });
+  addBtn(r.ready?'▶ Iniciar ensaio '+r.name+' (próxima etapa)':'⛔ Iniciar ensaio — faltam conexões',
+    function(){
+      if(!r.ready){setConnMessage('Ensaio bloqueado: faltam '+r.missing.join('; ')+'.',false);beep(false);drawVrPanel();}
+      else setConnMessage('Montagem de '+r.name+' completa. Execução do ensaio é a próxima etapa.',true);
+    },r.ready,false);
+  y+=6;
+  if(pendingEnd){
+    var c=cableById[pendingEnd.cableId];
+    g.fillStyle='#f2c230';g.font='700 22px system-ui,sans-serif';g.textAlign='left';
+    g.fillText('DESTINO PARA: '+c.name.toUpperCase(),32,y+22);y+=30;
+    Object.keys(TERMINALS).forEach(function(id){
+      var t=TERMINALS[id];
+      addBtn(t.name+' ('+terminalOccupancy(id)+'/'+t.capacity+')',
+        (function(tid){return function(){tryConnectTerminal(tid);};})(id),false,false);
+    });
+    addBtn('Cancelar seleção',function(){pendingEnd=null;refreshTerminalMarkers();updateConnectionUi();},false,false);
+  }else{
+    g.fillStyle='#f2c230';g.font='700 22px system-ui,sans-serif';g.textAlign='left';
+    g.fillText('CABOS — TOQUE PARA SELECIONAR/DESCONECTAR',32,y+22);y+=30;
+    CABLES.forEach(function(c){
+      var free=c.ends.filter(function(e){return !e.fixed&&!e.terminal;})[0];
+      var conn=c.ends.filter(function(e){return !e.fixed&&e.terminal;})[0];
+      var target=free||conn;
+      addBtn((cableConnected(c)?'✓ ':'○ ')+c.name,
+        (function(cc,ee){return function(){if(ee)selectCableEnd(cc.id,ee.index);};})(c,target),
+        cableConnected(c),!target);
+    });
+    if(r.missing.length){
+      g.fillStyle='#ffb3ab';g.font='600 20px system-ui,sans-serif';
+      var miss='Falta: '+r.missing.join('; ');
+      while(miss.length>0&&y<h-40){
+        var line=miss.slice(0,52);miss=miss.slice(52);
+        g.fillText(line,32,y+22);y+=26;
+      }
+    }
+  }
+}
+cableById.mains.route=[new THREE.Vector3(1.35,0.05,0.95),new THREE.Vector3(0.62,0.05,0.95),
+  new THREE.Vector3(0.62,0.05,-2.55),new THREE.Vector3(0.95,0.28,-3.08)];
+var connHoverMeshes=[];
+Object.keys(TERMINALS).forEach(function(id){connHoverMeshes.push(TERMINALS[id].hit);});
+CABLES.forEach(function(c){
+  if(c.mesh)connHoverMeshes.push(c.mesh);
+  c.ends.forEach(function(e){if(e.mesh)e.mesh.traverse(function(o){if(o.isMesh)connHoverMeshes.push(o);});});
+});
+refreshTerminalMarkers();
+updateConnectionUi();
+
+
 /* destaque ao apontar (hover) nos conectores ENSAIO L1/L2/L3 */
 var hoverId=null;
 var hoverRing=new THREE.Mesh(new THREE.TorusGeometry(0.052,0.006,10,32),
@@ -2433,6 +3030,14 @@ stage.addEventListener('pointermove',function(e){
   var ndc=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,
     -((e.clientY-rect.top)/rect.height)*2+1);
   raycaster.setFromCamera(ndc,camera);
+  var chits=typeof connHoverMeshes!=='undefined'?raycaster.intersectObjects(connHoverMeshes,false):[];
+  if(chits.length){
+    var co=chits[0].object;setHover(null);stage.style.cursor='pointer';
+    if(co.userData.terminalId)chipSel.textContent='Terminal: '+TERMINALS[co.userData.terminalId].name;
+    else if(co.userData.connEnd)chipSel.textContent='Cabo: '+cableById[co.userData.connEnd.cableId].name;
+    else if(co.userData.connCable)chipSel.textContent='Cabo: '+cableById[co.userData.connCable].name;
+    return;
+  }
   var hits=raycaster.intersectObjects(ensaioHoverMeshes,false);
   setHover(hits.length?hits[0].object.userData.partId:null);
 });
@@ -2445,6 +3050,13 @@ function updateVrHover(){
     tmpMat.identity().extractRotation(ctrl.matrixWorld);
     raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
     raycaster.ray.direction.set(0,0,-1).applyMatrix4(tmpMat);
+    var chits=typeof connHoverMeshes!=='undefined'?raycaster.intersectObjects(connHoverMeshes,false):[];
+    if(chits.length){
+      var co=chits[0].object;
+      if(co.userData.terminalId)chipSel.textContent='Terminal: '+TERMINALS[co.userData.terminalId].name;
+      else if(co.userData.connEnd)chipSel.textContent='Cabo: '+cableById[co.userData.connEnd.cableId].name;
+      else if(co.userData.connCable)chipSel.textContent='Cabo: '+cableById[co.userData.connCable].name;
+    }
     var hits=raycaster.intersectObjects(ensaioHoverMeshes,false);
     if(hits.length) found=hits[0].object.userData.partId;
   });
@@ -2474,6 +3086,7 @@ renderer.setAnimationLoop(function(){
   if(Math.abs(BREAKER_POS[breakerIndex].z-breakerZ)<0.001)breakerZ=BREAKER_POS[breakerIndex].z;
   applyCubicle();
   updateCable(); /* cabo vermelho recolhe/desdobra com a tampa */
+  if(typeof updateConnections==='function')updateConnections(dt);
   /* destaque pulsante + LED verde respirando */
   if(highlight.visible){
     var s=1+0.18*Math.sin(elapsed*5);
