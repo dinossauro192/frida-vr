@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>BAUR frida + PD-TaD 60 em VR — identificação das partes</title>
+<title>BAUR frida + PD-TaD 80 em VR — identificação das partes</title>
 <style>
 :root{--bg:#e9edf2;--panel:#fff;--panel2:#f2f5f8;--ink:#14202e;--muted:#5b6b7c;--line:#cfd9e3;--accent:#c8102e;--accent2:#0b7ea4;--chip:rgba(10,18,28,.82);--chip-ink:#eef4fa}
 @media(prefers-color-scheme:dark){:root{--bg:#0c131c;--panel:#141f2c;--panel2:#101926;--ink:#e8eff6;--muted:#9db0c2;--line:#2a3a4c;--accent:#e63950;--accent2:#35b6dd}}
@@ -41,8 +41,8 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
 </style>
 </head>
 <body>
-<div id="stage" aria-label="Cena 3D dos equipamentos BAUR frida e PD-TaD 60 sobre bancada">
-  <div class="chip" id="chipTitle"><b>BAUR frida + PD-TaD 60</b><br>Ensaio VLF e descargas parciais · escala real<br><span id="chipSel">Toque numa parte para identificar</span></div>
+<div id="stage" aria-label="Cena 3D dos equipamentos BAUR frida e PD-TaD 80 sobre bancada, com malas de transporte">
+  <div class="chip" id="chipTitle"><b>BAUR frida + PD-TaD 80</b><br>Ensaio VLF e descargas parciais · escala real<br><span id="chipSel">Toque numa parte para identificar</span></div>
   <button id="vrBtn" type="button">🥽 Entrar em VR</button>
   <button id="lidBtn" type="button">Fechar a tampa</button>
   <div class="chip" id="chipHint">Arraste para girar · WASD/setas ou botões para andar · clique na tampa ou numa parte do painel</div>
@@ -75,8 +75,9 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>Fora do VR</h3>
     <p>Arraste para girar a vista, pinça ou roda do mouse para aproximar, WASD/setas para andar e clique nas partes ou na lista ao lado.</p>
     <h3>O equipamento</h3>
-    <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 60, mede também descargas parciais.</p>
-    <p>O <b>PD-TaD 60</b> mede descargas parciais durante o ensaio VLF do frida (Full MWT): capacitor de acoplamento de 8 nF, até 42,5 kV<sub>rms</sub> / 60 kV de pico, com localização das DP ao longo do cabo. A Power Box alimenta o PD-TaD e troca dados com o notebook via Power over Ethernet.</p><p class="muted">Próximas partes do simulador: o cubículo/terminação do cabo e a sequência de ligação passo a passo.</p>
+    <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 80, mede também descargas parciais.</p>
+    <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do frida (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali, conjunto de conexão AT com adaptador e conjunto de cabos de conexão; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p class="muted">Próximas partes do simulador: o cubículo/terminação do cabo e a sequência de ligação passo a passo.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -157,7 +158,7 @@ var signTex=canvasTex(1024,192,function(g,w,h){
   g.fillStyle='#f2c230'; g.font='700 64px system-ui,sans-serif'; g.textAlign='center';
   g.fillText('ENSAIO VLF — CABOS MT',w/2,84);
   g.fillStyle='#cfe0ef'; g.font='500 40px system-ui,sans-serif';
-  g.fillText('BAUR frida + PD-TaD 60 · reconhecimento dos equipamentos',w/2,148);
+  g.fillText('BAUR frida + PD-TaD 80 · reconhecimento dos equipamentos',w/2,148);
 });
 var sign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,0.64),new THREE.MeshBasicMaterial({map:signTex}));
 sign.position.set(0,2.45,-3.31); scene.add(sign);
@@ -527,22 +528,22 @@ function applyLid(){
 applyLid();
 
 
-/* ---------- PD-TaD 60 + Power Box + notebook (escala real, metros) ---------- */
+/* ---------- PD-TaD 80 + Power Box + notebook (escala real, metros) ---------- */
 var yellowBright=mat(0xffd400,0.32,0.05), brass=mat(0xa8842c,0.35,0.85);
 var pd=new THREE.Group(); pd.position.set(-0.42,BENCH_Y,-0.04); scene.add(pd);
-/* base / unidade de medição: 410 x 320 mm, pés pretos, frente com nome e logo */
+/* base / unidade de medição: 410 x 369 mm, pés pretos, frente com nome e logo */
 var pdBaseG=new THREE.Group(); pd.add(pdBaseG);
-[[-0.18,-0.13],[0.18,-0.13],[-0.18,0.13],[0.18,0.13]].forEach(function(q){
+[[-0.18,-0.155],[0.18,-0.155],[-0.18,0.155],[0.18,0.155]].forEach(function(q){
   cyl(0.016,0.019,0.014,M.black,q[0],0.007,q[1],pdBaseG,18);
 });
-rbox(0.41,0.105,0.32,0.01,M.white,0,0.066,0,pdBaseG);
-box(0.41,0.008,0.32,M.aluDark,0,0.017,0,pdBaseG);
+rbox(0.41,0.105,0.369,0.01,M.white,0,0.066,0,pdBaseG);
+box(0.41,0.008,0.369,M.aluDark,0,0.017,0,pdBaseG);
 var pdFrontTex=canvasTex(1024,256,function(g,w,h){
   g.fillStyle='#f4f5f6'; g.fillRect(0,0,w,h);
   g.strokeStyle='#c3c8ce'; g.lineWidth=4;
   g.beginPath(); g.moveTo(30,86); g.lineTo(760,86); g.stroke();
   g.fillStyle='#3a424c'; g.font='700 62px system-ui,sans-serif'; g.textAlign='left';
-  g.fillText('PD-TaD 60',70,168);
+  g.fillText('PD-TaD 80',70,168);
   g.font='500 30px system-ui,sans-serif'; g.fillStyle='#6b7682';
   g.fillText('Portable PD Location & Diagnostic System',72,212);
   g.fillStyle='#3a424c'; g.font='italic 700 54px system-ui,sans-serif'; g.textAlign='right';
@@ -550,10 +551,10 @@ var pdFrontTex=canvasTex(1024,256,function(g,w,h){
 });
 var pdFront=new THREE.Mesh(new THREE.PlaneGeometry(0.395,0.099),
   new THREE.MeshStandardMaterial({map:pdFrontTex,roughness:0.5,metalness:0.08}));
-pdFront.position.set(0,0.068,0.1615); pdFront.receiveShadow=true; pdBaseG.add(pdFront);
+pdFront.position.set(0,0.068,0.186); pdFront.receiveShadow=true; pdBaseG.add(pdFront);
 /* painel frontal de conectores (PD Detector) */
 var pdPanelG=new THREE.Group(); pd.add(pdPanelG);
-rbox(0.23,0.078,0.016,0.005,M.panel,0.030,0.062,0.164,pdPanelG);
+rbox(0.23,0.078,0.016,0.005,M.panel,0.030,0.062,0.1885,pdPanelG);
 var pdPanelTex=canvasTex(640,216,function(g,w,h){
   g.fillStyle='#e9ebed'; g.fillRect(0,0,w,h);
   g.strokeStyle='#9aa3ad'; g.lineWidth=4; g.strokeRect(8,8,w-16,h-16);
@@ -565,22 +566,22 @@ var pdPanelTex=canvasTex(640,216,function(g,w,h){
 });
 var pdPanelFace=new THREE.Mesh(new THREE.PlaneGeometry(0.222,0.075),
   new THREE.MeshStandardMaterial({map:pdPanelTex,roughness:0.45,metalness:0.2}));
-pdPanelFace.position.set(0.030,0.062,0.1725); pdPanelG.add(pdPanelFace);
+pdPanelFace.position.set(0.030,0.062,0.197); pdPanelG.add(pdPanelFace);
 function frontSocket(x,y,r,material,parent){
-  var c=cyl(r,r*1.08,0.02,material,x,y,0.178,parent,20); c.rotation.x=Math.PI/2; return c;
+  var c=cyl(r,r*1.08,0.02,material,x,y,0.2025,parent,20); c.rotation.x=Math.PI/2; return c;
 }
 frontSocket(-0.050,0.066,0.013,M.darkSteel,pdPanelG);            /* coaxial */
 frontSocket(-0.050,0.066,0.006,M.black,pdPanelG);
-var onBtn=cyl(0.011,0.011,0.014,M.green,0.013,0.066,0.176,pdPanelG,20);
+var onBtn=cyl(0.011,0.011,0.014,M.green,0.013,0.066,0.2005,pdPanelG,20);
 onBtn.rotation.x=Math.PI/2;                                       /* botão ON */
 frontSocket(0.063,0.066,0.0095,M.yellow,pdPanelG);               /* borne amarelo */
 frontSocket(0.095,0.066,0.0095,M.green,pdPanelG);                 /* borne verde */
 frontSocket(0.127,0.066,0.0095,M.black,pdPanelG);                 /* borne preto/alimentação */
 /* borne frontal esquerdo com botão preto (onde chega o cabo vermelho) */
 var pdBorneG=new THREE.Group(); pd.add(pdBorneG);
-rbox(0.035,0.07,0.03,0.004,brass,-0.20,0.075,0.165,pdBorneG);
-cyl(0.011,0.011,0.045,M.darkSteel,-0.20,0.125,0.165,pdBorneG,16);
-var starKnob=new THREE.Group(); starKnob.position.set(-0.20,0.152,0.165); pdBorneG.add(starKnob);
+rbox(0.035,0.07,0.03,0.004,brass,-0.20,0.075,0.1895,pdBorneG);
+cyl(0.011,0.011,0.045,M.darkSteel,-0.20,0.125,0.1895,pdBorneG,16);
+var starKnob=new THREE.Group(); starKnob.position.set(-0.20,0.152,0.1895); pdBorneG.add(starKnob);
 cyl(0.02,0.023,0.024,M.black,0,0,0,starKnob,20);
 for(var sk=0;sk<5;sk++){
   var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.0135,14,10),M.black);
@@ -591,12 +592,12 @@ for(var sk=0;sk<5;sk++){
 /* capacitor de acoplamento: cilindro amarelo vivo sobre anel preto */
 var pdCapG=new THREE.Group(); pd.add(pdCapG);
 cyl(0.188,0.192,0.026,M.black,0,0.132,0,pdCapG,48);               /* anel da base */
-cyl(0.170,0.170,0.290,yellowBright,0,0.290,0,pdCapG,56);         /* cilindro */
-var capTop=cyl(0.205,0.195,0.026,yellowBright,0,0.448,0,pdCapG,6); /* topo hexagonal */
+cyl(0.170,0.170,0.386,yellowBright,0,0.338,0,pdCapG,56);         /* cilindro (PD-TaD 80: conjunto de 593 mm sem filtro HF; 798 mm com filtro) */
+var capTop=cyl(0.205,0.195,0.026,yellowBright,0,0.544,0,pdCapG,6); /* topo hexagonal */
 capTop.rotation.y=Math.PI/6;
 /* alças recortadas nas laterais do topo (inserto escuro = recorte) */
 [-1,1].forEach(function(sd){
-  var slot=rbox(0.055,0.012,0.028,0.006,mat(0x8a6d00,0.6,0),sd*0.163,0.462,0,pdCapG);
+  var slot=rbox(0.055,0.012,0.028,0.006,mat(0x8a6d00,0.6,0),sd*0.163,0.558,0,pdCapG);
   slot.rotation.y=0;
 });
 /* símbolo de alta tensão no topo */
@@ -609,52 +610,59 @@ var hvSignTex=canvasTex(256,256,function(g,w,h){
 });
 var hvSign=new THREE.Mesh(new THREE.PlaneGeometry(0.055,0.055),
   new THREE.MeshBasicMaterial({map:hvSignTex,transparent:true}));
-hvSign.rotation.x=-Math.PI/2; hvSign.position.set(0.105,0.4625,-0.045); pdCapG.add(hvSign);
+hvSign.rotation.x=-Math.PI/2; hvSign.position.set(0.105,0.5585,-0.045); pdCapG.add(hvSign);
 /* terminais metálicos do topo + interruptor/indicador vermelho entre eles */
 var pdTermG=new THREE.Group(); pd.add(pdTermG);
 [[-0.055,-0.072],[0.055,0.072]].forEach(function(q){
-  cyl(0.036,0.040,0.012,M.darkSteel,q[0],0.465,q[1],pdTermG,28);
-  cyl(0.030,0.033,0.024,M.steel,q[0],0.480,q[1],pdTermG,28);
-  cyl(0.008,0.008,0.006,M.black,q[0],0.494,q[1],pdTermG,16);
+  cyl(0.036,0.040,0.012,M.darkSteel,q[0],0.561,q[1],pdTermG,28);
+  cyl(0.030,0.033,0.024,M.steel,q[0],0.576,q[1],pdTermG,28);
+  cyl(0.008,0.008,0.006,M.black,q[0],0.590,q[1],pdTermG,16); /* topo do terminal = 593 mm */
 });
-rbox(0.045,0.016,0.022,0.004,M.red,0,0.468,0,pdTermG);            /* indicador vermelho */
+rbox(0.045,0.016,0.022,0.004,M.red,0,0.564,0,pdTermG);            /* indicador vermelho */
 /* cabo vermelho: terminal do topo -> borne frontal esquerdo */
 var pdCableG=new THREE.Group(); pd.add(pdCableG);
 var pdCableCurve=new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0.055,0.487,0.072),
-  new THREE.Vector3(-0.06,0.512,0.13),
-  new THREE.Vector3(-0.205,0.465,0.175),
-  new THREE.Vector3(-0.265,0.34,0.20),
-  new THREE.Vector3(-0.255,0.18,0.205),
-  new THREE.Vector3(-0.215,0.10,0.185),
-  new THREE.Vector3(-0.20,0.082,0.175)
+  new THREE.Vector3(0.055,0.583,0.072),
+  new THREE.Vector3(-0.06,0.608,0.13),
+  new THREE.Vector3(-0.205,0.55,0.19),
+  new THREE.Vector3(-0.265,0.40,0.215),
+  new THREE.Vector3(-0.255,0.20,0.22),
+  new THREE.Vector3(-0.215,0.10,0.21),
+  new THREE.Vector3(-0.20,0.082,0.20)
 ]);
 var pdCable=new THREE.Mesh(new THREE.TubeGeometry(pdCableCurve,64,0.0042,8),M.redCable);
 pdCable.castShadow=true; pdCableG.add(pdCable);
-var pdPlug=cyl(0.009,0.011,0.035,M.red,0.045,0.487,0.082,pdCableG,16);
+var pdPlug=cyl(0.009,0.011,0.035,M.red,0.045,0.583,0.082,pdCableG,16);
 pdPlug.rotation.z=1.15; pdPlug.rotation.x=-0.35;
 
 /* Power Box: alimenta o PD-TaD e troca dados via Power over Ethernet */
 var powerBoxG=new THREE.Group(); powerBoxG.position.set(0.20,BENCH_Y,0.31);
 powerBoxG.rotation.y=-0.18; scene.add(powerBoxG);
-rbox(0.24,0.13,0.17,0.008,M.white,0,0.065,0,powerBoxG);
-var pbTex=canvasTex(640,340,function(g,w,h){
+rbox(0.16,0.12,0.24,0.008,M.white,0,0.06,0,powerBoxG); /* 160 x 120 x 240 mm, ~1,7 kg */
+var pbTex=canvasTex(560,420,function(g,w,h){
   g.fillStyle='#f4f5f6'; g.fillRect(0,0,w,h);
-  g.fillStyle='#3a424c'; g.font='700 44px system-ui,sans-serif'; g.textAlign='left';
-  g.fillText('Power Box',36,70);
-  g.font='italic 700 40px system-ui,sans-serif'; g.textAlign='right';
-  g.fillText('BAUR',w-36,h-36);
-  g.font='600 26px system-ui,sans-serif'; g.fillStyle='#5b6570'; g.textAlign='center';
-  g.fillText('Laptop',300,120); g.fillText('PD Detector',480,120);
+  g.fillStyle='#3a424c'; g.font='700 46px system-ui,sans-serif'; g.textAlign='left';
+  g.fillText('Power Box',30,62);
+  g.font='italic 700 38px system-ui,sans-serif'; g.textAlign='right';
+  g.fillText('BAUR',w-30,62);
+  g.font='600 25px system-ui,sans-serif'; g.fillStyle='#5b6570'; g.textAlign='center';
+  g.fillText('90–264 V',95,150); g.fillText('Ethernet PoE',280,150);
+  g.fillText('Notebook/frida',465,150);
+  g.font='500 23px system-ui,sans-serif';
+  g.fillText('alimentação',95,392); g.fillText('→ PD-TaD',280,392);
+  g.fillText('dados',465,392);
 });
-var pbFace=new THREE.Mesh(new THREE.PlaneGeometry(0.23,0.122),
+var pbFace=new THREE.Mesh(new THREE.PlaneGeometry(0.15,0.112),
   new THREE.MeshStandardMaterial({map:pbTex,roughness:0.5,metalness:0.08}));
-pbFace.position.set(0,0.065,0.086); powerBoxG.add(pbFace);
-[[-0.075,0.085,M.black],[-0.02,0.085,M.black],[0.045,0.085,M.yellow],
- [-0.075,0.035,M.black],[0.045,0.035,M.black]].forEach(function(q){
-  var c=cyl(0.013,0.014,0.022,q[2],q[0],q[1],0.092,powerBoxG,18);
+pbFace.position.set(0,0.06,0.121); powerBoxG.add(pbFace);
+/* portas frontais rotuladas: alimentação, Ethernet PoE p/ PD-TaD, notebook/frida */
+var pbInlet=rbox(0.034,0.028,0.018,0.003,M.black,-0.052,0.055,0.124,powerBoxG);
+[-0.052,0,0.052].forEach(function(x,i){
+  var c=cyl(0.011,0.012,0.02,i===1?M.yellow:M.black,x,0.088,0.124,powerBoxG,18);
   c.rotation.x=Math.PI/2;
 });
+rbox(0.036,0.03,0.016,0.003,M.darkSteel,0,0.032,0.124,powerBoxG);   /* RJ45 PoE */
+rbox(0.036,0.03,0.016,0.003,M.darkSteel,0.052,0.032,0.124,powerBoxG); /* RJ45 dados */
 /* cabos pretos da Power Box (para o PD-TaD e para o notebook) */
 function blackCable(pts,parent){
   var curve=new THREE.CatmullRomCurve3(pts.map(function(q){
@@ -662,9 +670,9 @@ function blackCable(pts,parent){
   var tube=new THREE.Mesh(new THREE.TubeGeometry(curve,56,0.0055,8),M.rubber);
   tube.castShadow=true; parent.add(tube); return tube;
 }
-var pbCable1=blackCable([[0.13,BENCH_Y+0.09,0.34],[-0.02,BENCH_Y+0.03,0.40],[-0.20,BENCH_Y+0.05,0.30],
+var pbCable1=blackCable([[0.16,BENCH_Y+0.09,0.42],[-0.02,BENCH_Y+0.03,0.40],[-0.20,BENCH_Y+0.05,0.30],
             [-0.30,BENCH_Y+0.07,0.16]],scene);
-var pbCable2=blackCable([[0.16,BENCH_Y+0.06,0.38],[-0.10,BENCH_Y+0.02,0.46],[-0.55,BENCH_Y+0.02,0.42],
+var pbCable2=blackCable([[0.22,BENCH_Y+0.06,0.44],[-0.10,BENCH_Y+0.02,0.46],[-0.55,BENCH_Y+0.02,0.42],
             [-0.88,BENCH_Y+0.04,0.22]],scene);
 
 /* notebook com software de DP (gráfico PRPD) */
@@ -686,31 +694,159 @@ nbScreenPivot.rotation.x=-0.30; nbG.add(nbScreenPivot);
 rbox(0.36,0.245,0.012,0.005,M.black,0,0.1225,0,nbScreenPivot);
 var nbTex=canvasTex(800,520,function(g,w,h){
   g.fillStyle='#eef1f4'; g.fillRect(0,0,w,h);
-  g.fillStyle='#2c4a6b'; g.fillRect(0,0,w,44);
-  g.fillStyle='#fff'; g.font='700 26px system-ui,sans-serif'; g.textAlign='left';
-  g.fillText('BAUR PD Suite — descargas parciais',18,31);
-  g.strokeStyle='#9db0c2'; g.lineWidth=2; g.strokeRect(50,80,700,300);
-  g.strokeStyle='#c8102e'; g.lineWidth=3;
-  g.beginPath();
-  for(var x=0;x<=700;x+=10){
-    var y=230-120*Math.sin(x/700*Math.PI*2);
-    if(x===0)g.moveTo(50+x,y); else g.lineTo(50+x,y);
+  g.fillStyle='#2c4a6b'; g.fillRect(0,0,w,46);
+  g.fillStyle='#fff'; g.font='700 25px system-ui,sans-serif'; g.textAlign='left';
+  g.fillText('BAUR Software 4 — Teste e Diagnóstico',18,32);
+  /* abas */
+  g.fillStyle='#c8102e'; g.fillRect(18,56,150,36);
+  g.fillStyle='#d7dee6'; g.fillRect(172,56,170,36); g.fillRect(346,56,150,36);
+  g.fillStyle='#fff'; g.font='700 22px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText('Teste',93,81);
+  g.fillStyle='#3a424c'; g.fillText('Diagnóstico',257,81); g.fillText('Relatório',421,81);
+  /* sequência do ensaio */
+  g.textAlign='left'; g.font='700 21px system-ui,sans-serif'; g.fillStyle='#3a424c';
+  g.fillText('Sequência',18,128);
+  var steps=['Calibração IEC 60270','Subida de tensão VLF','Medição DP + tan δ','Localização'];
+  steps.forEach(function(t,i){
+    g.fillStyle=i<2?'#1c8a4d':(i===2?'#e8a10c':'#9db0c2');
+    g.beginPath(); g.arc(36,156+i*38,11,0,7); g.fill();
+    g.fillStyle='#fff'; g.font='700 16px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(String(i+1),36,162+i*38);
+    g.fillStyle='#3a424c'; g.font='500 20px system-ui,sans-serif'; g.textAlign='left';
+    g.fillText(t,58,163+i*38);
+  });
+  /* PRPD */
+  g.font='700 21px system-ui,sans-serif'; g.fillText('PRPD — descargas parciais',330,128);
+  g.strokeStyle='#9db0c2'; g.lineWidth=2; g.strokeRect(330,142,440,190);
+  g.strokeStyle='#c8102e'; g.lineWidth=3; g.beginPath();
+  for(var x=0;x<=440;x+=8){
+    var y=237-78*Math.sin(x/440*Math.PI*2);
+    if(x===0)g.moveTo(330+x,y); else g.lineTo(330+x,y);
   }
   g.stroke();
   var seed=7;
-  for(var i3=0;i3<260;i3++){
-    seed=(seed*16807)%2147483647; var px=55+seed%690;
-    seed=(seed*16807)%2147483647; var py=95+seed%270;
+  for(var i3=0;i3<240;i3++){
+    seed=(seed*16807)%2147483647; var px=338+seed%424;
+    seed=(seed*16807)%2147483647; var py=152+seed%170;
     g.fillStyle=i3%3?'rgba(200,16,46,0.75)':'rgba(11,126,164,0.75)';
     g.fillRect(px,py,4,4);
   }
-  g.fillStyle='#3a424c'; g.font='600 24px system-ui,sans-serif';
-  g.fillText('PRPD · localização de DP ao longo do cabo',50,430);
-  g.fillText('0 m',50,472); g.textAlign='right'; g.fillText('comprimento do cabo',750,472);
+  g.fillStyle='#3a424c'; g.font='500 19px system-ui,sans-serif';
+  g.fillText('0°',330,356); g.textAlign='right'; g.fillText('360°',770,356); g.textAlign='left';
+  /* localização ao longo do cabo */
+  g.font='700 21px system-ui,sans-serif'; g.fillText('Localização das DP ao longo do cabo',18,398);
+  g.strokeStyle='#9db0c2'; g.strokeRect(18,412,752,64);
+  g.strokeStyle='#2c4a6b'; g.lineWidth=4;
+  g.beginPath(); g.moveTo(28,444); g.lineTo(760,444); g.stroke();
+  [180,470,640].forEach(function(x,i){
+    g.strokeStyle='#c8102e'; g.lineWidth=4;
+    g.beginPath(); g.moveTo(x,470); g.lineTo(x,424+i*6); g.stroke();
+    g.fillStyle='#c8102e'; g.beginPath(); g.arc(x,420+i*6,7,0,7); g.fill();
+  });
+  g.fillStyle='#3a424c'; g.font='500 19px system-ui,sans-serif';
+  g.fillText('10 m',18,504); g.textAlign='right'; g.fillText('até 12.800 m',770,504);
 });
 var nbDisp=new THREE.Mesh(new THREE.PlaneGeometry(0.335,0.218),
   new THREE.MeshBasicMaterial({map:nbTex}));
 nbDisp.position.set(0,0.1225,0.007); nbScreenPivot.add(nbDisp);
+
+
+/* ---------- malas de transporte, calibrador e conjuntos (datasheet PD-TaD 80) ---------- */
+function transportCase(w,h,d,title,lines){
+  var gcase=new THREE.Group();
+  var shell=mat(0x2b3138,0.65,0.15), shell2=mat(0x39414b,0.6,0.15);
+  rbox(w,h*0.72,d,0.025,shell,0,h*0.36,0,gcase);
+  rbox(w,h*0.30,d,0.025,shell2,0,h*0.85,0,gcase);              /* tampa */
+  box(w+0.012,0.018,d+0.012,M.aluDark,0,h*0.71,0,gcase);       /* junta da tampa */
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){           /* cantos reforçados */
+    rbox(0.07,h*0.96,0.07,0.02,M.black,q[0]*(w/2-0.035),h/2,q[1]*(d/2-0.035),gcase);
+  });
+  [-w*0.28,w*0.28].forEach(function(x){                        /* fechos frontais */
+    rbox(0.07,0.11,0.025,0.006,M.steel,x,h*0.71,d/2+0.008,gcase);
+    rbox(0.05,0.06,0.014,0.004,M.darkSteel,x,h*0.66,d/2+0.02,gcase);
+  });
+  var grip=cyl(0.016,0.016,w*0.34,M.black,0,h*0.52,d/2+0.045,gcase,16); /* alça frontal */
+  grip.rotation.z=Math.PI/2;
+  [-w*0.17,w*0.17].forEach(function(x){
+    box(0.025,0.025,0.05,M.darkSteel,x,h*0.52,d/2+0.02,gcase);
+  });
+  var tex=canvasTex(1024,512,function(g,cw,ch){
+    g.fillStyle='#f4f5f6'; g.fillRect(0,0,cw,ch);
+    g.strokeStyle='#c8102e'; g.lineWidth=14; g.strokeRect(16,16,cw-32,ch-32);
+    g.fillStyle='#14202e'; g.font='700 74px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(title,cw/2,118);
+    g.font='500 46px system-ui,sans-serif'; g.fillStyle='#3a424c';
+    lines.forEach(function(t,i){ g.fillText(t,cw/2,205+i*66); });
+    g.font='italic 700 52px system-ui,sans-serif'; g.fillStyle='#6b7682';
+    g.fillText('BAUR',cw/2,ch-44);
+  });
+  var label=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w*0.72,0.62),Math.min(w*0.72,0.62)/2),
+    new THREE.MeshStandardMaterial({map:tex,roughness:0.55,metalness:0.05}));
+  label.position.set(0,h*0.38,d/2+0.004); gcase.add(label);
+  return gcase;
+}
+/* mala 1: 800 x 581 x 482 mm — acoplamento AT, medição, filtro HF, Power Box */
+var mala1G=transportCase(0.800,0.482,0.581,'MALA 1 — PD-TaD 80',
+  ['Acoplamento AT + unidade','de medição + filtro HF','Power Box · cantoneiras']);
+mala1G.position.set(-2.02,0,0.28); mala1G.rotation.y=0.28; scene.add(mala1G);
+/* cantoneiras de fixação sobre a mala 1 */
+[-0.18,0.18].forEach(function(x){
+  var br=new THREE.Group(); br.position.set(x,0.482,0.05); mala1G.add(br);
+  box(0.16,0.008,0.05,M.steel,0,0.004,0,br);
+  box(0.16,0.07,0.008,M.steel,0,0.039,-0.021,br);
+});
+/* mala 2: 627 x 497 x 303 mm — acessórios */
+var mala2G=transportCase(0.627,0.303,0.497,'MALA 2 — Acessórios',
+  ['Calibrador DP cali','Conjunto de conexão AT','Conjunto de cabos']);
+mala2G.position.set(2.02,0,0.30); mala2G.rotation.y=-0.28; scene.add(mala2G);
+
+/* calibrador DP cali sobre a bancada */
+var caliG=new THREE.Group(); caliG.position.set(-0.04,BENCH_Y,0.40); caliG.rotation.y=0.15; scene.add(caliG);
+rbox(0.17,0.075,0.115,0.008,M.white,0,0.038,0,caliG);
+var caliTex=canvasTex(512,220,function(g,cw,ch){
+  g.fillStyle='#f4f5f6'; g.fillRect(0,0,cw,ch);
+  g.fillStyle='#14202e'; g.font='700 58px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText('DP cali',cw/2,84);
+  g.font='500 34px system-ui,sans-serif'; g.fillStyle='#5b6570';
+  g.fillText('calibrador de DP · IEC 60270',cw/2,140);
+  g.font='italic 700 38px system-ui,sans-serif'; g.fillText('BAUR',cw/2,196);
+});
+var caliFace=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.069),
+  new THREE.MeshStandardMaterial({map:caliTex,roughness:0.5,metalness:0.08}));
+caliFace.position.set(0,0.038,0.0585); caliG.add(caliFace);
+var caliKnob=cyl(0.016,0.018,0.02,M.black,-0.055,0.085,0.02,caliG,20);
+cyl(0.006,0.006,0.01,M.green,0.02,0.08,0.02,caliG,12);
+var caliBnc=cyl(0.009,0.009,0.025,M.steel,0.062,0.045,0.062,caliG,16);
+caliBnc.rotation.x=Math.PI/2;
+
+/* conjunto de conexão AT com adaptador: cabo enrolado + adaptador metálico */
+function cableCoil(radius,tube,material,x,y,z,parent,turns){
+  var coil=new THREE.Group(); coil.position.set(x,y,z); parent.add(coil);
+  for(var i=0;i<(turns||3);i++){
+    var t=new THREE.Mesh(new THREE.TorusGeometry(radius-i*0.004,tube,10,48),material);
+    t.rotation.x=Math.PI/2; t.position.y=tube+i*tube*1.7;
+    t.castShadow=true; t.receiveShadow=true; coil.add(t);
+  }
+  return coil;
+}
+var conjAtG=new THREE.Group(); scene.add(conjAtG);
+cableCoil(0.105,0.011,M.redCable,1.28,BENCH_Y,0.30,conjAtG,3);
+var adapter=new THREE.Group(); adapter.position.set(1.28,BENCH_Y+0.075,0.30);
+adapter.rotation.z=0.5; conjAtG.add(adapter);
+cyl(0.020,0.026,0.07,M.darkSteel,0,0,0,adapter,24);
+cyl(0.013,0.020,0.055,M.steel,0,0.06,0,adapter,24);
+cyl(0.008,0.008,0.035,brass,0,0.105,0,adapter,16);
+var conjAtTail=blackCable([[1.38,BENCH_Y+0.02,0.36],[1.44,BENCH_Y+0.01,0.18],[1.40,BENCH_Y+0.03,0.02]],conjAtG);
+
+/* conjunto de cabos de conexão: bobinas preta e verde/amarela com conectores */
+var cabosG=new THREE.Group(); scene.add(cabosG);
+cableCoil(0.095,0.009,M.rubber,-1.30,BENCH_Y,0.34,cabosG,3);
+cableCoil(0.075,0.008,M.green,-1.08,BENCH_Y,0.40,cabosG,2);
+cableCoil(0.075,0.0045,M.yellow,-1.08,BENCH_Y+0.028,0.40,cabosG,1);
+[[-1.20,0.44,M.black],[-0.99,0.46,M.green]].forEach(function(q){
+  var plug=cyl(0.011,0.013,0.045,q[2],q[0],BENCH_Y+0.02,q[1],cabosG,16);
+  plug.rotation.z=Math.PI/2.3;
+});
 
 /* ---------- registro das partes (numeração do manual, vista superior do painel) ---------- */
 registerPart('usb','1 — Porta USB','Porta USB no canto superior esquerdo do painel: exporta dados e relatórios do ensaio para o computador.',usbG,new THREE.Vector3(-0.165,BODY_H+0.10,-0.06));
@@ -732,15 +868,20 @@ registerPart('alca','Alças laterais','Alças embutidas nas laterais para carreg
 hvOutG.traverse(function(o){if(o.isMesh){o.userData.partId='cabo-at';pickables.push(o);}});
 /* etiquetas do frida foram registradas em coordenadas locais: converter p/ mundo */
 Object.keys(parts).forEach(function(id){parts[id].labelPos.add(frida.position);});
-registerPart('pd-capacitor','PD-TaD — Capacitor de acoplamento','O grande cilindro amarelo é o capacitor de acoplamento do PD-TaD 60 (8 nF), que capta os pulsos de descargas parciais do cabo durante o ensaio VLF do frida — o conjunto faz o Full MWT. Altura total do conjunto sem filtro: aprox. 497 mm; com o filtro HF, aprox. 702 mm (filtro não modelado nesta parte).',pdCapG,new THREE.Vector3(-0.42,BENCH_Y+0.42,0.16));
-registerPart('pd-terminais','PD-TaD — Terminais de AT do topo','Dois terminais metálicos no topo hexagonal do capacitor, com o indicador/interruptor vermelho entre eles e as alças recortadas nas laterais. É a região de alta tensão do PD-TaD: até 42,5 kV rms / 60 kV de pico. A sequência de ligação será montada na próxima parte — aqui é só reconhecimento.',pdTermG,new THREE.Vector3(-0.42,BENCH_Y+0.62,0.02));
-registerPart('pd-base','PD-TaD — Base / unidade de medição','Base branca de aprox. 410 × 320 mm com pés pretos, nome “PD-TaD 60” e logo BAUR na frente: é a unidade que mede e localiza as descargas parciais ao longo do cabo durante o ensaio.',pdBaseG,new THREE.Vector3(-0.62,BENCH_Y+0.16,0.16));
-registerPart('pd-painel','PD-TaD — Painel frontal (PD Detector)','Painel frontal da base com conector coaxial, botão ON e bornes amarelo, verde e preto/alimentação. Ao lado, o borne frontal esquerdo de latão com botão preto em estrela, onde chega o cabo vermelho do topo.',pdPanelG,new THREE.Vector3(-0.39,BENCH_Y+0.17,0.22));
+registerPart('pd-capacitor','PD-TaD 80 — Capacitor de acoplamento','O grande cilindro amarelo é o capacitor de acoplamento de 8 nF do PD-TaD 80, que capta os pulsos de descargas parciais do cabo durante o ensaio VLF do frida — o conjunto faz o Full MWT, com filtro integrado que suprime sinais parasitas. Tensão de entrada de até 57 kVrms / 80 kV de pico; o conjunto mede 410 × 593 × 369 mm e pesa ~21 kg (798 mm e 21,5 kg com o filtro HF, que não está montado nesta cena).',pdCapG,new THREE.Vector3(-0.42,BENCH_Y+0.52,0.16));
+registerPart('pd-terminais','PD-TaD 80 — Terminais de AT do topo','Dois terminais metálicos no topo hexagonal do capacitor, com o indicador/interruptor vermelho entre eles e as alças recortadas nas laterais. É a região de alta tensão do PD-TaD 80, para até 57 kVrms / 80 kV de pico. A sequência de ligação será montada na próxima parte — aqui é só reconhecimento.',pdTermG,new THREE.Vector3(-0.42,BENCH_Y+0.70,0.02));
+registerPart('pd-base','PD-TaD 80 — Base / unidade de medição','Base branca com pés pretos e logo BAUR na frente: é a unidade de medição integrada ao acoplamento AT. Mede DP com sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC e localização de 10 a 12.800 m, com calibração IEC 60270, proteção IP54, separação galvânica entre a unidade de DP e o laptop e registro/compensação das correntes de fuga para o tan δ.',pdBaseG,new THREE.Vector3(-0.62,BENCH_Y+0.16,0.16));
+registerPart('pd-painel','PD-TaD 80 — Painel frontal (PD Detector)','Painel frontal da base com conector coaxial, botão ON e bornes amarelo, verde e preto/alimentação. Ao lado, o borne frontal esquerdo de latão com botão preto em estrela, onde chega o cabo vermelho do topo.',pdPanelG,new THREE.Vector3(-0.39,BENCH_Y+0.17,0.22));
 pdBorneG.traverse(function(o){if(o.isMesh){o.userData.partId='pd-painel';pickables.push(o);}});
-registerPart('pd-cabo','PD-TaD — Cabo de ligação vermelho','Cabo vermelho que desce de um terminal do topo do capacitor até o borne frontal esquerdo da base, com o botão preto em estrela. Faz parte da montagem interna do conjunto de medição de DP.',pdCableG,new THREE.Vector3(-0.70,BENCH_Y+0.36,0.18));
-registerPart('pd-powerbox','Power Box (PoE)','Caixinha branca ao lado do frida, com portas e cabos pretos: alimenta o PD-TaD e troca dados com o notebook via Power over Ethernet (PoE), mantendo o operador afastado da alta tensão.',powerBoxG,new THREE.Vector3(0.20,BENCH_Y+0.24,0.36));
+registerPart('pd-cabo','PD-TaD 80 — Cabo de ligação vermelho','Cabo vermelho que desce de um terminal do topo do capacitor até o borne frontal esquerdo da base, com o botão preto em estrela. Faz parte da montagem interna do conjunto de medição de DP.',pdCableG,new THREE.Vector3(-0.70,BENCH_Y+0.44,0.20));
+registerPart('pd-powerbox','Power Box (PoE)','Caixa branca de 160 × 120 × 240 mm e ~1,7 kg, com portas rotuladas: entrada de alimentação 90–264 V, interface Ethernet com Power over Ethernet (PoE) que alimenta o PD-TaD 80 e troca dados, e ligação ao notebook/frida. Mantém o operador afastado da alta tensão.',powerBoxG,new THREE.Vector3(0.20,BENCH_Y+0.24,0.36));
 [pbCable1,pbCable2].forEach(function(t){t.userData.partId='pd-powerbox';pickables.push(t);});
-registerPart('pd-notebook','Notebook — software de DP','Notebook ligado à Power Box: roda o software de descargas parciais, com o gráfico PRPD e a localização das DP ao longo do cabo durante o ensaio VLF.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
+registerPart('mala1','Mala 1 — transporte do PD-TaD 80','Mala de transporte 1, de 800 × 581 × 482 mm, no chão ao lado da bancada: guarda o acoplamento AT com a unidade de medição integrada e o filtro HF, as cantoneiras de fixação (sobre a mala, nesta cena) e a Power Box.',mala1G,new THREE.Vector3(-2.02,0.72,0.45));
+registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali, conjunto de conexão AT com adaptador e conjunto de cabos de conexão, que estão sobre a bancada nesta cena.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
+registerPart('pd-cali','Calibrador DP cali','Calibrador de descargas parciais DP cali, da mala de acessórios: injeta pulsos de carga conhecida para calibrar a medição de DP conforme a IEC 60270 antes do ensaio.',caliG,new THREE.Vector3(-0.04,BENCH_Y+0.22,0.46));
+registerPart('conjunto-at','Conjunto de conexão AT + adaptador','Conjunto de conexão de alta tensão com adaptador, da mala de acessórios: cabo enrolado e adaptador metálico sobre a bancada. A ordem de ligação será montada na próxima parte — aqui é só reconhecimento.',conjAtG,new THREE.Vector3(1.28,BENCH_Y+0.30,0.36));
+registerPart('cabos-conexao','Conjunto de cabos de conexão','Conjunto de cabos de conexão da mala de acessórios: bobinas de cabo preto e verde/amarelo com conectores, sobre a bancada. A sequência de ligação será montada na próxima parte.',cabosG,new THREE.Vector3(-1.20,BENCH_Y+0.26,0.46));
+registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e o Software 4 BAUR (acompanha bolsa no escopo): abas Teste e Diagnóstico, sequência do ensaio, gráfico PRPD das descargas parciais e localização das DP ao longo do cabo. Ligado à Power Box por Ethernet, com separação galvânica da unidade de DP.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
 
 
 /* etiquetas flutuantes */
@@ -851,7 +992,7 @@ var vrPanel=new THREE.Group(); scene.add(vrPanel);
 var vrButtons=[];
 var panelCanvas=document.createElement('canvas'); panelCanvas.width=640; panelCanvas.height=1160;
 var panelTexture=new THREE.CanvasTexture(panelCanvas); panelTexture.colorSpace=THREE.SRGBColorSpace;
-var PANEL_H=1.12;
+var PANEL_H=1.28;
 var panelMesh=new THREE.Mesh(new THREE.PlaneGeometry(0.62,PANEL_H),
   new THREE.MeshBasicMaterial({map:panelTexture,transparent:true}));
 vrPanel.add(panelMesh);
@@ -862,24 +1003,24 @@ function drawVrPanel(){
   g.beginPath(); g.roundRect(4,4,w-8,h-8,28); g.fill();
   g.strokeStyle='#f2c230'; g.lineWidth=4; g.stroke();
   g.fillStyle='#eef4fa'; g.font='700 40px system-ui,sans-serif'; g.textAlign='center';
-  g.fillText('frida + PD-TaD 60 — partes',w/2,58);
+  g.fillText('frida + PD-TaD 80 — partes',w/2,58);
   g.font='500 26px system-ui,sans-serif'; g.fillStyle='#9db0c2';
   g.fillText('Aponte e aperte o gatilho',w/2,96);
   vrButtons.forEach(function(b){vrPanel.remove(b.mesh);});
   vrButtons=[];
   var y=112;
   function addBtn(label,action,active){
-    var bh=34;
+    var bh=27;
     g.fillStyle=active?'#c8102e':'rgba(255,255,255,0.10)';
     g.beginPath(); g.roundRect(28,y,w-56,bh,14); g.fill();
-    g.fillStyle='#eef4fa'; g.font='600 23px system-ui,sans-serif'; g.textAlign='left';
-    g.fillText(label,44,y+25);
+    g.fillStyle='#eef4fa'; g.font='600 20px system-ui,sans-serif'; g.textAlign='left';
+    g.fillText(label,44,y+20);
     var mesh=new THREE.Mesh(new THREE.PlaneGeometry(0.62*(w-56)/w,PANEL_H*bh/h),
       new THREE.MeshBasicMaterial({visible:false}));
     mesh.position.set(0,PANEL_H/2-PANEL_H*(y+bh/2)/h,0.012);
     mesh.userData.btn={action:action}; vrPanel.add(mesh);
     vrButtons.push({mesh:mesh,action:action});
-    y+=bh+6;
+    y+=bh+4;
   }
   addBtn(lidTarget>0.5?'Fechar a tampa':'Abrir a tampa',toggleLid,false);
   partIds.forEach(function(id){
@@ -950,14 +1091,17 @@ function keepHeadInRoom(){
   var cx=Math.max(-4.2,Math.min(4.2,head.x));
   var cz=Math.max(-2.9,Math.min(4.6,head.z));
   rig.position.x+=cx-head.x; rig.position.z+=cz-head.z; head.x=cx; head.z=cz;
-  var minX=-1.68,maxX=1.68,minZ=-0.80,maxZ=0.80;
-  if(head.x>minX&&head.x<maxX&&head.z>minZ&&head.z<maxZ){
-    var pushes=[
-      {d:head.x-minX,x:minX-head.x,z:0},{d:maxX-head.x,x:maxX-head.x,z:0},
-      {d:head.z-minZ,x:0,z:minZ-head.z},{d:maxZ-head.z,x:0,z:maxZ-head.z}];
-    pushes.sort(function(a,b){return a.d-b.d;});
-    rig.position.x+=pushes[0].x; rig.position.z+=pushes[0].z;
-  }
+  /* bancada + malas de transporte no chão (caixas aproximadas) */
+  [[-1.68,1.68,-0.80,0.80],[-2.52,-1.52,-0.25,0.85],[1.58,2.46,-0.12,0.72]].forEach(function(bx){
+    if(head.x>bx[0]&&head.x<bx[1]&&head.z>bx[2]&&head.z<bx[3]){
+      var pushes=[
+        {d:head.x-bx[0],x:bx[0]-head.x,z:0},{d:bx[1]-head.x,x:bx[1]-head.x,z:0},
+        {d:head.z-bx[2],x:0,z:bx[2]-head.z},{d:bx[3]-head.z,x:0,z:bx[3]-head.z}];
+      pushes.sort(function(a,b){return a.d-b.d;});
+      rig.position.x+=pushes[0].x; rig.position.z+=pushes[0].z;
+      head.x+=pushes[0].x; head.z+=pushes[0].z;
+    }
+  });
 }
 function snapTurn(angle){
   var head=headWorldPos();
