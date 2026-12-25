@@ -84,7 +84,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>O equipamento</h3>
     <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 80, mede também descargas parciais.</p>
     <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do frida (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm, na configuração ao sair da maleta: flange amarela larga com dois terminais prateados no topo, ponte vermelha entre eles e cabo vermelho descendo até o borne de terra frontal.</p>
-    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali (guardado na mala, fora da bancada nesta cena), conjunto de conexão AT com adaptador e conjunto de cabos de conexão soltos sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p class="muted">Próximas partes do simulador: o cubículo/terminação do cabo e a sequência de ligação passo a passo.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, conjunto de conexão AT com adaptador e conjunto de cabos de conexão soltos sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p class="muted">Próximas partes do simulador: o cubículo/terminação do cabo e a sequência de ligação passo a passo.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -1022,7 +1022,7 @@ mala1G.position.set(-2.02,0,0.28); mala1G.rotation.y=0.28; scene.add(mala1G);
 });
 /* mala 2: 627 x 497 x 303 mm — acessórios */
 var mala2G=transportCase(0.627,0.303,0.497,'MALA 2 — Acessórios',
-  ['Calibrador DP cali','Conjunto de conexão AT','Conjunto de cabos']);
+  ['Calibrador cali','Conjunto de conexão AT','Conjunto de cabos']);
 mala2G.position.set(2.02,0,0.30); mala2G.rotation.y=-0.28; scene.add(mala2G);
 
 /* conjunto de conexão AT com adaptador: cabo enrolado + adaptador metálico */
@@ -1052,6 +1052,151 @@ cableCoil(0.075,0.0045,M.yellow,-1.08,BENCH_Y+0.028,0.40,cabosG,1);
 [[-1.20,0.44,M.black],[-0.99,0.46,M.green]].forEach(function(q){
   var plug=cyl(0.011,0.013,0.045,q[2],q[0],BENCH_Y+0.02,q[1],cabosG,16);
   plug.rotation.z=Math.PI/2.3;
+});
+
+/* ---------- calibrador de DP cali (escala real: 78 x 135,5 x 37 mm, ~500 g) ----------
+   Aparelho de mão sobre a bolsa, perto do PD-TaD 80. Cabos vermelho/preto de
+   1,5 m com garras SOLTOS ao lado: quem conecta é o usuário, no simulador. */
+var caliLime=mat(0x8bd400,0.82,0), caliSilver=mat(0xd4d8dc,0.32,0.72),
+    caliPanel=mat(0x4a4f55,0.5,0.25), caliBtn=mat(0x5b6168,0.55,0.2);
+var caliG=new THREE.Group(); caliG.position.set(-0.60,BENCH_Y,0.355);
+caliG.rotation.y=0.38; scene.add(caliG);
+/* bolsa de transporte sob o aparelho */
+var caliBagG=new THREE.Group(); caliG.add(caliBagG);
+rbox(0.115,0.014,0.175,0.008,mat(0x2e3339,0.9,0),0,0.007,0,caliBagG);
+box(0.117,0.003,0.006,M.black,0,0.0145,-0.055,caliBagG);   /* zíper */
+box(0.006,0.003,0.177,M.black,0.045,0.0145,0,caliBagG);
+var caliBagTex=canvasTex(256,128,function(g,w,h){
+  g.fillStyle='#2e3339'; g.fillRect(0,0,w,h);
+  g.fillStyle='#e8edf2'; g.font='italic 700 52px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText('BAUR',w/2,62);
+  g.font='600 34px system-ui,sans-serif'; g.fillStyle='#b9c6d4';
+  g.fillText('cali',w/2,104);
+});
+var caliBagLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.055,0.0275),
+  new THREE.MeshStandardMaterial({map:caliBagTex,roughness:0.85,metalness:0}));
+caliBagLabel.rotation.x=-Math.PI/2; caliBagLabel.position.set(-0.028,0.0148,0.062);
+caliBagG.add(caliBagLabel);
+/* corpo: carcaça prateada + proteções verde-limão nos cantos e bordas */
+var caliBodyG=new THREE.Group(); caliBodyG.position.y=0.014; caliG.add(caliBodyG);
+rbox(0.078,0.037,0.1355,0.008,caliSilver,0,0.0185,0,caliBodyG);
+[-1,1].forEach(function(sx){ /* trilhos laterais de borracha */
+  rbox(0.010,0.026,0.104,0.004,caliLime,sx*0.038,0.013,0,caliBodyG);
+});
+[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){ /* cantos reforçados */
+  rbox(0.030,0.043,0.036,0.009,caliLime,q[0]*0.031,0.019,q[1]*0.055,caliBodyG);
+  var dot=cyl(0.0035,0.0035,0.003,M.black,q[0]*0.047,0.019,q[1]*0.055,caliBodyG,12);
+  dot.rotation.z=Math.PI/2; /* ponto preto na lateral do canto, como na foto */
+});
+/* painel frontal cinza escuro com BAUR / cali impressos */
+var caliPanelTex=canvasTex(512,1024,function(g,w,h){
+  g.fillStyle='#4a4f55'; g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(255,255,255,0.25)'; g.lineWidth=4; g.strokeRect(14,14,w-28,h-28);
+  g.fillStyle='#f2f4f6'; g.textAlign='right';
+  g.font='italic 700 72px system-ui,sans-serif'; g.fillText('BAUR',w-52,884);
+  g.font='600 46px system-ui,sans-serif'; g.textAlign='left';
+  g.fillText('cali',52,968);
+  g.strokeStyle='#f2f4f6'; g.lineWidth=4;
+  g.beginPath(); g.moveTo(150,952); g.lineTo(300,952); g.lineTo(340,910); g.stroke();
+  g.font='600 40px system-ui,sans-serif'; g.fillText('+/-',318,820);
+  /* ícone de bateria junto ao display */
+  g.strokeStyle='#dfe5ec'; g.lineWidth=5; g.strokeRect(392,318,58,30);
+  g.fillStyle='#dfe5ec'; g.fillRect(452,326,8,14); g.fillRect(398,324,38,18);
+});
+var caliPanelMesh=new THREE.Mesh(new THREE.PlaneGeometry(0.060,0.120),
+  new THREE.MeshStandardMaterial({map:caliPanelTex,roughness:0.5,metalness:0.2}));
+caliPanelMesh.rotation.x=-Math.PI/2;
+caliPanelMesh.position.set(0,0.0376,0.002); caliBodyG.add(caliPanelMesh);
+/* display LCD: + 100 pC, bateria 100% */
+var caliDisplayG=new THREE.Group(); caliBodyG.add(caliDisplayG);
+rbox(0.050,0.004,0.034,0.002,M.black,0,0.0375,-0.034,caliDisplayG);
+var caliDispTex=canvasTex(640,400,function(g,w,h){
+  g.fillStyle='#d9dee2'; g.fillRect(0,0,w,h);
+  g.fillStyle='#39424e'; g.textAlign='left';
+  g.font='700 190px system-ui,sans-serif'; g.fillText('+ 100',36,218);
+  g.font='700 96px system-ui,sans-serif'; g.fillText('pC',452,330);
+  g.strokeStyle='#39424e'; g.lineWidth=7; g.strokeRect(40,286,120,52);
+  g.fillStyle='#39424e'; g.fillRect(164,300,14,24); g.fillRect(48,294,104,36);
+  g.font='700 54px system-ui,sans-serif'; g.fillText('100%',196,332);
+});
+var caliDisp=new THREE.Mesh(new THREE.PlaneGeometry(0.045,0.028),
+  new THREE.MeshBasicMaterial({map:caliDispTex}));
+caliDisp.rotation.x=-Math.PI/2; caliDisp.position.set(0,0.0398,-0.034);
+caliDisplayG.add(caliDisp);
+/* botões: seta cima, seta baixo e liga/desliga + polaridade (+/-) */
+var caliButtonsG=new THREE.Group(); caliBodyG.add(caliButtonsG);
+function caliButton(x,z,symbol){
+  rbox(0.016,0.006,0.016,0.004,caliBtn,x,0.039,z,caliButtonsG);
+  var t=canvasTex(128,128,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    g.fillStyle='#f2f4f6'; g.font='700 72px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(symbol,w/2,92);
+  });
+  var p=new THREE.Mesh(new THREE.PlaneGeometry(0.011,0.011),
+    new THREE.MeshBasicMaterial({map:t,transparent:true}));
+  p.rotation.x=-Math.PI/2; p.position.set(x,0.0424,z); caliButtonsG.add(p);
+}
+caliButton(0.015,0.006,'↑');
+caliButton(0.015,0.034,'↓');
+caliButton(-0.015,0.034,'⏻');
+/* bornes de saída vermelho e preto ø4 mm no topo */
+var caliBornesG=new THREE.Group(); caliBodyG.add(caliBornesG);
+[[-0.017,M.red],[0.017,M.black]].forEach(function(q){
+  cyl(0.0075,0.0085,0.006,M.darkSteel,q[0],0.039,-0.058,caliBornesG,20);
+  cyl(0.006,0.0065,0.013,q[1],q[0],0.046,-0.058,caliBornesG,20);
+  cyl(0.0022,0.0022,0.003,M.black,q[0],0.053,-0.058,caliBornesG,12); /* furo ø4 */
+});
+/* USB-C na extremidade inferior, com parafusos e símbolo USB */
+var caliUsbG=new THREE.Group(); caliBodyG.add(caliUsbG);
+rbox(0.052,0.030,0.003,0.002,caliSilver,0,0.0185,0.0685,caliUsbG);
+rbox(0.011,0.0042,0.003,0.0018,M.black,0,0.0185,0.0705,caliUsbG);
+[-0.018,0.018].forEach(function(x){
+  var sc=cyl(0.0032,0.0032,0.003,M.darkSteel,x,0.0185,0.0705,caliUsbG,14);
+  sc.rotation.x=Math.PI/2;
+});
+var caliUsbTex=canvasTex(256,96,function(g,w,h){
+  g.fillStyle='#d4d8dc'; g.fillRect(0,0,w,h);
+  g.fillStyle='#39424e'; g.font='700 52px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText('USB-C',w/2,64);
+});
+var caliUsbLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.026,0.0098),
+  new THREE.MeshStandardMaterial({map:caliUsbTex,roughness:0.4,metalness:0.4}));
+caliUsbLabel.position.set(0,0.030,0.0702); caliUsbG.add(caliUsbLabel);
+/* cabos de conexão vermelho e preto (1,5 m) com garras, SOLTOS ao lado */
+var caliCablesG=new THREE.Group(); caliCablesG.position.set(-0.30,BENCH_Y,0.395);
+scene.add(caliCablesG);
+cableCoil(0.042,0.0038,M.redCable,-0.045,0,0,caliCablesG,3);
+cableCoil(0.042,0.0038,M.rubber,0.055,0,0.01,caliCablesG,3);
+function looseLead(pts,material,parent){
+  var curve=new THREE.CatmullRomCurve3(pts.map(function(q){
+    return new THREE.Vector3(q[0],q[1],q[2]);}));
+  var tube=new THREE.Mesh(new THREE.TubeGeometry(curve,40,0.0038,8),material);
+  tube.castShadow=true; tube.receiveShadow=true; parent.add(tube); return tube;
+}
+function alligatorClip(x,z,rotY,sleeveMat,parent){
+  var clip=new THREE.Group(); clip.position.set(x,0.008,z); clip.rotation.y=rotY;
+  parent.add(clip);
+  [-1,1].forEach(function(s){
+    var jaw=rbox(0.006,0.004,0.034,0.0015,M.steel,s*0.0035,0,-0.012,clip);
+    jaw.rotation.y=s*0.10;
+    for(var i=0;i<5;i++) box(0.005,0.002,0.0025,M.darkSteel,s*0.0045,-0.001,-0.024+i*0.005,clip);
+    var sleeve=rbox(0.009,0.009,0.030,0.003,sleeveMat,s*0.005,0,0.018,clip);
+    sleeve.rotation.y=s*0.07;
+  });
+  var pivot=cyl(0.0035,0.0035,0.012,M.darkSteel,0,0,0.002,clip,12);
+  pivot.rotation.z=Math.PI/2;
+  return clip;
+}
+looseLead([[-0.045,0.012,0.038],[-0.075,0.006,0.065],[-0.105,0.006,0.055]],M.redCable,caliCablesG);
+looseLead([[0.055,0.012,0.048],[0.085,0.006,0.072],[0.112,0.006,0.058]],M.rubber,caliCablesG);
+alligatorClip(-0.118,0.050,2.35,M.red,caliCablesG);
+alligatorClip(0.125,0.052,-2.25,M.black,caliCablesG);
+/* plugues ø4 mm soltos nas outras pontas */
+[[-0.020,0.062,M.red],[0.028,0.070,M.black]].forEach(function(q){
+  var plug=cyl(0.005,0.006,0.028,q[2],q[0],0.007,q[1],caliCablesG,16);
+  plug.rotation.z=Math.PI/2; plug.rotation.y=0.4;
+  var pin=cyl(0.002,0.002,0.014,M.steel,q[0]+0.020,0.007,q[1]-0.006,caliCablesG,10);
+  pin.rotation.z=Math.PI/2; pin.rotation.y=0.4;
 });
 
 /* ---------- registro das partes (numeração do manual, vista superior do painel) ---------- */
@@ -1092,10 +1237,16 @@ registerPart('pb-3-laptop','Power Box 3 — Porta Laptop','Porta 3 do manual: po
 registerPart('pb-4-pd','Power Box 4 — Porta PD Detector (PoE)','Porta 4 do manual: porta PD Detector (conector Ethernet redondo metálico). Liga a unidade de medição de DP do PD-TaD 80 à Power Box pelo cabo PoE (Power over Ethernet), que alimenta o PD-TaD 80 e transmite os dados de medição.',pbPort4G,new THREE.Vector3(0.245,BENCH_Y+0.20,0.46));
 registerPart('pb-5-saidas','Power Box 5 — Saídas p/ frida e laptop','Portas 5 do manual: três tomadas IEC de alimentação do sistema (texto “Σ < Imax 16 A”), para ligar o gerador de alta tensão VLF (o frida) e o laptop na alimentação fornecida pela Power Box. Corrente máxima total de 16 A.',pbPort5G,new THREE.Vector3(0.20,BENCH_Y+0.17,0.48));
 registerPart('mala1','Mala 1 — transporte do PD-TaD 80','Mala de transporte 1, de 800 × 581 × 482 mm, no chão ao lado da bancada: guarda o acoplamento AT com a unidade de medição integrada e o filtro HF, as cantoneiras de fixação (sobre a mala, nesta cena) e a Power Box.',mala1G,new THREE.Vector3(-2.02,0.72,0.45));
-registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali (fica guardado na mala nesta cena), conjunto de conexão AT com adaptador e conjunto de cabos de conexão, que estão soltos sobre a bancada.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
+registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali (nesta cena ele está sobre a bancada, perto do PD-TaD 80, com os cabos soltos), conjunto de conexão AT com adaptador e conjunto de cabos de conexão, que estão soltos sobre a bancada.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
 registerPart('conjunto-at','Conjunto de conexão AT + adaptador','Conjunto de conexão de alta tensão com adaptador, da mala de acessórios: cabo enrolado e adaptador metálico sobre a bancada. A ordem de ligação será montada na próxima parte — aqui é só reconhecimento.',conjAtG,new THREE.Vector3(1.28,BENCH_Y+0.30,0.36));
 registerPart('cabos-conexao','Conjunto de cabos de conexão','Conjunto de cabos de conexão da mala de acessórios: bobinas de cabo preto e verde/amarelo com conectores, soltas sobre a bancada e sem nada plugado — são os cabos que você vai conectar (inclusive na Power Box) na etapa de ligação.',cabosG,new THREE.Vector3(-1.20,BENCH_Y+0.26,0.46));
 registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e o Software 4 BAUR (acompanha bolsa no escopo): abas Teste e Diagnóstico, sequência do ensaio, gráfico PRPD das descargas parciais e localização das DP ao longo do cabo. Ainda sem cabo conectado nesta cena: na etapa de ligação ele se conecta à Power Box por Ethernet, com separação galvânica da unidade de DP.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
+registerPart('cali-corpo','Calibrador cali — Corpo do aparelho','Calibrador de descargas parciais cali da BAUR, aparelho de mão de 78 × 135,5 × 37 mm e ~500 g: corpo prateado/metálico com proteções de borracha verde-limão nos cantos e bordas, painel frontal cinza escuro e bolsa de transporte embaixo, sobre a bancada perto do PD-TaD 80. Ele calibra o conjunto de medição de DP antes do ensaio, conforme a IEC 60270, injetando pulsos de carga conhecida — a sequência de calibração entra na etapa de testes, aqui é reconhecimento do equipamento.',caliBodyG,new THREE.Vector3(-0.60,BENCH_Y+0.13,0.34));
+registerPart('cali-display','Calibrador cali — Display','Display LCD grande no painel: mostra a carga selecionada — nesta cena “+ 100 pC” — com o sinal da polaridade, o ícone de bateria e a carga em 100%. As cargas selecionáveis vão de 100 pC a 50 nC (100/200/500 pC e 1/2/5/10/20/50 nC).',caliDisplayG,new THREE.Vector3(-0.64,BENCH_Y+0.12,0.30));
+registerPart('cali-botoes','Calibrador cali — Botões','Botões no painel cinza escuro, à direita/abaixo do display: seta para cima e seta para baixo selecionam a carga de calibração, e o botão liga/desliga com “+/-” comuta a polaridade dos pulsos. Pulsos a 50 Hz, com tempo de subida menor que 25 ns.',caliButtonsG,new THREE.Vector3(-0.56,BENCH_Y+0.12,0.40));
+registerPart('cali-bornes','Calibrador cali — Bornes de saída','Bornes de saída vermelho e preto de ø4 mm no topo do aparelho: é neles que os cabos de conexão com garras são plugados para injetar os pulsos de calibração no conjunto de medição de DP. Nesta cena estão sem cabo plugado — você conecta no simulador.',caliBornesG,new THREE.Vector3(-0.66,BENCH_Y+0.14,0.28));
+registerPart('cali-usb','Calibrador cali — USB-C e bateria','Porta USB-C na extremidade inferior do aparelho, entre parafusos, para carregar a bateria interna de íons de lítio, com autonomia de ~60 h. O aparelho tem proteção IP54; o nível da bateria aparece no display.',caliUsbG,new THREE.Vector3(-0.54,BENCH_Y+0.11,0.44));
+registerPart('cali-cabos','Calibrador cali — Cabos com garras','Cabos de conexão vermelho e preto de 1,5 m do calibrador, enrolados e SOLTOS sobre a bancada ao lado do aparelho, com plugues ø4 mm numa ponta e garras/jacarés vermelho e preto na outra. Nada está plugado: a ligação dos cabos nos bornes do cali e no conjunto de medição faz parte da etapa de calibração, conforme a IEC 60270.',caliCablesG,new THREE.Vector3(-0.30,BENCH_Y+0.13,0.42));
 
 
 
@@ -1118,6 +1269,10 @@ var PART_GROUPS=[
     {title:'Portas do manual, itens 1 a 5',
      ids:['pd-powerbox','pb-1-rede','pb-2-fusivel','pb-3-laptop','pb-4-pd','pb-5-saidas']}
   ]},
+  {title:'CALIBRADOR CALI',tab:'CALI',sub:'Calibração de DP — IEC 60270',sections:[
+    {title:'Aparelho e cabos',
+     ids:['cali-corpo','cali-display','cali-botoes','cali-bornes','cali-usb','cali-cabos']}
+  ]},
   {title:'ACESSÓRIOS',sub:'Malas, notebook e cabos soltos',sections:[
     {title:'Transporte e conexão',
      ids:['mala1','mala2','conjunto-at','cabos-conexao','pd-notebook']}
@@ -1135,7 +1290,8 @@ function shortPartName(id){
     .replace(/^PD-TaD 80 — /,'')
     .replace(/^Power Box (\d) — /,'$1 — ')
     .replace(/^Power Box — unidade central$/,'Unidade central')
-    .replace(/^frida · Lateral — /,'');
+    .replace(/^frida · Lateral — /,'')
+    .replace(/^Calibrador cali — /,'');
 }
 
 /* etiquetas flutuantes */
@@ -1289,14 +1445,14 @@ function drawVrPanel(){
     vrButtons.push({mesh:mesh,action:action});
   }
   /* abas: um equipamento por vez, sem misturar numerações */
-  var tabY=108,tabH=54,tabW=(w-56-18)/4;
+  var tabY=108,tabH=54,tabW=(w-56-6*(PART_GROUPS.length-1))/PART_GROUPS.length;
   PART_GROUPS.forEach(function(gr,gi){
     var x=28+gi*(tabW+6),active=(gi===vrGroupIndex);
     g.fillStyle=active?'#f2c230':'rgba(255,255,255,0.10)';
     g.beginPath(); g.roundRect(x,tabY,tabW,tabH,14); g.fill();
     g.fillStyle=active?'#14202e':'#eef4fa';
     g.font='700 '+(gr.title.length>9?20:23)+'px system-ui,sans-serif'; g.textAlign='center';
-    g.fillText(gr.title,x+tabW/2,tabY+35);
+    g.fillText(gr.tab||gr.title,x+tabW/2,tabY+35);
     addHit(x,tabY,tabW,tabH,(function(idx){return function(){vrGroupIndex=idx;drawVrPanel();};})(gi));
   });
   var group=PART_GROUPS[vrGroupIndex];
