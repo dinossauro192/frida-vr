@@ -1627,42 +1627,102 @@ box(0.025,0.13,0.025,M.darkSteel,0,-0.055,0.05,crankG);
 cyl(0.016,0.016,0.07,M.black,0,-0.12,0.05,crankG,16).rotation.x=Math.PI/2;
 textPlane('EXTRAÇÃO',0.17,0.038,'#26313d','#ffffff',cubBreakerG,-0.17,0.995,0.415);
 
-/* ----- 3. compartimento de cabos ----- */
+/* ----- 3. compartimento inferior de cabos (referência fotográfica) -----
+   Fundo vermelho de isolamento, três terminações pretas independentes
+   descendo curvadas dos isoladores superiores, terminais metálicos
+   parafusados com plaquetas L1/L2/L3, conectores vermelhos de ensaio
+   independentes (ensaioL1/L2/L3) e barra de terra inferior. */
 var cubCableG=new THREE.Group(); cubicle.add(cubCableG);
+var cubCableStructG=new THREE.Group(); cubicle.add(cubCableStructG);
+var redPanelMat=mat(0xa41623,0.55,0.05), redPanelDark=mat(0x7d101b,0.6,0.05);
+var ensaioMats=[0,1,2].map(function(){return mat(0xc8102e,0.42,0.08);});
+var ensaioHoverMeshes=[];
+/* fundo vermelho de isolamento e travessas, como na foto */
+box(0.68,0.76,0.025,redPanelMat,0,0.52,-0.56,cubCableStructG);
+box(0.68,0.07,0.04,redPanelDark,0,0.86,-0.52,cubCableStructG);
+box(0.68,0.06,0.04,redPanelDark,0,0.42,-0.52,cubCableStructG);
+box(0.68,0.05,0.035,redPanelDark,0,0.16,-0.52,cubCableStructG);
+/* painel metálico superior identificado DISJUNTOR, acima do compartimento */
+box(0.74,0.075,0.025,cubMat.shellDark,0,0.902,0.655,cubCableStructG);
+textPlane('DISJUNTOR',0.34,0.05,'#26313d','#ffffff',cubCableStructG,0,0.902,0.670);
+[-0.32,-0.16,0,0.16,0.32].forEach(function(bx){
+  cyl(0.009,0.009,0.012,M.darkSteel,bx,0.902,0.672,cubCableStructG,6).rotation.x=Math.PI/2;
+});
+/* montantes laterais perfurados e divisórias */
+[-0.345,0.345].forEach(function(sx){
+  box(0.035,0.84,0.035,cubMat.shellDark,sx,0.52,0.58,cubCableStructG);
+  box(0.035,0.84,0.035,cubMat.shellDark,sx,0.52,-0.50,cubCableStructG);
+  box(0.02,0.84,1.05,cubMat.inner,sx,0.52,0.02,cubCableStructG);
+  for(var hy=0;hy<11;hy++){
+    cyl(0.007,0.007,0.008,M.black,sx,0.16+hy*0.072,0.60,cubCableStructG,10).rotation.x=Math.PI/2;
+    cyl(0.007,0.007,0.008,M.black,sx+(sx<0?0.012:-0.012),0.16+hy*0.072,0.30,cubCableStructG,10).rotation.z=Math.PI/2;
+  }
+  [0.18,0.52,0.86].forEach(function(hy){
+    cyl(0.011,0.011,0.014,M.steel,sx,hy,0.605,cubCableStructG,6).rotation.x=Math.PI/2;
+  });
+});
 var termG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
-var testPointG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
+var ensaioL1=new THREE.Group(),ensaioL2=new THREE.Group(),ensaioL3=new THREE.Group();
+var testPointG=[ensaioL1,ensaioL2,ensaioL3];
 PHASE_X.forEach(function(px,i){
-  var g=termG[i]; g.position.set(px,0,-0.18); cubCableG.add(g);
-  /* cabo de potência subindo do piso */
-  cyl(0.038,0.038,0.62,cubMat.cable,0,0.36,0,g,22);
-  /* TC toroidal no cabo */
-  var tc=new THREE.Mesh(new THREE.TorusGeometry(0.065,0.032,14,28),cubMat.epoxyDark);
-  tc.position.set(0,0.30,0); tc.rotation.x=Math.PI/2; tc.castShadow=true; g.add(tc);
-  box(0.05,0.035,0.03,M.black,0.085,0.30,0,g);
-  textPlane('TC',0.055,0.032,'#26313d','#ffffff',g,0.085,0.345,0.017);
-  /* terminação MT (mufla) com saias */
-  cyl(0.045,0.058,0.34,cubMat.term,0,0.72,0,g,24);
-  for(var s=0;s<4;s++) cyl(0.085-s*0.008,0.09-s*0.008,0.018,cubMat.term,0,0.60+s*0.085,0,g,24);
-  cyl(0.02,0.02,0.10,M.steel,0,0.93,0,g,18);
-  /* ligação da terminação ao contato fixo inferior */
-  box(0.045,0.012,0.34,phaseMats[i],0,0.97,-0.17,g);
-  phaseTag(i,g,0,0.86,0.085);
-  /* ponto de conexão do cabo de ensaio (só identificado, nada conectado) */
-  var tp=testPointG[i]; tp.position.set(px+0.10,0.80,0.02); cubCableG.add(tp);
-  box(0.09,0.03,0.03,phaseMats[i],-0.045,0.10,-0.02,tp);
-  cyl(0.014,0.014,0.07,M.steel,0,0.06,0,tp,16);
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.032,0.008,10,24),M.yellow);
-  ring.position.set(0,0.10,0); ring.rotation.x=Math.PI/2; ring.castShadow=true; tp.add(ring);
-  textPlane('ENSAIO '+PHASE_NAMES[i],0.15,0.042,'#f2c230','#14202e',tp,0,-0.02,0.03);
+  var g=termG[i]; cubCableG.add(g);
+  /* isolador superior com saias, por onde o cabo desce */
+  var iso=new THREE.Group(); iso.position.set(px,0.78,-0.40); g.add(iso);
+  cyl(0.030,0.036,0.17,cubMat.insulator,0,0.02,0,iso,22);
+  for(var s2=0;s2<4;s2++) cyl(0.058-s2*0.004,0.062-s2*0.004,0.014,cubMat.insulator,0,-0.045+s2*0.042,0,iso,24);
+  cyl(0.042,0.042,0.018,M.darkSteel,0,-0.085,0,iso,20);
+  /* cabo preto descendo curvado do isolador até o terminal, como na foto */
+  var cablePts=[
+    new THREE.Vector3(px,0.94,-0.40),new THREE.Vector3(px,0.82,-0.38),
+    new THREE.Vector3(px,0.68,-0.30),new THREE.Vector3(px,0.54,-0.16),
+    new THREE.Vector3(px,0.43,-0.04),new THREE.Vector3(px,0.36,0.015)];
+  var cableMesh=new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cablePts),48,0.031,14),cubMat.cable);
+  cableMesh.castShadow=true; cableMesh.receiveShadow=true; g.add(cableMesh);
+  /* corpo da terminação com saias sobre o trecho superior do cabo */
+  var termBody=cyl(0.040,0.048,0.26,cubMat.term,px,0.66,-0.27,g,22); termBody.rotation.x=0.32;
+  for(var s3=0;s3<4;s3++){
+    var shed=cyl(0.070-s3*0.007,0.075-s3*0.007,0.016,cubMat.term,px,0.56+s3*0.07,-0.225-s3*0.022,g,24);
+    shed.rotation.x=0.32;
+  }
+  /* faixa amarela e tubo termorretrátil preto junto ao terminal (foto) */
+  var yBand=cyl(0.035,0.035,0.055,M.yellow,px,0.425,-0.035,g,20); yBand.rotation.x=0.55;
+  var shrink=cyl(0.034,0.034,0.07,M.black,px,0.385,-0.005,g,20); shrink.rotation.x=0.35;
+  /* TC toroidal no cabo, atrás do terminal */
+  var tc=new THREE.Mesh(new THREE.TorusGeometry(0.058,0.027,14,28),cubMat.epoxyDark);
+  tc.position.set(px,0.47,-0.13); tc.rotation.x=Math.PI/2-0.45; tc.castShadow=true; g.add(tc);
+  textPlane('TC',0.05,0.03,'#26313d','#ffffff',g,px+0.075,0.47,-0.10);
+  /* terminal metálico parafusado com plaqueta da fase */
+  box(0.075,0.17,0.018,M.steel,px,0.27,0.035,g);
+  box(0.055,0.05,0.03,cubMat.copperDark,px,0.345,0.025,g);
+  [0.315,0.235].forEach(function(by){
+    cyl(0.013,0.013,0.02,M.darkSteel,px,by,0.052,g,6).rotation.x=Math.PI/2;
+  });
+  phaseTag(i,g,px,0.165,0.048);
+  /* ligação do terminal ao contato fixo inferior (atrás, pela travessa) */
+  box(0.045,0.012,0.42,phaseMats[i],px,0.90,-0.30,g);
+  /* conector vermelho de ensaio: objeto independente, pronto p/ o jacaré BAUR */
+  var tp=testPointG[i]; tp.name='ensaio'+PHASE_NAMES[i];
+  tp.position.set(px+0.068,0.50,0.10); cubCableG.add(tp);
+  box(0.085,0.022,0.016,phaseMats[i],-0.045,-0.10,-0.035,tp).rotation.z=0.5;
+  cyl(0.030,0.034,0.035,M.black,0,-0.035,-0.01,tp,20);
+  var socket=cyl(0.026,0.030,0.075,ensaioMats[i],0,0.02,0,tp,24);
+  cyl(0.016,0.016,0.02,M.black,0,0.062,0,tp,18);
+  cyl(0.009,0.009,0.055,M.steel,0,0.085,0,tp,14);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.034,0.007,10,26),M.yellow);
+  ring.position.set(0,0.045,0); ring.rotation.x=Math.PI/2; ring.castShadow=true; tp.add(ring);
+  textPlane('ENSAIO '+PHASE_NAMES[i],0.13,0.04,'#c8102e','#ffffff',tp,0,-0.105,0.025);
+  tp.traverse(function(o){if(o.isMesh)ensaioHoverMeshes.push(o);});
 });
-/* barra de aterramento de cobre com conectores */
+/* barra de aterramento horizontal inferior, com pontos de conexão */
 var cubEarthG=new THREE.Group(); cubicle.add(cubEarthG);
-box(0.68,0.045,0.012,cubMat.copper,0,0.20,0.52,cubEarthG);
-PHASE_X.concat([0.32]).forEach(function(px){
-  cyl(0.016,0.016,0.05,M.steel,px,0.20,0.55,cubEarthG,16).rotation.x=Math.PI/2;
-  box(0.05,0.05,0.02,cubMat.copperDark,px,0.20,0.535,cubEarthG);
+box(0.68,0.045,0.014,cubMat.copper,0,0.155,0.50,cubEarthG);
+PHASE_X.concat([-0.32,0.32]).forEach(function(px){
+  box(0.052,0.052,0.022,cubMat.copperDark,px,0.155,0.515,cubEarthG);
+  cyl(0.015,0.015,0.05,M.steel,px,0.155,0.54,cubEarthG,16).rotation.x=Math.PI/2;
+  cyl(0.011,0.011,0.016,M.darkSteel,px,0.155,0.562,cubEarthG,6).rotation.x=Math.PI/2;
 });
-textPlane('⏚ TERRA',0.20,0.055,'#1c8a4d','#ffffff',cubEarthG,0,0.29,0.535);
+textPlane('⏚ TERRA',0.20,0.055,'#1c8a4d','#ffffff',cubEarthG,0,0.225,0.515);
 
 /* ----- 4. compartimento de baixa tensão (interior) ----- */
 var cubLvInnerG=new THREE.Group(); cubicle.add(cubLvInnerG);
@@ -1806,12 +1866,13 @@ registerPart('cub-disjuntor','Cubículo MT — Disjuntor tripolar a vácuo extra
 PHASE_NAMES.forEach(function(pn,i){
   registerPart('cub-polo-'+pn.toLowerCase(),'Cubículo MT — Polo '+pn+' do disjuntor','Polo/ampola a vácuo da fase '+pn+', em invólucro epóxi com saias, com braços de contato primário superior e inferior que encaixam nas tulipas fixas em SERVIÇO.',poleG[i],new THREE.Vector3(CUBX+PHASE_X[i],1.74,CUBZ+0.30));
 });
-registerPart('cub-terminacoes','Cubículo MT — Terminações de MT','Três terminações de média tensão independentes (muflas com saias), uma por fase, no compartimento inferior: inspeção visual de saias, corpo e terminal superior. Os cabos de potência descem pelo piso do cubículo.',cubCableG,new THREE.Vector3(CUBX,1.02,CUBZ+0.35));
+registerPart('cub-comp-cabos','Cubículo MT — Compartimento inferior de cabos','Compartimento inferior com fundo vermelho de isolamento, montantes laterais perfurados, painel superior identificado DISJUNTOR, três terminações independentes L1/L2/L3, conectores vermelhos de ensaio e barra de terra. Abra a porta CABOS para inspecionar.',cubCableStructG,new THREE.Vector3(CUBX,1.06,CUBZ+0.40));
+registerPart('cub-terminacoes','Cubículo MT — Terminações de MT','Três terminações de média tensão independentes, uma por fase, descendo curvadas dos isoladores superiores até terminais metálicos parafusados com plaquetas L1, L2 e L3. Inspeção visual de saias, corpo, faixa amarela, tubo termorretrátil e terminal.',cubCableG,new THREE.Vector3(CUBX,1.02,CUBZ+0.35));
 PHASE_NAMES.forEach(function(pn,i){
-  registerPart('cub-term-'+pn.toLowerCase(),'Cubículo MT — Terminação '+pn,'Terminação de MT da fase '+pn+' com saias, terminal superior e ligação ao contato fixo inferior. Inspecione visualmente; o ponto de ensaio '+pn+' fica ao lado, identificado em amarelo.',termG[i],new THREE.Vector3(CUBX+PHASE_X[i],0.98,CUBZ+0.15));
-  registerPart('cub-ensaio-'+pn.toLowerCase(),'Cubículo MT — Ponto de ensaio '+pn,'Ponto de conexão identificado para o cabo de ensaio da fase '+pn+' — é onde, na etapa de ligação, o jacaré do frida e o conjunto do PD-TaD 80 serão conectados. Nesta cena está só identificado, sem nada conectado.',testPointG[i],new THREE.Vector3(CUBX+PHASE_X[i]+0.10,0.98,CUBZ+0.15));
+  registerPart('cub-term-'+pn.toLowerCase(),'Cubículo MT — Terminação '+pn,'Terminação de MT da fase '+pn+': cabo preto descendo curvado do isolador superior com saias, corpo com saias, TC, faixa amarela e terminal metálico parafusado com plaqueta '+pn+'. O conector vermelho ENSAIO '+pn+' fica ao lado.',termG[i],new THREE.Vector3(CUBX+PHASE_X[i],0.98,CUBZ+0.15));
+  registerPart('cub-ensaio-'+pn.toLowerCase(),'Cubículo MT — Conector ENSAIO '+pn,'Conector vermelho independente ENSAIO '+pn+': ponto de conexão preparado para, na etapa de ligação, receber o jacaré do frida e o conjunto do PD-TaD 80/cali da fase '+pn+'. Passe o cursor ou aponte o controle para destacar; nesta cena está sem nada conectado.',testPointG[i],new THREE.Vector3(CUBX+PHASE_X[i]+0.07,0.66,CUBZ+0.20));
 });
-registerPart('cub-terra','Cubículo MT — Barra de aterramento','Barra de cobre de aterramento no compartimento de cabos, com conectores e símbolo de terra: referência de terra do cubículo para as ligações do ensaio, conforme o procedimento da planta.',cubEarthG,new THREE.Vector3(CUBX,0.42,CUBZ+0.60));
+registerPart('cub-terra','Cubículo MT — Barra de aterramento TERRA','Barra horizontal de cobre na parte inferior do compartimento de cabos, com placa TERRA e cinco pontos de conexão parafusados: referência de terra do cubículo para as ligações do ensaio, conforme o procedimento da planta.',cubEarthG,new THREE.Vector3(CUBX,0.34,CUBZ+0.62));
 registerPart('cub-bt','Cubículo MT — Compartimento de baixa tensão','Compartimento de baixa tensão na parte superior frontal: relé de proteção, instrumentos, sinaleiros e comandos na porta, bornes BT no interior. Abra a porta “BAIXA TENSÃO” para ver o interior.',cubLvInnerG,new THREE.Vector3(CUBX,2.02,CUBZ+0.45));
 registerPart('cub-rele','Cubículo MT — Relé de proteção','Relé de proteção na porta de BT, com display, teclas de navegação e plaqueta de funções (sobrecorrente e terra, como exemplo didático). Os ajustes reais seguem o estudo de proteção da planta.',relayG,new THREE.Vector3(CUBX-0.13,2.06,CUBZ+0.80));
 registerPart('cub-sinalizacao','Cubículo MT — Sinalização e comandos','Sinaleiros ligado/desligado/mola carregada, botões liga/desliga e chave de comando na porta de baixa tensão. Nesta cena são só identificação — nenhum comando é executado.',cubSignalG,new THREE.Vector3(CUBX+0.24,2.02,CUBZ+0.80));
@@ -1853,7 +1914,7 @@ var PART_GROUPS=[
     {title:'Disjuntor extraível',
      ids:['cub-disjuntor','cub-polo-l1','cub-polo-l2','cub-polo-l3','cub-contatos-fixos','cub-obturadores','cub-porta-disjuntor']},
     {title:'Cabos e pontos de ensaio',
-     ids:['cub-terminacoes','cub-term-l1','cub-term-l2','cub-term-l3','cub-ensaio-l1','cub-ensaio-l2','cub-ensaio-l3','cub-terra','cub-porta-cabos']},
+     ids:['cub-comp-cabos','cub-terminacoes','cub-term-l1','cub-term-l2','cub-term-l3','cub-ensaio-l1','cub-ensaio-l2','cub-ensaio-l3','cub-terra','cub-porta-cabos']},
     {title:'Baixa tensão',
      ids:['cub-bt','cub-rele','cub-sinalizacao','cub-porta-bt']}
   ]},
@@ -1958,6 +2019,9 @@ function selectPart(id){
   if(!id){highlight.visible=false;return;}
   var p=parts[id];
   phaseMats.forEach(function(m){m.emissive=new THREE.Color(0x000000);});
+  ensaioMats.forEach(function(m){m.emissive=new THREE.Color(0x000000);});
+  var enMatch=id.match(/^cub-ensaio-(l[123])$/);
+  if(enMatch) ensaioMats['l1 l2 l3'.split(' ').indexOf(enMatch[1])].emissive=new THREE.Color(0x8a0f1d);
   var phMatch=id.match(/-(l[123])$/);
   if(phMatch) phaseMats['l1 l2 l3'.split(' ').indexOf(phMatch[1])].emissive=new THREE.Color(0x7a3c00);
   highlight.position.copy(p.labelPos); highlight.position.y-=0.045; highlight.visible=true;
@@ -2341,6 +2405,52 @@ vrBtn.addEventListener('click',function(){
   });
 });
 
+
+/* destaque ao apontar (hover) nos conectores ENSAIO L1/L2/L3 */
+var hoverId=null;
+var hoverRing=new THREE.Mesh(new THREE.TorusGeometry(0.052,0.006,10,32),
+  new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:0.95,depthTest:false}));
+hoverRing.renderOrder=11; hoverRing.visible=false; scene.add(hoverRing);
+function setHover(id){
+  if(id===hoverId) return;
+  hoverId=id;
+  ensaioMats.forEach(function(m,mi){
+    var sel=selectedId==='cub-ensaio-l'+(mi+1);
+    m.emissive=new THREE.Color(hoverId==='cub-ensaio-l'+(mi+1)?0xd92323:(sel?0x8a0f1d:0x000000));
+  });
+  if(id&&parts[id]){
+    hoverRing.position.copy(parts[id].labelPos); hoverRing.position.y-=0.10;
+    hoverRing.visible=true;
+    stage.style.cursor='pointer';
+  }else{
+    hoverRing.visible=false;
+    stage.style.cursor='';
+  }
+}
+stage.addEventListener('pointermove',function(e){
+  if(renderer.xr.isPresenting||downAt) { if(downAt)setHover(null); return; }
+  var rect=renderer.domElement.getBoundingClientRect();
+  var ndc=new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,
+    -((e.clientY-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  var hits=raycaster.intersectObjects(ensaioHoverMeshes,false);
+  setHover(hits.length?hits[0].object.userData.partId:null);
+});
+stage.addEventListener('pointerleave',function(){setHover(null);});
+function updateVrHover(){
+  if(!renderer.xr.isPresenting){return;}
+  var found=null;
+  controllers.forEach(function(ctrl){
+    if(found) return;
+    tmpMat.identity().extractRotation(ctrl.matrixWorld);
+    raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
+    raycaster.ray.direction.set(0,0,-1).applyMatrix4(tmpMat);
+    var hits=raycaster.intersectObjects(ensaioHoverMeshes,false);
+    if(hits.length) found=hits[0].object.userData.partId;
+  });
+  setHover(found);
+}
+
 /* ---------- loop ---------- */
 function resize(){
   var w=stage.clientWidth,h=stage.clientHeight;
@@ -2368,9 +2478,11 @@ renderer.setAnimationLoop(function(){
   if(highlight.visible){
     var s=1+0.18*Math.sin(elapsed*5);
     highlight.scale.set(s,s,s);
+    if(hoverRing.visible){hoverRing.scale.set(s,s,s);hoverRing.lookAt(camera.position);}
   }
   ledG2.material.emissiveIntensity=0.7+0.5*Math.sin(elapsed*2.4);
   if(renderer.xr.isPresenting){
+    updateVrHover();
     updateVrLocomotion(dt);
   }else{
     var strafe=(moveKeys.d||moveKeys.arrowright?1:0)-(moveKeys.a||moveKeys.arrowleft?1:0);
