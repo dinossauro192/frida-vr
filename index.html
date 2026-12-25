@@ -31,8 +31,15 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-temp
 section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
 h2{margin:0 0 10px;font-size:18px}h3{margin:16px 0 8px;font-size:15px}h3:first-child{margin-top:0}
 p{margin:6px 0;line-height:1.55}.muted{color:var(--muted);font-size:14px}
-.partgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.partgrid button{text-align:left;line-height:1.25}.partgrid button small{display:block;font-weight:400;opacity:.85;font-size:12.5px;margin-top:2px}
+.partgrid{display:grid;gap:14px}
+.equipGroup{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2)}
+.equipGroup>h4{margin:0 0 8px;font-size:15px;letter-spacing:.06em;color:var(--accent2)}
+.equipGroup>h4 small{display:block;letter-spacing:0;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
+.equipSub{margin:10px 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.equipSub:first-of-type{margin-top:2px}
+.equipBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#infoBox .equipTag{font-size:12px;font-weight:700;letter-spacing:.07em;color:var(--accent2);text-transform:uppercase;margin-bottom:3px}
+.equipBtns button{text-align:left;line-height:1.25;background:var(--panel)}.equipBtns button small{display:block;font-weight:400;opacity:.85;font-size:12.5px;margin-top:2px}
 #infoBox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;min-height:96px}
 #infoBox b{font-size:16px}
 .warn{border-left:4px solid #e8a10c;background:var(--panel2);border-radius:8px;padding:10px 12px;margin-top:12px;line-height:1.5}
@@ -59,7 +66,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
 <main>
   <section aria-label="Partes do frida">
     <h3>Partes identificadas</h3>
-    <div class="partgrid" id="partGrid"></div>
+    <div class="partgrid" id="partGrid" aria-label="Partes identificadas separadas por equipamento"></div>
     <div id="infoBox"><b>Comece pela tampa</b><p class="muted">Abra e feche a tampa oca (o cabo vermelho da saída AT recolhe para dentro dela), ande em volta do equipamento e selecione cada ponto — repare na botoeira de emergência com chave, ao lado do conector do cabo. Nesta primeira parte não há ensaio — é reconhecimento do equipamento em escala real.</p></div>
     <div class="warn"><b>Segurança:</b> este simulador é só para estudo e reconhecimento. Ele não substitui o manual do fabricante, o procedimento da planta nem equipe habilitada. Nunca energize equipamento real seguindo apenas esta cena.</div>
   </section>
@@ -206,24 +213,95 @@ var latchG=new THREE.Group(); bodyG.add(latchG);
   rbox(0.034,0.045,0.012,0.004,M.darkSteel,x,BODY_H-0.055,D/2+0.02,latchG);
   box(0.04,0.012,0.014,M.steel,x,BODY_H-0.012,D/2+0.01,latchG);
 });
-/* alça lateral embutida (esquerda) */
+/* alça lateral embutida (direita; a esquerda tem as conexões) */
 var handleG=new THREE.Group(); bodyG.add(handleG);
-rbox(0.016,0.15,0.085,0.008,M.black,-W/2-0.002,0.17,0,handleG);
-rbox(0.012,0.115,0.055,0.006,M.rubber,-W/2-0.008,0.17,0,handleG);
 rbox(0.016,0.15,0.085,0.008,M.black,W/2+0.002,0.17,0,handleG);
 rbox(0.012,0.115,0.055,0.006,M.rubber,W/2+0.008,0.17,0,handleG);
 
-/* terminais laterais esquerdos: terra e alimentação */
-var earthG=new THREE.Group(); bodyG.add(earthG);
-var earthKnob=cyl(0.02,0.023,0.03,M.black,-W/2-0.016,0.30,0.055,earthG);
-earthKnob.rotation.z=Math.PI/2;
-var earthRing=cyl(0.024,0.024,0.008,M.green,-W/2-0.004,0.30,0.055,earthG);
-earthRing.rotation.z=Math.PI/2;
-var earthStripe=cyl(0.0245,0.0245,0.003,M.yellow,-W/2-0.009,0.30,0.055,earthG);
-earthStripe.rotation.z=Math.PI/2;
-var powerG=new THREE.Group(); bodyG.add(powerG);
-rbox(0.02,0.055,0.045,0.005,M.black,-W/2-0.006,0.30,-0.045,powerG);
-box(0.012,0.03,0.026,M.rubber,-W/2-0.018,0.30,-0.045,powerG);
+/* ---------- lateral esquerda do frida (foto do equipamento real) ----------
+   Sem nenhum cabo plugado: quem conecta é o usuário, na etapa de ligação.
+   Vista de frente para a lateral: alimentação + terra à esquerda (traseira),
+   fecho triangular no centro, VSE + PD Detector à direita (frente). */
+var SIDE_X=-W/2;
+var sideTex=canvasTex(512,800,function(g,w,h){
+  g.fillStyle='#f2f3f4'; g.fillRect(0,0,w,h);
+  g.strokeStyle='#c3c8ce'; g.lineWidth=6; g.strokeRect(10,10,w-20,h-20);
+  g.fillStyle='#3a424c'; g.textAlign='center';
+  g.font='700 34px system-ui,sans-serif';
+  g.fillText('100V - 260 V AC',128,86);
+  g.font='600 30px system-ui,sans-serif';
+  g.fillText('50 / 60 Hz',128,300);
+  /* símbolo de terra abaixo do borne */
+  g.strokeStyle='#3a424c'; g.lineWidth=6; g.beginPath();
+  g.moveTo(128,640); g.lineTo(128,676);
+  g.moveTo(78,676); g.lineTo(178,676);
+  g.moveTo(94,696); g.lineTo(162,696);
+  g.moveTo(110,716); g.lineTo(146,716); g.stroke();
+  g.fillStyle='#3a424c'; g.font='700 36px system-ui,sans-serif';
+  g.fillText('VSE',392,318);
+  g.font='700 31px system-ui,sans-serif';
+  g.fillText('PD Detector',392,568);
+});
+var sideFace=new THREE.Mesh(new THREE.PlaneGeometry(D-0.012,BODY_H-0.02),
+  new THREE.MeshStandardMaterial({map:sideTex,roughness:0.5,metalness:0.08}));
+sideFace.rotation.y=-Math.PI/2; sideFace.position.set(SIDE_X-0.0012,BODY_H/2,0);
+sideFace.receiveShadow=true; bodyG.add(sideFace);
+function sideCyl(r,len,material,y,z,parent,seg){
+  var m=cyl(r,r,len,material,SIDE_X-len/2+0.002,y,z,parent,seg||24);
+  m.rotation.z=Math.PI/2; return m;
+}
+/* alimentação da rede: tomada IEC preta com flange e pinos */
+var sidePowerG=new THREE.Group(); bodyG.add(sidePowerG);
+rbox(0.016,0.052,0.068,0.006,M.black,SIDE_X-0.006,0.262,-0.062,sidePowerG);
+rbox(0.014,0.04,0.05,0.004,M.rubber,SIDE_X-0.016,0.262,-0.062,sidePowerG);
+[[-0.014,0.008],[0.014,0.008],[0,-0.011]].forEach(function(q){
+  box(0.012,0.004,0.007,M.steel,SIDE_X-0.024,0.262+q[1],-0.062+q[0],sidePowerG);
+});
+[-0.028,0.028].forEach(function(dz){
+  sideCyl(0.0035,0.006,M.darkSteel,0.262,-0.062+dz,sidePowerG,12);
+});
+/* borne de terra com botão preto em estrela */
+var sideEarthG=new THREE.Group(); bodyG.add(sideEarthG);
+sideCyl(0.013,0.018,brassSide(),0.128,-0.062,sideEarthG,20);
+function brassSide(){return mat(0xa8842c,0.35,0.85);}
+sideCyl(0.007,0.03,M.darkSteel,0.128,-0.062,sideEarthG,16);
+var earthStar=new THREE.Group(); earthStar.position.set(SIDE_X-0.034,0.128,-0.062); sideEarthG.add(earthStar);
+var earthHub=cyl(0.017,0.019,0.02,M.black,0,0,0,earthStar,24); earthHub.rotation.z=Math.PI/2;
+for(var ei=0;ei<6;ei++){
+  var ea=ei*Math.PI/3;
+  var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.0115,14,10),M.black);
+  lobe.position.set(0,Math.cos(ea)*0.023,Math.sin(ea)*0.023);
+  lobe.scale.set(0.75,1,1); lobe.castShadow=true; earthStar.add(lobe);
+}
+/* fecho metálico triangular no centro da lateral */
+var sideLatchG=new THREE.Group(); bodyG.add(sideLatchG);
+var triShape=new THREE.Shape();
+triShape.moveTo(-0.032,-0.038); triShape.lineTo(0.032,-0.038); triShape.lineTo(0,0.042); triShape.closePath();
+var triHole=new THREE.Path();
+triHole.moveTo(-0.019,-0.026); triHole.lineTo(0.019,-0.026); triHole.lineTo(0,0.026); triHole.closePath();
+triShape.holes.push(triHole);
+var tri=new THREE.Mesh(new THREE.ExtrudeGeometry(triShape,{depth:0.008,bevelEnabled:false}),M.steel);
+tri.rotation.y=-Math.PI/2; tri.position.set(SIDE_X-0.002,0.185,0);
+tri.castShadow=true; tri.receiveShadow=true; sideLatchG.add(tri);
+var latchPin=cyl(0.006,0.006,0.075,M.darkSteel,SIDE_X-0.008,0.147,0,sideLatchG,14);
+latchPin.rotation.x=Math.PI/2;
+rbox(0.012,0.03,0.05,0.004,M.darkSteel,SIDE_X-0.004,0.235,0,sideLatchG);
+/* conector VSE: redondo em moldura preta quadrada */
+var sideVseG=new THREE.Group(); bodyG.add(sideVseG);
+rbox(0.014,0.072,0.072,0.008,M.black,SIDE_X-0.005,0.258,0.062,sideVseG);
+rbox(0.008,0.056,0.056,0.005,M.white,SIDE_X-0.013,0.258,0.062,sideVseG);
+sideCyl(0.023,0.018,M.black,0.258,0.062,sideVseG,28);
+sideCyl(0.016,0.022,M.rubber,0.258,0.062,sideVseG,24);
+sideCyl(0.007,0.026,M.darkSteel,0.258,0.062,sideVseG,16);
+box(0.01,0.008,0.008,M.black,SIDE_X-0.026,0.272,0.062,sideVseG); /* trava/entalhe do conector */
+/* conector PD Detector abaixo do VSE */
+var sidePdG=new THREE.Group(); bodyG.add(sidePdG);
+rbox(0.014,0.052,0.046,0.005,M.black,SIDE_X-0.005,0.152,0.062,sidePdG);
+sideCyl(0.015,0.02,M.rubber,0.152,0.062,sidePdG,24);
+sideCyl(0.008,0.024,M.black,0.152,0.062,sidePdG,18);
+[[-0.017,-0.018],[0.017,0.018]].forEach(function(q){
+  sideCyl(0.0032,0.006,M.steel,0.152+q[0],0.062+q[1],sidePdG,10);
+});
 
 /* ---------- painel superior ---------- */
 var panelG=new THREE.Group();
@@ -989,10 +1067,13 @@ registerPart('voltar','9 — Botão voltar','Botão “voltar”: retorna ao ite
 registerPart('botao','10 — Botão giratório do menu','Botão giratório grande no centro inferior do painel: navegação pelos menus do equipamento.',knobG,new THREE.Vector3(0,BODY_H+0.11,0.052));
 registerPart('chave-geral','11 — Chave geral','Interruptor principal no canto inferior esquerdo do painel: liga e desliga o equipamento.',mainSwitchG,new THREE.Vector3(-0.165,BODY_H+0.10,0.052));
 registerPart('tampa','Tampa oca — guarda os cabos','Tampa articulada e oca por dentro: é um compartimento onde os cabos ficam guardados. Ao fechar a tampa, o cabo vermelho da saída AT fica enrolado dentro dela. Os diagramas de ligação ficam na parede interna frontal, acima do compartimento. Clique para abrir/fechar e ver o cabo recolher.',lidG,new THREE.Vector3(0,BODY_H+0.34,-0.16));
-registerPart('terra','Terminal de terra','Ponto de ligação do cabo terra (verde/amarelo). No ensaio, o aterramento do equipamento e da blindagem é parte essencial da montagem segura.',earthG,new THREE.Vector3(-W/2-0.05,0.36,0.06));
-registerPart('alimentacao','Alimentação','Entrada de alimentação do equipamento (100–260 V, 50/60 Hz no datasheet). Confira a tensão da tomada antes de ligar.',powerG,new THREE.Vector3(-W/2-0.05,0.36,-0.05));
+registerPart('lat-alimentacao','frida · Lateral — Alimentação da rede','Entrada de alimentação do frida na lateral esquerda: tomada IEC preta com o texto “100V - 260 V AC / 50-60 Hz” impresso acima e abaixo dela. É por aqui que o equipamento recebe energia da rede (na montagem completa, alimentado por uma das saídas da Power Box). Nesta cena está sem cabo plugado — você conecta na etapa de ligação.',sidePowerG,new THREE.Vector3(-W/2-0.07,0.34,-0.062));
+registerPart('lat-terra','frida · Lateral — Borne de terra','Borne de terra na lateral esquerda, abaixo da alimentação: botão preto em estrela, de aperto manual, com o símbolo de terra impresso embaixo. É o ponto de ligação do cabo terra de proteção do equipamento; o aterramento é parte essencial da montagem segura do ensaio. Sem cabo plugado nesta cena.',sideEarthG,new THREE.Vector3(-W/2-0.07,0.20,-0.062));
+registerPart('lat-vse','frida · Lateral — Conector VSE','Conector redondo “VSE” em moldura preta quadrada, na lateral esquerda: liga o conjunto VSE, de detecção e compensação das correntes de fuga para a medição de fator de dissipação (tan δ). Sem cabo plugado nesta cena.',sideVseG,new THREE.Vector3(-W/2-0.07,0.34,0.062));
+registerPart('lat-pd','frida · Lateral — Conector PD Detector','Conector preto “PD Detector”, abaixo do VSE na lateral esquerda: é a ligação do frida com o PD-TaD, para a medição de descargas parciais durante o ensaio VLF. Sem cabo plugado nesta cena.',sidePdG,new THREE.Vector3(-W/2-0.07,0.22,0.062));
+registerPart('lat-fecho','frida · Lateral — Fecho triangular','Fecho metálico triangular no centro da lateral esquerda, que trava a tampa da maleta para transporte.',sideLatchG,new THREE.Vector3(-W/2-0.07,0.27,0));
 registerPart('fechos','Fechos da maleta','Fechos metálicos frontais que travam a tampa para transporte.',latchG,new THREE.Vector3(0.115,BODY_H+0.02,D/2+0.05));
-registerPart('alca','Alças laterais','Alças embutidas nas laterais para carregar a maleta (aprox. 22 kg com os cabos).',handleG,new THREE.Vector3(-W/2-0.05,0.24,0));
+registerPart('alca','Alça lateral','Alça embutida na lateral direita para carregar a maleta (aprox. 22 kg com os cabos). Na lateral esquerda ficam as conexões: alimentação, terra, VSE e PD Detector.',handleG,new THREE.Vector3(W/2+0.05,0.24,0));
 hvOutG.traverse(function(o){if(o.isMesh){o.userData.partId='cabo-at';pickables.push(o);}});
 /* etiquetas do frida foram registradas em coordenadas locais: converter p/ mundo */
 Object.keys(parts).forEach(function(id){parts[id].labelPos.add(frida.position);});
@@ -1016,6 +1097,46 @@ registerPart('conjunto-at','Conjunto de conexão AT + adaptador','Conjunto de co
 registerPart('cabos-conexao','Conjunto de cabos de conexão','Conjunto de cabos de conexão da mala de acessórios: bobinas de cabo preto e verde/amarelo com conectores, soltas sobre a bancada e sem nada plugado — são os cabos que você vai conectar (inclusive na Power Box) na etapa de ligação.',cabosG,new THREE.Vector3(-1.20,BENCH_Y+0.26,0.46));
 registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e o Software 4 BAUR (acompanha bolsa no escopo): abas Teste e Diagnóstico, sequência do ensaio, gráfico PRPD das descargas parciais e localização das DP ao longo do cabo. Ainda sem cabo conectado nesta cena: na etapa de ligação ele se conecta à Power Box por Ethernet, com separação galvânica da unidade de DP.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
 
+
+
+/* ---------- partes separadas por equipamento ----------
+   A numeração vale só dentro de cada equipamento (frida 1–11 do painel,
+   Power Box 1–5); nada de lista única misturando tudo. */
+var PART_GROUPS=[
+  {title:'FRIDA',sub:'Gerador de alta tensão VLF',sections:[
+    {title:'Painel superior — manual, itens 1 a 11',
+     ids:['usb','botoes-at','display','leds','emerg-externa','cabo-at','emergencia','ajuste-at','voltar','botao','chave-geral']},
+    {title:'Lateral esquerda — conexões',
+     ids:['lat-alimentacao','lat-terra','lat-vse','lat-pd','lat-fecho']},
+    {title:'Tampa e maleta',ids:['tampa','fechos','alca']}
+  ]},
+  {title:'PD-TaD 80',sub:'Medição e localização de descargas parciais',sections:[
+    {title:'Equipamento',
+     ids:['pd-capacitor','pd-terminais','pd-ponte','pd-cabo','pd-borne-terra','pd-base','pd-painel','pd-screen']}
+  ]},
+  {title:'POWER BOX',sub:'Unidade central de alimentação',sections:[
+    {title:'Portas do manual, itens 1 a 5',
+     ids:['pd-powerbox','pb-1-rede','pb-2-fusivel','pb-3-laptop','pb-4-pd','pb-5-saidas']}
+  ]},
+  {title:'ACESSÓRIOS',sub:'Malas, notebook e cabos soltos',sections:[
+    {title:'Transporte e conexão',
+     ids:['mala1','mala2','conjunto-at','cabos-conexao','pd-notebook']}
+  ]}
+];
+var partEquip={};
+PART_GROUPS.forEach(function(gr,gi){
+  gr.sections.forEach(function(sec){
+    sec.ids.forEach(function(id){partEquip[id]={title:gr.title,index:gi};});
+  });
+});
+/* nome curto dentro do grupo (sem repetir o equipamento em cada botão) */
+function shortPartName(id){
+  return parts[id].name
+    .replace(/^PD-TaD 80 — /,'')
+    .replace(/^Power Box (\d) — /,'$1 — ')
+    .replace(/^Power Box — unidade central$/,'Unidade central')
+    .replace(/^frida · Lateral — /,'');
+}
 
 /* etiquetas flutuantes */
 function makeLabel(text){
@@ -1086,6 +1207,7 @@ function updateCable(){
 }
 var chipSel=document.getElementById('chipSel');
 var infoBox=document.getElementById('infoBox');
+var vrGroupIndex=1; /* aba do painel VR: equipamento exibido */
 function selectPart(id){
   selectedId=id;
   Object.keys(labelSprites).forEach(function(k){labelSprites[k].visible=(k===id);});
@@ -1096,19 +1218,37 @@ function selectPart(id){
   var p=parts[id];
   highlight.position.copy(p.labelPos); highlight.position.y-=0.045; highlight.visible=true;
   chipSel.textContent=p.name;
-  infoBox.innerHTML='<b></b><p class="muted"></p>';
+  if(partEquip[id]) vrGroupIndex=partEquip[id].index;
+  infoBox.innerHTML='<div class="equipTag"></div><b></b><p class="muted"></p>';
+  infoBox.querySelector('.equipTag').textContent=partEquip[id]?partEquip[id].title:'';
   infoBox.querySelector('b').textContent=p.name;
   infoBox.querySelector('p').textContent=p.desc;
   drawVrPanel();
 }
 var partGrid=document.getElementById('partGrid');
-Object.keys(parts).forEach(function(id){
-  var b=document.createElement('button'); b.type='button'; b.dataset.part=id;
-  b.setAttribute('aria-pressed','false');
-  b.innerHTML='<span></span><small>destacar na cena</small>';
-  b.querySelector('span').textContent=parts[id].name;
-  b.addEventListener('click',function(){selectPart(id);});
-  partGrid.appendChild(b);
+PART_GROUPS.forEach(function(gr){
+  var boxEl=document.createElement('div'); boxEl.className='equipGroup';
+  var head=document.createElement('h4');
+  head.innerHTML='<span></span><small></small>';
+  head.querySelector('span').textContent=gr.title;
+  head.querySelector('small').textContent=gr.sub;
+  boxEl.appendChild(head);
+  gr.sections.forEach(function(sec){
+    var sub=document.createElement('div'); sub.className='equipSub';
+    sub.textContent=sec.title; boxEl.appendChild(sub);
+    var btns=document.createElement('div'); btns.className='equipBtns';
+    sec.ids.forEach(function(id){
+      if(!parts[id]) return;
+      var b=document.createElement('button'); b.type='button'; b.dataset.part=id;
+      b.setAttribute('aria-pressed','false');
+      b.innerHTML='<span></span><small>destacar na cena</small>';
+      b.querySelector('span').textContent=shortPartName(id);
+      b.addEventListener('click',function(){selectPart(id);});
+      btns.appendChild(b);
+    });
+    boxEl.appendChild(btns);
+  });
+  partGrid.appendChild(boxEl);
 });
 
 /* tampa abrir/fechar */
@@ -1129,35 +1269,62 @@ var PANEL_H=1.28;
 var panelMesh=new THREE.Mesh(new THREE.PlaneGeometry(0.62,PANEL_H),
   new THREE.MeshBasicMaterial({map:panelTexture,transparent:true}));
 vrPanel.add(panelMesh);
-var partIds=Object.keys(parts);
+var PANEL_W=0.62;
 function drawVrPanel(){
   var g=panelCanvas.getContext('2d'),w=640,h=1160;
   g.fillStyle='rgba(13,22,34,0.94)';
   g.beginPath(); g.roundRect(4,4,w-8,h-8,28); g.fill();
   g.strokeStyle='#f2c230'; g.lineWidth=4; g.stroke();
-  g.fillStyle='#eef4fa'; g.font='700 40px system-ui,sans-serif'; g.textAlign='center';
-  g.fillText('frida + PD-TaD 80 — partes',w/2,58);
-  g.font='500 26px system-ui,sans-serif'; g.fillStyle='#9db0c2';
-  g.fillText('Aponte e aperte o gatilho',w/2,96);
+  g.fillStyle='#eef4fa'; g.font='700 38px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText('Partes por equipamento',w/2,54);
+  g.font='500 24px system-ui,sans-serif'; g.fillStyle='#9db0c2';
+  g.fillText('Escolha o equipamento e aponte com o gatilho',w/2,90);
   vrButtons.forEach(function(b){vrPanel.remove(b.mesh);});
   vrButtons=[];
-  var y=112;
-  function addBtn(label,action,active){
-    var bh=24;
-    g.fillStyle=active?'#c8102e':'rgba(255,255,255,0.10)';
-    g.beginPath(); g.roundRect(28,y,w-56,bh,14); g.fill();
-    g.fillStyle='#eef4fa'; g.font='600 20px system-ui,sans-serif'; g.textAlign='left';
-    g.fillText(label,44,y+18);
-    var mesh=new THREE.Mesh(new THREE.PlaneGeometry(0.62*(w-56)/w,PANEL_H*bh/h),
+  function addHit(x,y,bw,bh,action){
+    var mesh=new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W*bw/w,PANEL_H*bh/h),
       new THREE.MeshBasicMaterial({visible:false}));
-    mesh.position.set(0,PANEL_H/2-PANEL_H*(y+bh/2)/h,0.012);
+    mesh.position.set(PANEL_W*((x+bw/2)/w-0.5),PANEL_H/2-PANEL_H*(y+bh/2)/h,0.012);
     mesh.userData.btn={action:action}; vrPanel.add(mesh);
     vrButtons.push({mesh:mesh,action:action});
-    y+=bh+3;
   }
-  addBtn(lidTarget>0.5?'Fechar a tampa':'Abrir a tampa',toggleLid,false);
-  partIds.forEach(function(id){
-    addBtn(parts[id].name,(function(pid){return function(){selectPart(pid);};})(id),selectedId===id);
+  /* abas: um equipamento por vez, sem misturar numerações */
+  var tabY=108,tabH=54,tabW=(w-56-18)/4;
+  PART_GROUPS.forEach(function(gr,gi){
+    var x=28+gi*(tabW+6),active=(gi===vrGroupIndex);
+    g.fillStyle=active?'#f2c230':'rgba(255,255,255,0.10)';
+    g.beginPath(); g.roundRect(x,tabY,tabW,tabH,14); g.fill();
+    g.fillStyle=active?'#14202e':'#eef4fa';
+    g.font='700 '+(gr.title.length>9?20:23)+'px system-ui,sans-serif'; g.textAlign='center';
+    g.fillText(gr.title,x+tabW/2,tabY+35);
+    addHit(x,tabY,tabW,tabH,(function(idx){return function(){vrGroupIndex=idx;drawVrPanel();};})(gi));
+  });
+  var group=PART_GROUPS[vrGroupIndex];
+  g.fillStyle='#9db0c2'; g.font='500 24px system-ui,sans-serif'; g.textAlign='center';
+  g.fillText(group.sub,w/2,tabY+tabH+34);
+  var y=tabY+tabH+52;
+  function addBtn(label,action,active){
+    var bh=34;
+    g.fillStyle=active?'#c8102e':'rgba(255,255,255,0.10)';
+    g.beginPath(); g.roundRect(28,y,w-56,bh,12); g.fill();
+    g.fillStyle='#eef4fa'; g.font='600 22px system-ui,sans-serif'; g.textAlign='left';
+    var text=label;
+    while(g.measureText(text).width>w-92&&text.length>8) text=text.slice(0,-2);
+    if(text!==label) text=text.slice(0,-1)+'…';
+    g.fillText(text,44,y+24);
+    addHit(28,y,w-56,bh,action);
+    y+=bh+4;
+  }
+  if(vrGroupIndex===0) addBtn(lidTarget>0.5?'Fechar a tampa do frida':'Abrir a tampa do frida',toggleLid,false);
+  group.sections.forEach(function(sec){
+    g.fillStyle='#f2c230'; g.font='700 21px system-ui,sans-serif'; g.textAlign='left';
+    g.fillText(sec.title.toUpperCase(),32,y+22);
+    y+=30;
+    sec.ids.forEach(function(id){
+      if(!parts[id]) return;
+      addBtn(shortPartName(id),(function(pid){return function(){selectPart(pid);};})(id),selectedId===id);
+    });
+    y+=8;
   });
   panelTexture.needsUpdate=true;
 }
