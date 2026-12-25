@@ -77,9 +77,9 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <div class="equipInfo" id="equipmentInfo" aria-live="polite"></div>
       <button class="primaryBtn" id="startTrainingBtn" type="button">INICIAR TREINAMENTO</button>
       <div class="modalityGrid hiddenFlow" id="modalitySelect" role="group" aria-label="Selecionar um ensaio">
-        <button type="button" data-select-modality="vlf"><b>ENSAIO VLF</b><small>Frida próximo ao cubículo; PD-TaD 80 permanece na bancada.</small></button>
-        <button type="button" data-select-modality="td"><b>ENSAIO TANGENTE DELTA</b><small>Frida no chão próximo ao cubículo; PD-TaD 80 na bancada.</small></button>
-        <button type="button" data-select-modality="dp"><b>ENSAIO DE DESCARGAS PARCIAIS</b><small>Frida próximo ao cubículo; PD-TaD, Power Box e cali disponíveis para calibração e medição.</small></button>
+        <button type="button" data-select-modality="vlf"><b>ENSAIO VLF</b><small>Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 na bancada recuada.</small></button>
+        <button type="button" data-select-modality="td"><b>ENSAIO TANGENTE DELTA</b><small>Frida no chão ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 na bancada recuada.</small></button>
+        <button type="button" data-select-modality="dp"><b>ENSAIO DE DESCARGAS PARCIAIS</b><small>Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD, Power Box e cali na bancada recuada.</small></button>
       </div>
       <div class="hiddenFlow" id="modalitySummary">
         <p><b id="selectedModalityName"></b></p>
@@ -137,7 +137,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>O equipamento</h3>
     <p>O frida é o equipamento portátil de ensaio VLF da BAUR para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus®. A versão frida TD acrescenta a medição de fator de dissipação (tan δ); com o PD-TaD 80, mede também descargas parciais.</p>
     <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do frida (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm, na configuração ao sair da maleta: flange amarela larga com dois terminais prateados no topo, ponte vermelha entre eles e cabo vermelho descendo até o borne de terra frontal.</p>
-    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, e conjunto de cabos de conexão solto sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com três terminações, TCs, barra de terra e pontos de ensaio identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Etapa 1 do módulo de ensaios: área isolada junto ao cubículo, cabos conectáveis com verificação lógica e intertravamento de prontidão para VLF, Tan Delta e DP. A execução dos ensaios entra nas próximas etapas, sem parâmetros presumidos.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, e conjunto de cabos de conexão solto sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com três terminações, TCs, barra de terra e pontos de ensaio identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Etapa 1 do módulo de ensaios: bancada recuada com corredor livre para as portas e frida em mesa auxiliar ao lado do cubículo, fora da trajetória de abertura; cabos conectáveis com verificação lógica e intertravamento de prontidão para VLF, Tan Delta e DP. A execução dos ensaios entra nas próximas etapas, sem parâmetros presumidos.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -212,8 +212,10 @@ function canvasTex(w,h,draw){
 /* ---------- sala de subestação industrial ----------
    Convencional, limpa e bem iluminada: paredes claras, piso epóxi cinza,
    luminárias LED, eletrocalhas, ventilação, sinalização e faixas amarelas.
-   Fileira Metal-Clad ao fundo (cubículo interativo no centro, x=3,32);
-   bancada de ensaio deslocada (dx=-0,55, dz=+0,75) liberando o corredor. */
+   Fileira Metal-Clad ao fundo (cubículo interativo no centro, x=3,32).
+   Bancada recuada para o centro da sala (centro x=1,75, z=1,55): a borda
+   norte fica a 1,91 m da frente dos cubículos, fora do arco das portas
+   (pivô x=2,95, z=-0,88; raio 0,74 m; alcance máximo z=-0,17). */
 var ROOM={x0:-4.9,x1:6.0,z0:-3.3,z1:4.9,h:3.6};
 var envMat={
   wall:mat(0xe3e7ea,0.92,0), wallLow:mat(0xc3ccd2,0.85,0.02),
@@ -363,10 +365,10 @@ function floorLine(x0,z0,x1,z1){
 }
 floorLine(1.05,-0.62,5.62,-0.62);            /* limite do corredor em frente à fileira */
 floorLine(1.05,-0.62,1.05,0.02);
-floorLine(0.35,-0.58,4.25,-0.58);            /* área de montagem do ensaio junto ao Q-03 */
-floorLine(0.35,-0.58,0.35,1.12);
-floorLine(0.35,1.12,4.25,1.12);
-floorLine(4.25,-0.58,4.25,1.12);
+floorLine(0.15,-0.58,4.95,-0.58);            /* área de ensaio: bancada recuada + corredor livre */
+floorLine(0.15,-0.58,0.15,2.45);
+floorLine(0.15,2.45,4.95,2.45);
+floorLine(4.95,-0.58,4.95,2.45);
 for(var hx=1.35;hx<5.5;hx+=0.55) floorLine(hx,-0.62,hx+0.28,-0.30); /* hachura de segurança */
 /* painéis de proteção e controle na parede de fundo, à esquerda */
 function controlPanel(x,label){
@@ -429,19 +431,32 @@ neighborCubicle(2.50,'Q-02 · ALIMENTADOR','#f2c230');
 neighborCubicle(4.14,'Q-04 · ALIMENTADOR','#1c5fa8');
 neighborCubicle(4.96,'Q-05 · BANCO CAP.','#1c8a4d');
 
-/* bancada/mesa de ensaio na área delimitada */
-var BENCH_Y=0.44; /* bancada baixa de campo, junto ao cubículo */
-var benchG=new THREE.Group(); benchG.position.set(1.95,0,0.05); scene.add(benchG);
+/* bancada de ensaio recuada para o centro da sala, longe dos cubículos:
+   centro (1,75, 1,55), 2,95 x 1,05 m; borda norte z=1,03, a 1,91 m da
+   frente do Q-03 (z=-0,88) e 1,19 m além do alcance da porta aberta. */
+var BENCH_Y=0.44; /* bancada baixa de campo */
+var benchG=new THREE.Group(); benchG.position.set(1.75,0,1.55); scene.add(benchG);
 box(2.95,0.05,1.05,M.benchTop,0,BENCH_Y-0.025,0,benchG);
 box(2.95,0.03,1.05,M.bench,0,BENCH_Y-0.065,0,benchG);
 [[-1.38,-0.45],[1.38,-0.45],[-1.38,0.45],[1.38,0.45]].forEach(function(p){
   box(0.06,BENCH_Y-0.05,0.06,M.bench,p[0],(BENCH_Y-0.05)/2,p[1],benchG);
 });
 box(2.8,0.04,0.9,M.bench,0,0.18,0,benchG);
+/* mesa auxiliar lateral do frida, ao lado (leste) do cubículo interativo e
+   FORA da trajetória das portas: centro (4,30, -0,28), 0,80 x 0,60 m;
+   borda oeste x=3,90, a 0,20 m do alcance máximo do arco (x=3,70).
+   No Tangente Delta ela é afastada para o sul e o frida fica no chão. */
+var standG=new THREE.Group(); standG.position.set(4.30,0,-0.28); scene.add(standG);
+box(0.80,0.05,0.60,M.benchTop,0,BENCH_Y-0.025,0,standG);
+box(0.80,0.03,0.60,M.bench,0,BENCH_Y-0.065,0,standG);
+[[-0.35,-0.25],[0.35,-0.25],[-0.35,0.25],[0.35,0.25]].forEach(function(p){
+  box(0.05,BENCH_Y-0.05,0.05,M.bench,p[0],(BENCH_Y-0.05)/2,p[1],standG);
+});
+box(0.70,0.035,0.50,M.bench,0,0.16,0,standG);
 
 /* ---------- o frida (escala real, metros) ---------- */
 var W=0.438,H=0.456,D=0.220,BODY_H=0.345;
-var frida=new THREE.Group(); frida.position.set(2.72,BENCH_Y,0.02); scene.add(frida);
+var frida=new THREE.Group(); frida.position.set(2.52,BENCH_Y,1.52); scene.add(frida);
 var parts={}, pickables=[];
 function registerPart(id,name,desc,group,labelPos){
   parts[id]={id:id,name:name,desc:desc,group:group,labelPos:labelPos};
@@ -722,8 +737,8 @@ var cablePts=[
   new THREE.Vector3(0.24,BODY_H+0.42,-0.085),
   new THREE.Vector3(0.335,BODY_H+0.30,-0.055),
   new THREE.Vector3(0.385,BODY_H+0.02,0.01),
-  new THREE.Vector3(0.405,0.12,0.10),
-  new THREE.Vector3(0.408,0.018,0.182)
+  new THREE.Vector3(0.345,0.12,0.09),
+  new THREE.Vector3(0.315,0.018,0.155)
 ];
 var cableCurve=new THREE.CatmullRomCurve3(cablePts);
 var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,72,0.0062,8),M.redCable);
@@ -737,7 +752,7 @@ for(var i=0;i<9;i++){
 /* conector tipo JACARÉ na ponta do cabo AT (correção do Leonardo): duas mandíbulas
    metálicas dentadas, mola no pivô e capas isolantes vermelhas nos cabos/handles.
    Deitado sobre a bancada com a tampa aberta; recolhe junto para dentro da tampa. */
-var clampG=new THREE.Group(); clampG.position.set(0.475,0.016,0.235); clampG.rotation.y=-0.7; cableG.add(clampG);
+var clampG=new THREE.Group(); clampG.position.set(0.375,0.016,0.195); clampG.rotation.y=-0.7; cableG.add(clampG);
 [-1,1].forEach(function(side){
   var half=new THREE.Group(); half.rotation.y=side*0.16; clampG.add(half);
   /* mandíbula metálica: placa afilada do pivô até a ponta */
@@ -870,7 +885,7 @@ applyLid();
 
 /* ---------- PD-TaD 80 + Power Box + notebook (escala real, metros) ---------- */
 var yellowBright=mat(0xffd400,0.32,0.05), brass=mat(0xa8842c,0.35,0.85);
-var pd=new THREE.Group(); pd.position.set(1.48,BENCH_Y,-0.02); scene.add(pd);
+var pd=new THREE.Group(); pd.position.set(1.28,BENCH_Y,1.48); scene.add(pd);
 /* base / unidade de medição: 410 x 369 mm, pés pretos, frente com nome e logo */
 var pdBaseG=new THREE.Group(); pd.add(pdBaseG);
 [[-0.18,-0.155],[0.18,-0.155],[-0.18,0.155],[0.18,0.155]].forEach(function(q){
@@ -1040,7 +1055,7 @@ pdCableSleeve.rotation.x=0.38; pdCableSleeve.rotation.z=-0.12;
 
 /* Power Box (manual): unidade central de alimentação, SEM nenhum cabo plugado —
    portas expostas e numeradas 1–5 para o usuário conectar na etapa de ligação */
-var powerBoxG=new THREE.Group(); powerBoxG.position.set(2.08,BENCH_Y,0.36);
+var powerBoxG=new THREE.Group(); powerBoxG.position.set(1.88,BENCH_Y,1.86);
 powerBoxG.rotation.y=-0.18; scene.add(powerBoxG);
 rbox(0.16,0.12,0.24,0.008,M.white,0,0.06,0,powerBoxG); /* 160 x 120 x 240 mm, ~1,7 kg */
 box(0.162,0.006,0.242,M.aluDark,0,0.117,0,powerBoxG);   /* tampa superior */
@@ -1164,7 +1179,7 @@ function blackCable(pts,parent){
 }
 
 /* notebook com software de DP (gráfico PRPD) */
-var nbG=new THREE.Group(); nbG.position.set(0.82,BENCH_Y,0.10);
+var nbG=new THREE.Group(); nbG.position.set(0.62,BENCH_Y,1.60);
 nbG.rotation.y=0.32; scene.add(nbG);
 rbox(0.36,0.02,0.25,0.006,M.black,0,0.01,0,nbG);
 var kbTex=canvasTex(640,440,function(g,w,h){
@@ -1276,7 +1291,7 @@ function transportCase(w,h,d,title,lines){
 /* mala 1: 800 x 581 x 482 mm — acoplamento AT, medição, filtro HF, Power Box */
 var mala1G=transportCase(0.800,0.482,0.581,'MALA 1 — PD-TaD 80',
   ['Acoplamento AT + unidade','de medição + filtro HF','Power Box · cantoneiras']);
-mala1G.position.set(-0.12,0,0.31); mala1G.rotation.y=0.28; scene.add(mala1G);
+mala1G.position.set(-0.32,0,1.81); mala1G.rotation.y=0.28; scene.add(mala1G);
 /* cantoneiras de fixação sobre a mala 1 */
 [-0.18,0.18].forEach(function(x){
   var br=new THREE.Group(); br.position.set(x,0.482,0.05); mala1G.add(br);
@@ -1286,7 +1301,7 @@ mala1G.position.set(-0.12,0,0.31); mala1G.rotation.y=0.28; scene.add(mala1G);
 /* mala 2: 627 x 497 x 303 mm — acessórios */
 var mala2G=transportCase(0.627,0.303,0.497,'MALA 2 — Acessórios',
   ['Calibrador cali','Conjunto de cabos']);
-mala2G.position.set(3.92,0,0.42); mala2G.rotation.y=-0.28; scene.add(mala2G);
+mala2G.position.set(3.72,0,1.92); mala2G.rotation.y=-0.28; scene.add(mala2G);
 
 /* bobinas de cabos soltos sobre a bancada */
 function cableCoil(radius,tube,material,x,y,z,parent,turns){
@@ -1299,7 +1314,7 @@ function cableCoil(radius,tube,material,x,y,z,parent,turns){
   return coil;
 }
 /* conjunto de cabos de conexão: bobinas preta e verde/amarela com conectores */
-var cabosG=new THREE.Group(); cabosG.position.set(1.95,0,0.05); scene.add(cabosG);
+var cabosG=new THREE.Group(); cabosG.position.set(1.75,0,1.55); scene.add(cabosG);
 cableCoil(0.095,0.009,M.rubber,-1.30,BENCH_Y,0.34,cabosG,3);
 cableCoil(0.075,0.008,M.green,-1.08,BENCH_Y,0.40,cabosG,2);
 cableCoil(0.075,0.0045,M.yellow,-1.08,BENCH_Y+0.028,0.40,cabosG,1);
@@ -1313,7 +1328,7 @@ cableCoil(0.075,0.0045,M.yellow,-1.08,BENCH_Y+0.028,0.40,cabosG,1);
    1,5 m com garras SOLTOS ao lado: quem conecta é o usuário, no simulador. */
 var caliLime=mat(0x8bd400,0.82,0), caliSilver=mat(0xd4d8dc,0.32,0.72),
     caliPanel=mat(0x4a4f55,0.5,0.25), caliBtn=mat(0x5b6168,0.55,0.2);
-var caliG=new THREE.Group(); caliG.position.set(1.22,BENCH_Y,0.40);
+var caliG=new THREE.Group(); caliG.position.set(1.02,BENCH_Y,1.90);
 caliG.rotation.y=0.38; scene.add(caliG);
 /* bolsa de transporte sob o aparelho */
 var caliBagG=new THREE.Group(); caliG.add(caliBagG);
@@ -1417,7 +1432,7 @@ var caliUsbLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.026,0.0098),
   new THREE.MeshStandardMaterial({map:caliUsbTex,roughness:0.4,metalness:0.4}));
 caliUsbLabel.position.set(0,0.030,0.0702); caliUsbG.add(caliUsbLabel);
 /* cabos de conexão vermelho e preto (1,5 m) com garras, SOLTOS ao lado */
-var caliCablesG=new THREE.Group(); caliCablesG.position.set(1.60,BENCH_Y,0.42);
+var caliCablesG=new THREE.Group(); caliCablesG.position.set(1.40,BENCH_Y,1.92);
 scene.add(caliCablesG);
 cableCoil(0.042,0.0038,M.redCable,-0.045,0,0,caliCablesG,3);
 cableCoil(0.042,0.0038,M.rubber,0.055,0,0.01,caliCablesG,3);
@@ -1497,9 +1512,9 @@ registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e 
 registerPart('cali-corpo','Calibrador cali — Corpo do aparelho','Calibrador de descargas parciais cali da BAUR, aparelho de mão de 78 × 135,5 × 37 mm e ~500 g: corpo prateado/metálico com proteções de borracha verde-limão nos cantos e bordas, painel frontal cinza escuro e bolsa de transporte embaixo, sobre a bancada perto do PD-TaD 80. Ele calibra o conjunto de medição de DP antes do ensaio, conforme a IEC 60270, injetando pulsos de carga conhecida — a sequência de calibração entra na etapa de testes, aqui é reconhecimento do equipamento.',caliBodyG,new THREE.Vector3(-0.60,BENCH_Y+0.13,0.34));
 registerPart('cali-display','Calibrador cali — Display','Display LCD grande no painel: mostra a carga selecionada — nesta cena “+ 100 pC” — com o sinal da polaridade, o ícone de bateria e a carga em 100%. As cargas selecionáveis vão de 100 pC a 50 nC (100/200/500 pC e 1/2/5/10/20/50 nC).',caliDisplayG,new THREE.Vector3(-0.64,BENCH_Y+0.12,0.30));
 registerPart('cali-botoes','Calibrador cali — Botões','Botões no painel cinza escuro, à direita/abaixo do display: seta para cima e seta para baixo selecionam a carga de calibração, e o botão liga/desliga com “+/-” comuta a polaridade dos pulsos. Pulsos a 50 Hz, com tempo de subida menor que 25 ns.',caliButtonsG,new THREE.Vector3(-0.56,BENCH_Y+0.12,0.40));
-registerPart('cali-bornes','Calibrador cali — Bornes de saída','Bornes de saída vermelho e preto de ø4 mm no topo do aparelho: é neles que os cabos de conexão com garras são plugados para injetar os pulsos de calibração no conjunto de medição de DP. Nesta cena estão sem cabo plugado — você conecta no simulador.',caliBornesG,new THREE.Vector3(-0.66,BENCH_Y+0.14,0.28));
-registerPart('cali-usb','Calibrador cali — USB-C e bateria','Porta USB-C na extremidade inferior do aparelho, entre parafusos, para carregar a bateria interna de íons de lítio, com autonomia de ~60 h. O aparelho tem proteção IP54; o nível da bateria aparece no display.',caliUsbG,new THREE.Vector3(-0.54,BENCH_Y+0.11,0.44));
-registerPart('cali-cabos','Calibrador cali — Cabos com garras','Cabos de conexão vermelho e preto de 1,5 m do calibrador, enrolados e SOLTOS sobre a bancada ao lado do aparelho, com plugues ø4 mm numa ponta e garras/jacarés vermelho e preto na outra. Nada está plugado: a ligação dos cabos nos bornes do cali e no conjunto de medição faz parte da etapa de calibração, conforme a IEC 60270.',caliCablesG,new THREE.Vector3(-0.30,BENCH_Y+0.13,0.42));
+registerPart('cali-bornes','Calibrador cali — Bornes de saída','Bornes de saída vermelho e preto de ø4 mm no topo do aparelho: é neles que os cabos de conexão com garras são plugados para injetar os pulsos de calibração no conjunto de medição de DP. Nesta cena estão sem cabo plugado — você conecta no simulador.',caliBornesG,new THREE.Vector3(0.96,BENCH_Y+0.14,1.78));
+registerPart('cali-usb','Calibrador cali — USB-C e bateria','Porta USB-C na extremidade inferior do aparelho, entre parafusos, para carregar a bateria interna de íons de lítio, com autonomia de ~60 h. O aparelho tem proteção IP54; o nível da bateria aparece no display.',caliUsbG,new THREE.Vector3(1.08,BENCH_Y+0.11,1.94));
+registerPart('cali-cabos','Calibrador cali — Cabos com garras','Cabos de conexão vermelho e preto de 1,5 m do calibrador, enrolados e SOLTOS sobre a bancada ao lado do aparelho, com plugues ø4 mm numa ponta e garras/jacarés vermelho e preto na outra. Nada está plugado: a ligação dos cabos nos bornes do cali e no conjunto de medição faz parte da etapa de calibração, conforme a IEC 60270.',caliCablesG,new THREE.Vector3(1.40,BENCH_Y+0.13,1.92));
 
 
 
@@ -1874,7 +1889,19 @@ function applyCubicle(){
   crankG.rotation.z=breakerZ*9;
 }
 function toggleCubDoor(k){
-  var d=cubDoors[k]; d.target=d.target===0?d.open:0;
+  var d=cubDoors[k];
+  if(k==='cable'&&d.target!==0&&typeof cableById!=='undefined'){
+    var linked=Object.keys(cableById).some(function(id){
+      return cableById[id].ends.some(function(e){
+        return e.terminal&&(e.terminal.indexOf('ensaio-')===0||e.terminal==='cub-terra');});});
+    if(linked){
+      if(typeof setConnMessage==='function')
+        setConnMessage('Não feche a porta de cabos com cabos ligados nos pontos ENSAIO/TERRA. Desconecte os cabos primeiro — a porta não pode atravessar o circuito montado.',false);
+      if(typeof beep==='function')beep(false);
+      return;
+    }
+  }
+  d.target=d.target===0?d.open:0;
   syncCubButtons(); drawVrPanel();
 }
 function setBreakerPosition(idx){
@@ -1925,7 +1952,7 @@ registerPart('cub-porta-barramentos','Cubículo MT — Porta de barramentos','Po
 
 var FRIDA_PART_IDS=['usb','botoes-at','display','leds','emerg-externa','cabo-at','emergencia','ajuste-at','voltar','botao','chave-geral','tampa','lat-alimentacao','lat-terra','lat-vse','lat-pd','lat-fecho','fechos','alca'];
 Object.keys(parts).forEach(function(id){
-  if(id.indexOf('cub-')!==0&&FRIDA_PART_IDS.indexOf(id)<0){parts[id].labelPos.x+=1.90;parts[id].labelPos.z+=0.03;}
+  if(id.indexOf('cub-')!==0&&FRIDA_PART_IDS.indexOf(id)<0){parts[id].labelPos.x+=1.70;parts[id].labelPos.z+=1.53;}
   if(id==='mala1')parts[id].labelPos.y=0.62;
   if(id==='mala2')parts[id].labelPos.y=0.44;
 });
@@ -2028,13 +2055,22 @@ function updateCable(){
     var e=cableById.at.ends[1];
     var targetLocal=e.pos.clone().sub(frida.position);
     var start=new THREE.Vector3(0.15,BODY_H+0.082,-0.064);
-    var pts2=[];
-    for(var i3=0;i3<CABLE_N;i3++){
-      var t3=i3/(CABLE_N-1),p3=start.clone().lerp(targetLocal,t3);
-      p3.y+=Math.sin(Math.min(1,t3*3)*Math.PI*0.5)*0.16*(1-t3);
-      p3.y-=Math.sin(t3*Math.PI)*0.10;
-      pts2.push(p3);
+    var startWorld=start.clone().add(frida.position);
+    var ctrl=[startWorld.clone(),
+      startWorld.clone().add(new THREE.Vector3(0.02,0.30,-0.01))];
+    if(e.terminal&&e.terminal.indexOf('ensaio-')===0){
+      ctrl.push(new THREE.Vector3(3.85,1.05,0.05));
+      ctrl.push(new THREE.Vector3(3.50,0.85,-0.35));
+    }else if(e.terminal==='pd-top-a'){
+      ctrl.push(new THREE.Vector3(3.85,1.02,0.18));
+      ctrl.push(new THREE.Vector3(3.55,0.42,0.62));
+      ctrl.push(new THREE.Vector3(2.15,0.32,0.66));
+      ctrl.push(new THREE.Vector3(1.52,0.80,0.98));
     }
+    ctrl.push(e.pos.clone());
+    var routeCurve=new THREE.CatmullRomCurve3(ctrl);
+    var pts2=routeCurve.getPoints(CABLE_N-1).map(function(pw){
+      return pw.sub(frida.position);});
     var curve2=new THREE.CatmullRomCurve3(pts2);
     var old2=cable.geometry;cable.geometry=new THREE.TubeGeometry(curve2,72,0.0062,8);old2.dispose();
     cableRings.forEach(function(ring,ri){
@@ -2201,17 +2237,17 @@ var EQUIPMENT_INFO={
     cuidados:'Confira o conteúdo ao retirar e ao guardar, mantendo cabos enrolados sem dobras forçadas.'}
 };
 var MODALITY_INFO={
-  vlf:{name:'ENSAIO VLF',layout:'Frida próximo ao cubículo, sobre a bancada baixa; PD-TaD 80 permanece na bancada. Power Box e cali ficam afastados do ponto de ensaio.',
+  vlf:{name:'ENSAIO VLF',layout:'Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 permanece na bancada recuada, com corredor livre para abrir as portas. Power Box e cali ficam na bancada, afastados do ponto de ensaio.',
     steps:['Identificar circuito, cabo e fase L1, L2 ou L3.','Abrir a porta de cabos e inspecionar terminações e ponto ENSAIO.','Conectar rede, alimentação do frida e aterramento na barra TERRA.','Ligar o jacaré AT somente no ponto ENSAIO da fase selecionada.','Verificar prontidão e condições de segurança antes de iniciar a medição.'],
     cables:['at','earth-frida','mains','pb-frida']},
-  td:{name:'ENSAIO TANGENTE DELTA',layout:'Frida no chão, próximo ao cubículo; PD-TaD 80 sobre a bancada. Power Box permanece na bancada e o cali fica guardado/afastado, sem necessidade de ir ao cubículo.',
+  td:{name:'ENSAIO TANGENTE DELTA',layout:'Frida no chão ao lado do cubículo, fora da trajetória das portas (mesa auxiliar afastada); PD-TaD 80 sobre a bancada recuada. Power Box permanece na bancada e o cali fica guardado/afastado, sem necessidade de ir ao cubículo.',
     steps:['Identificar cabo, fase e configuração da medição.','Posicionar o frida no chão e inspecionar o compartimento de cabos.','Conectar alimentação, aterramento, AT e cabo VSE.','Conectar Ethernet do notebook para configuração e registro.','Verificar prontidão; configuração, valores e gráficos entram na etapa de medição.'],
     cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','ethernet','vse']},
-  dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'Frida próximo ao cubículo; PD-TaD 80 na posição de trabalho na bancada, com Power Box, cali e notebook disponíveis para calibração e medição.',
+  dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 na posição de trabalho na bancada recuada, com Power Box, cali e notebook disponíveis para calibração e medição.',
     steps:['Identificar cabo/fase e preparar o circuito de medição.','Conectar Power Box, Ethernet, PoE, frida PD Detector e aterramentos.','Ligar AT ao PD-TaD e o PD-TaD ao ponto ENSAIO da fase.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar comunicação, resposta da calibração e prontidão do circuito.'],
     cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black']}
 };
-var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,mala1:mala1G,mala2:mala2G,bench:benchG};
+var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
 var EQUIP_INITIAL={};
 Object.keys(EQUIP_ROOTS).forEach(function(k){
   var r=EQUIP_ROOTS[k];
@@ -2219,23 +2255,26 @@ Object.keys(EQUIP_ROOTS).forEach(function(k){
 });
 function layoutTransform(key,modality){
   var base=EQUIP_INITIAL[key],pos=base.pos.clone(),rotY=base.rotY;
+  /* frida sempre na área lateral leste do Q-03 (x=4,30), fora do arco
+     das portas; PD-TaD/Power Box/cali/notebook/malas ficam na bancada
+     recuada (posições iniciais) em todas as modalidades. */
   if(modality==='vlf'){
-    if(key==='frida')pos.set(2.98,BENCH_Y,-0.20);
-    if(key==='powerbox')pos.set(2.02,BENCH_Y,0.38);
-    if(key==='cali')pos.set(0.62,BENCH_Y,0.40);
+    if(key==='frida')pos.set(4.30,BENCH_Y,-0.28);
+    if(key==='powerbox')pos.set(1.82,BENCH_Y,1.88);
+    if(key==='cali')pos.set(0.42,BENCH_Y,1.90);
   }else if(modality==='td'){
-    if(key==='frida')pos.set(3.86,0,-0.34);
-    if(key==='powerbox')pos.set(1.98,BENCH_Y,0.40);
-    if(key==='cali')pos.set(0.62,BENCH_Y,0.40);
+    if(key==='frida')pos.set(4.30,0,-0.28);
+    if(key==='stand')pos.set(4.30,0,0.85);
+    if(key==='powerbox')pos.set(1.78,BENCH_Y,1.90);
+    if(key==='cali')pos.set(0.42,BENCH_Y,1.90);
   }else if(modality==='dp'){
-    if(key==='frida')pos.set(2.86,BENCH_Y,-0.16);
+    if(key==='frida')pos.set(4.30,BENCH_Y,-0.28);
+    if(key==='cali')pos.set(2.92,BENCH_Y,1.38); /* ponta leste da bancada, perto do cubículo */
   }
   return {pos:pos,rotY:rotY};
 }
 /* etiquetas acompanham o equipamento (corrige também as do frida, locais) */
-FRIDA_PART_IDS.forEach(function(id){
-  if(id!=='cabo-at'&&parts[id])parts[id].labelPos.add(frida.position);
-});
+/* etiquetas do frida já convertidas para coordenadas de mundo no registro */
 var labelRootByPart={},labelOffsetByPart={};
 Object.keys(parts).forEach(function(id){
   var root=null,title=partEquip[id]?partEquip[id].title:'';
@@ -2267,7 +2306,7 @@ function animateEquipmentLayout(modality){
     var root=EQUIP_ROOTS[key],target=layoutTransform(key,modality);
     var start=root.position.clone(),startRot=root.rotation.y;
     if(start.distanceTo(target.pos)<0.002&&Math.abs(startRot-target.rotY)<0.002)return;
-    var clearance=Math.max(start.y,target.pos.y)+(key==='frida'?0.62:0.30);
+    var clearance=Math.max(start.y,target.pos.y)+(key==='frida'?0.62:(key==='stand'?0.08:0.30));
     var pts=[start.clone(),new THREE.Vector3(start.x,clearance,start.z)];
     if(key==='frida'&&(modality==='td'||start.z<-0.05||target.pos.z<-0.05)){
       pts.push(new THREE.Vector3(target.pos.x,clearance,0.82));
@@ -2276,8 +2315,10 @@ function animateEquipmentLayout(modality){
     pts.push(target.pos.clone());
     var lengths=[0],total=0;
     for(var i=1;i<pts.length;i++){total+=pts[i].distanceTo(pts[i-1]);lengths.push(total);}
+    var delay=0;
+    if(key==='stand')delay=1.0; /* frida levanta primeiro; mesa sai/volta depois, rente ao piso */
     layoutAnims.push({root:root,pts:pts,lengths:lengths,total:Math.max(total,0.001),
-      startRot:startRot,targetRot:target.rotY,t:0,
+      startRot:startRot,targetRot:target.rotY,t:0,delay:delay,
       duration:Math.max(1.15,Math.min(3.2,total/0.85))});
   });
   if(!layoutAnims.length)layoutAnimating=false;
@@ -2289,6 +2330,7 @@ function updateTrainingLayout(dt){
   layoutAnims.forEach(function(a){
     if(a.t>=1)return;
     done=false;
+    if(a.delay>0){a.delay-=dt;return;}
     a.t=Math.min(1,a.t+dt/a.duration);
     var k=a.t*a.t*(3-2*a.t),dist=k*a.total,seg=1;
     while(seg<a.lengths.length-1&&dist>a.lengths[seg])seg++;
@@ -2310,7 +2352,9 @@ function updateTrainingLayout(dt){
   if(done){layoutAnims=[];layoutAnimating=false;renderTrainingUi();drawVrPanel();}
 }
 function trainingCollisionBoxes(){
-  return selectedModality==='td'?[[3.58,4.14,-0.62,-0.06]]:[];
+  var boxes=[[3.85,4.75,-0.63,0.07]]; /* mesa auxiliar / frida lateral */
+  if(selectedModality==='td')boxes.push([3.85,4.75,0.50,1.20]); /* mesa afastada */
+  return boxes;
 }
 function relevantCableIds(){
   if(trainingState!=='modality'||!selectedModality)return null;
@@ -2337,16 +2381,20 @@ function cableHomesFor(modality){
     });
     var isRelevant=!relevant||relevant.indexOf(c.id)>=0;
     if(!isRelevant){
-      var cx=0.65+storageIndex*0.30;storageIndex++;
-      homes[c.id]=[new THREE.Vector3(cx-0.06,0.205,0.34),new THREE.Vector3(cx+0.06,0.205,0.34)];
+      var cx=0.50+storageIndex*0.30;storageIndex++;
+      homes[c.id]=[new THREE.Vector3(cx-0.06,0.205,1.84),new THREE.Vector3(cx+0.06,0.205,1.84)];
     }else{
       homes[c.id]=c.ends.map(function(e){return e.initialHome.clone();});
     }
   });
   var fridaTarget=layoutTransform('frida',modality).pos;
-  if(homes.at)homes.at[1]=fridaTarget.clone().add(new THREE.Vector3(0.46,0.015,0.26));
+  if(homes.at)homes.at[1]=fridaTarget.clone().add(clampOpenPos);
+  if(modality==='dp'){
+    homes['cali-red']=[new THREE.Vector3(2.76,0.455,1.64),new THREE.Vector3(2.88,0.455,1.64)];
+    homes['cali-black']=[new THREE.Vector3(3.00,0.455,1.64),new THREE.Vector3(3.12,0.455,1.64)];
+  }
   if(modality==='td'&&homes['earth-frida']){
-    homes['earth-frida']=[new THREE.Vector3(3.48,0.02,0.08),new THREE.Vector3(3.62,0.02,0.08)];
+    homes['earth-frida']=[new THREE.Vector3(3.95,0.02,0.18),new THREE.Vector3(4.09,0.02,0.18)];
   }
   return homes;
 }
@@ -2710,7 +2758,7 @@ function drawVrPanel(){
   panelTexture.needsUpdate=true;
 }
 drawVrPanel();
-vrPanel.position.set(1.15,1.45,1.75); vrPanel.rotation.y=0.5; vrPanel.visible=false;
+vrPanel.position.set(0.55,1.45,2.60); vrPanel.rotation.y=0.5; vrPanel.visible=false;
 
 /* ---------- controles VR + locomoção (mesmo padrão do simulador de falhas) ---------- */
 var controllers=[];
@@ -2775,8 +2823,8 @@ function keepHeadInRoom(){
   var cx=Math.max(-4.55,Math.min(5.65,head.x));
   var cz=Math.max(-3.0,Math.min(4.55,head.z));
   rig.position.x+=cx-head.x; rig.position.z+=cz-head.z; head.x=cx; head.z=cz;
-  /* bancada + malas de transporte no chão (caixas aproximadas) */
-  [[0.42,3.48,-0.52,0.62],[-0.55,0.32,-0.02,0.68],[3.52,4.35,0.08,0.78],[1.22,2.92,-2.32,-0.80],[2.90,3.74,-2.32,-0.80],[3.72,5.42,-2.32,-0.80],[-4.35,-2.45,-3.30,-2.85]].concat(typeof trainingCollisionBoxes==='function'?trainingCollisionBoxes():[]).forEach(function(bx){
+  /* bancada recuada + malas no chão (caixas aproximadas); mesa/frida lateral via trainingCollisionBoxes */
+  [[0.20,3.30,0.95,2.15],[-0.85,0.15,1.15,2.15],[3.35,4.15,1.55,2.30],[1.22,2.92,-2.32,-0.80],[2.90,3.74,-2.32,-0.80],[3.72,5.42,-2.32,-0.80],[-4.35,-2.45,-3.30,-2.85]].concat(typeof trainingCollisionBoxes==='function'?trainingCollisionBoxes():[]).forEach(function(bx){
     if(head.x>bx[0]&&head.x<bx[1]&&head.z>bx[2]&&head.z<bx[3]){
       var pushes=[
         {d:head.x-bx[0],x:bx[0]-head.x,z:0},{d:bx[1]-head.x,x:bx[1]-head.x,z:0},
@@ -2852,10 +2900,10 @@ function updateVrLocomotion(dt){
 }
 
 /* ---------- câmera fora do VR ---------- */
-var cam={az:0.18,el:0.28,dist:5.0,tx:1.95,ty:0.95,tz:-0.10,tAz:0.18,tEl:0.28,tDist:5.0,tTx:1.95,tTy:0.95,tTz:-0.10};
+var cam={az:0.18,el:0.28,dist:5.4,tx:2.05,ty:0.95,tz:0.30,tAz:0.18,tEl:0.28,tDist:5.4,tTx:2.05,tTy:0.95,tTz:0.30};
 function setViewGeral(){
-  cam.tAz=0.18;cam.tEl=0.28;cam.tDist=(stage.clientWidth<640?5.45:5.0);
-  cam.tTx=1.95;cam.tTy=0.95;cam.tTz=-0.10;
+  cam.tAz=0.18;cam.tEl=0.28;cam.tDist=(stage.clientWidth<640?5.85:5.4);
+  cam.tTx=2.05;cam.tTy=0.95;cam.tTz=0.30;
 }
 setViewGeral(); cam.az=cam.tAz;cam.el=cam.tEl;cam.dist=cam.tDist;
 var moveKeys={},padHeld={};
@@ -2962,7 +3010,7 @@ vrBtn.addEventListener('click',function(){
 
 
 /* ---------- ETAPA 1: área de ensaio, cabos e verificação de conexões ----------
-   Base operacional do módulo de ensaios: posicionamento junto ao cubículo,
+   Base operacional do módulo de ensaios: bancada recuada, frida lateral,
    cabos independentes, terminais nomeados, validação lógica e intertravamento
    didático de prontidão (VLF / Tan Delta / DP). Nenhum ensaio é executado
    nesta etapa e nenhum parâmetro de ensaio é presumido. */
@@ -2980,7 +3028,7 @@ var connMessageOk=false;
   });
   tapeTex.wrapS=THREE.RepeatWrapping;
   var postMat=mat(0xd8dde1,0.45,0.55), baseMat=mat(0x2e343b,0.7,0.2);
-  var posts=[[0.35,1.18],[1.55,1.18],[2.75,1.18],[4.25,1.18],[4.25,0.25],[0.35,0.25]];
+  var posts=[[0.15,2.45],[1.75,2.45],[3.35,2.45],[4.95,2.45],[4.95,0.85],[4.95,-0.35],[0.15,0.85]];
   posts.forEach(function(p){
     cyl(0.16,0.19,0.035,baseMat,p[0],0.018,p[1],scene,24);
     cyl(0.021,0.021,0.92,postMat,p[0],0.48,p[1],scene,16);
@@ -3004,8 +3052,8 @@ var connMessageOk=false;
     m.castShadow=true;scene.add(m);
   }
   tape(posts[0],posts[1]);tape(posts[1],posts[2]);tape(posts[2],posts[3]);
-  tape(posts[3],posts[4]);tape(posts[5],posts[0]);
-  signPlane(['ÁREA DE ENSAIO','ACESSO RESTRITO'],0.62,0.30,'#f2c230','#14202e',2.75,0.62,1.19,0,'#c8102e');
+  tape(posts[3],posts[4]);tape(posts[4],posts[5]);tape(posts[6],posts[0]);
+  signPlane(['ÁREA DE ENSAIO','ACESSO RESTRITO'],0.62,0.30,'#f2c230','#14202e',3.35,0.62,2.46,0,'#c8102e');
 })();
 
 /* tomada de rede da sala na parede de fundo, entre painéis e a fileira */
@@ -3090,46 +3138,46 @@ var PB5=['pb5a','pb5b','pb5c'];
 function pairsWith(listA,listB){var out=[];listA.forEach(function(a){listB.forEach(function(b){out.push([a,b]);});});return out;}
 var CABLES=[
  {id:'at',name:'Cabo AT vermelho do frida (jacaré)',color:0xb00d24,radius:0.0062,existing:true,
-  ends:[{label:'plug no frida',fixed:'frida-hv'},{label:'jacaré',home:new THREE.Vector3(3.18,0.455,0.28)}],
+  ends:[{label:'plug no frida',fixed:'frida-hv'},{label:'jacaré',home:new THREE.Vector3(2.90,0.455,1.72)}],
   pairs:pairsWith(['frida-hv'],ENSAIOS.concat(['pd-top-a']))},
  {id:'pd-hv',name:'Cabo AT do PD-TaD 80 ao ponto de ensaio',color:0xc8102e,radius:0.0055,
-  ends:[{label:'ponta do PD-TaD',home:new THREE.Vector3(1.72,0.455,0.42)},{label:'jacaré p/ fase',home:new THREE.Vector3(1.86,0.455,0.42)}],
+  ends:[{label:'ponta do PD-TaD',home:new THREE.Vector3(1.52,0.455,1.92)},{label:'jacaré p/ fase',home:new THREE.Vector3(1.66,0.455,1.92)}],
   pairs:pairsWith(['pd-top-b'],ENSAIOS)},
  {id:'earth-frida',name:'Cabo terra verde/amarelo — frida',color:0x1c8a4d,radius:0.005,
-  ends:[{label:'ponta A',home:new THREE.Vector3(2.42,0.455,0.46)},{label:'ponta B',home:new THREE.Vector3(2.56,0.455,0.46)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.22,0.455,1.96)},{label:'ponta B',home:new THREE.Vector3(2.36,0.455,1.96)}],
   pairs:[['frida-terra','cub-terra']]},
  {id:'earth-pd',name:'Cabo terra verde/amarelo — PD-TaD 80',color:0x1c8a4d,radius:0.005,
-  ends:[{label:'ponta A',home:new THREE.Vector3(1.30,0.455,0.52)},{label:'ponta B',home:new THREE.Vector3(1.44,0.455,0.52)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(1.10,0.455,2.02)},{label:'ponta B',home:new THREE.Vector3(1.24,0.455,2.02)}],
   pairs:[['pd-borne','cub-terra']]},
  {id:'screen',name:'Cabo Screen/retorno do PD-TaD 80',color:0x23262a,radius:0.0045,
-  ends:[{label:'ponta A',home:new THREE.Vector3(1.82,0.455,0.30)},{label:'ponta B',home:new THREE.Vector3(1.94,0.455,0.30)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(1.62,0.455,1.80)},{label:'ponta B',home:new THREE.Vector3(1.74,0.455,1.80)}],
   pairs:[['pd-screen','cub-terra']]},
  {id:'mains',name:'Cabo de alimentação da rede → Power Box',color:0x17191c,radius:0.0055,
-  ends:[{label:'plugue da tomada',home:new THREE.Vector3(2.02,0.455,0.56)},{label:'conector IEC',home:new THREE.Vector3(2.16,0.455,0.56)}],
+  ends:[{label:'plugue da tomada',home:new THREE.Vector3(1.82,0.455,2.06)},{label:'conector IEC',home:new THREE.Vector3(1.96,0.455,2.06)}],
   pairs:[['wall','pb1']]},
  {id:'pb-frida',name:'Cabo Power Box 5 → alimentação do frida',color:0x17191c,radius:0.0055,
-  ends:[{label:'ponta A',home:new THREE.Vector3(2.28,0.455,0.50)},{label:'ponta B',home:new THREE.Vector3(2.40,0.455,0.50)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.08,0.455,2.00)},{label:'ponta B',home:new THREE.Vector3(2.20,0.455,2.00)}],
   pairs:pairsWith(PB5,['frida-power'])},
  {id:'pb-nb',name:'Cabo Power Box 5 → alimentação do notebook',color:0x2b3138,radius:0.0045,
-  ends:[{label:'ponta A',home:new THREE.Vector3(0.72,0.455,0.42)},{label:'ponta B',home:new THREE.Vector3(0.84,0.455,0.42)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(0.52,0.455,1.92)},{label:'ponta B',home:new THREE.Vector3(0.64,0.455,1.92)}],
   pairs:pairsWith(PB5,['nb-power'])},
  {id:'ethernet',name:'Cabo Ethernet notebook ↔ Power Box 3',color:0x2456a6,radius:0.004,
-  ends:[{label:'ponta A',home:new THREE.Vector3(1.02,0.455,0.50)},{label:'ponta B',home:new THREE.Vector3(1.14,0.455,0.50)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(0.82,0.455,2.00)},{label:'ponta B',home:new THREE.Vector3(0.94,0.455,2.00)}],
   pairs:[['nb-eth','pb3']]},
  {id:'poe',name:'Cabo PoE Power Box 4 ↔ PD-TaD 80',color:0x3a424c,radius:0.004,
-  ends:[{label:'ponta A',home:new THREE.Vector3(1.92,0.455,0.24)},{label:'ponta B',home:new THREE.Vector3(2.02,0.455,0.24)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(1.72,0.455,1.74)},{label:'ponta B',home:new THREE.Vector3(1.82,0.455,1.74)}],
   pairs:[['pb4','pd-poe']]},
  {id:'pd-link',name:'Cabo frida PD Detector ↔ PD-TaD (VLF Generator)',color:0x5b3a8a,radius:0.004,
-  ends:[{label:'ponta A',home:new THREE.Vector3(2.20,0.455,0.16)},{label:'ponta B',home:new THREE.Vector3(2.32,0.455,0.16)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.00,0.455,1.66)},{label:'ponta B',home:new THREE.Vector3(2.12,0.455,1.66)}],
   pairs:[['frida-pd','pd-vlfgen']]},
  {id:'vse',name:'Cabo VSE frida ↔ bornes VSE do PD-TaD',color:0xe8a10c,radius:0.004,
-  ends:[{label:'ponta A',home:new THREE.Vector3(2.20,0.455,0.28)},{label:'ponta B',home:new THREE.Vector3(2.32,0.455,0.28)}],
+  ends:[{label:'ponta A',home:new THREE.Vector3(2.00,0.455,1.78)},{label:'ponta B',home:new THREE.Vector3(2.12,0.455,1.78)}],
   pairs:[['frida-vse','pd-vse']]},
  {id:'cali-red',name:'Cabo vermelho do cali (garra)',color:0xc8102e,radius:0.0038,
-  ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(1.16,0.455,0.56)},{label:'garra vermelha',home:new THREE.Vector3(1.28,0.455,0.56)}],
+  ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(0.96,0.455,2.06)},{label:'garra vermelha',home:new THREE.Vector3(1.08,0.455,2.06)}],
   pairs:pairsWith(['cali-red'],ENSAIOS.concat(['pd-top-b']))},
  {id:'cali-black',name:'Cabo preto do cali (garra)',color:0x17191c,radius:0.0038,
-  ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(1.40,0.455,0.56)},{label:'garra preta',home:new THREE.Vector3(1.52,0.455,0.56)}],
+  ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(1.20,0.455,2.06)},{label:'garra preta',home:new THREE.Vector3(1.32,0.455,2.06)}],
   pairs:[['cali-black','cub-terra'],['cali-black','pd-borne']]}
 ];
 var cableById={};
@@ -3163,6 +3211,51 @@ cabosG.visible=false;caliCablesG.visible=false;
 if(parts['cabos-conexao'])parts['cabos-conexao'].desc='Os cabos de conexão agora são objetos independentes sobre a bancada baixa, cada um com extremidades identificadas: selecione uma extremidade e depois o terminal de destino no painel de conexões.';
 if(parts['cali-cabos'])parts['cali-cabos'].desc='Cabos vermelho e preto do cali como objetos conectáveis: plugue ø4 mm num borne do cali e garra no ponto de ensaio/terra, conforme a montagem de calibração.';
 
+/* Rotas dos cabos conectados com a bancada recuada: descem pela borda norte
+   da bancada, seguem pelo piso do corredor (faixa z=0,62, livre entre a
+   bancada z>=1,03 e o arco das portas z<=-0,13), contornam a mesa auxiliar
+   pelo oeste/sul e só entram no compartimento pela frente aberta do Q-03.
+   Cabos curtos entre equipamentos da bancada seguem diretos com folga. */
+function routedCablePoints(c,a,b){
+  var t0=c.ends[0].terminal,t1=c.ends[1].terminal;
+  function V(x,y,z){return new THREE.Vector3(x,y,z);}
+  if(c.route){
+    /* rota da rede foi definida Power Box -> tomada; inverte se preciso */
+    var mid=t0==='wall'?c.route.slice().reverse():c.route;
+    return [a].concat(mid).concat([b]);
+  }
+  var cubIds=['ensaio-l1','ensaio-l2','ensaio-l3','cub-terra'];
+  var cubIdx=cubIds.indexOf(t0)>=0?0:(cubIds.indexOf(t1)>=0?1:-1);
+  if(cubIdx>=0){
+    var term=cubIdx===0?a:b, other=cubIdx===0?b:a;
+    var seq=[other.clone()];
+    if(other.z>1.0){ /* sai da bancada recuada pela borda norte */
+      seq.push(V(other.x,Math.min(other.y,0.72),0.92));
+      seq.push(V(other.x,0.05,0.62));
+      seq.push(V(3.45,0.05,0.62));
+    }else{ /* frida lateral: contorna a mesa pelo sul/oeste */
+      seq.push(V(3.70,0.30,0.20));
+      seq.push(V(3.45,0.35,-0.08));
+    }
+    seq.push(V(3.45,Math.max(term.y,0.42),-0.42)); /* frente aberta do compartimento */
+    seq.push(term.clone());
+    return cubIdx===0?seq.reverse():seq;
+  }
+  var fridaIds=['frida-terra','frida-power','frida-vse','frida-pd'];
+  var frIdx=fridaIds.indexOf(t0)>=0?0:(fridaIds.indexOf(t1)>=0?1:-1);
+  if(frIdx>=0&&frida.position.z<0.5&&a.distanceTo(b)>1.15){
+    var fTerm=frIdx===0?a:b, benchEnd=frIdx===0?b:a;
+    var seq2=[benchEnd.clone(),
+      V(benchEnd.x,Math.min(benchEnd.y,0.72),0.92),
+      V(benchEnd.x,0.05,0.62),
+      V(3.70,0.05,0.62),
+      V(3.70,0.30,0.20),
+      V(4.00,0.52,0.10),
+      fTerm.clone()];
+    return frIdx===0?seq2.reverse():seq2;
+  }
+  return null;
+}
 function cableCurvePoints(c){
   var a=c.ends[0].pos,b=c.ends[1].pos,pts=[];
   var bothFree=!c.ends[0].terminal&&!c.ends[1].terminal;
@@ -3178,10 +3271,13 @@ function cableCurvePoints(c){
     }
     return pts;
   }
-  if(c.route&&c.ends[0].terminal&&c.ends[1].terminal){
-    var routed=new THREE.CatmullRomCurve3([a].concat(c.route).concat([b]));
-    return routed.getPoints(48).map(function(p,i,arr){
-      if(i>0&&i<arr.length-1)p.y=Math.max(p.y,0.035);return p;});
+  if(c.ends[0].terminal&&c.ends[1].terminal){
+    var rp=routedCablePoints(c,a,b);
+    if(rp){
+      var routed=new THREE.CatmullRomCurve3(rp);
+      return routed.getPoints(64).map(function(p,i,arr){
+        if(i>0&&i<arr.length-1)p.y=Math.max(p.y,0.035);return p;});
+    }
   }
   var dist=a.distanceTo(b),sag=Math.min(0.28,0.06+dist*0.16);
   for(var j=0;j<=32;j++){
@@ -3207,6 +3303,7 @@ function redrawCable(c){
 CABLES.forEach(redrawCable);
 function animateEndTo(e,target){
   e.from=e.pos.clone();e.to=target.clone();e.anim=0;
+  e.arc=Math.min(0.80,0.12+e.from.distanceTo(e.to)*0.22);
 }
 function updateConnections(dt){
   CABLES.forEach(function(c){
@@ -3216,7 +3313,7 @@ function updateConnections(dt){
         e.anim=Math.min(1,e.anim+dt/0.75);
         var k=e.anim*e.anim*(3-2*e.anim);
         e.pos.copy(e.from).lerp(e.to,k);
-        e.pos.y+=Math.sin(k*Math.PI)*0.12;
+        e.pos.y+=Math.sin(k*Math.PI)*(e.arc||0.12);
         moving=true;
       }
     });
@@ -3505,8 +3602,9 @@ function drawConnectionVrPanel(g,w,h,addHit){
     }
   }
 }
-cableById.mains.route=[new THREE.Vector3(1.35,0.05,0.95),new THREE.Vector3(0.62,0.05,0.95),
-  new THREE.Vector3(0.62,0.05,-2.55),new THREE.Vector3(0.95,0.28,-3.08)];
+cableById.mains.route=[new THREE.Vector3(1.88,0.28,2.20),new THREE.Vector3(0.10,0.05,2.32),
+  new THREE.Vector3(-0.95,0.05,2.32),new THREE.Vector3(-0.95,0.05,-2.55),
+  new THREE.Vector3(0.62,0.05,-2.85),new THREE.Vector3(0.95,0.30,-3.10)];
 var connHoverMeshes=[];
 Object.keys(TERMINALS).forEach(function(id){connHoverMeshes.push(TERMINALS[id].hit);});
 CABLES.forEach(function(c){
