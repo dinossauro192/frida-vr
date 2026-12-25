@@ -60,7 +60,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
   <section aria-label="Partes do frida">
     <h3>Partes identificadas</h3>
     <div class="partgrid" id="partGrid"></div>
-    <div id="infoBox"><b>Comece pela tampa</b><p class="muted">Abra e feche a tampa, ande em volta do equipamento e selecione cada ponto de ligação. Nesta primeira parte não há ensaio — é reconhecimento do equipamento em escala real.</p></div>
+    <div id="infoBox"><b>Comece pela tampa</b><p class="muted">Abra e feche a tampa oca (o cabo vermelho da saída AT recolhe para dentro dela), ande em volta do equipamento e selecione cada ponto — repare na botoeira de emergência com chave, ao lado do conector do cabo. Nesta primeira parte não há ensaio — é reconhecimento do equipamento em escala real.</p></div>
     <div class="warn"><b>Segurança:</b> este simulador é só para estudo e reconhecimento. Ele não substitui o manual do fabricante, o procedimento da planta nem equipe habilitada. Nunca energize equipamento real seguindo apenas esta cena.</div>
   </section>
   <section aria-label="Como usar">
@@ -297,18 +297,32 @@ var bolt=new THREE.Mesh(new THREE.PlaneGeometry(0.016,0.027),
   new THREE.MeshBasicMaterial({map:boltTex,transparent:true}));
 bolt.rotation.x=-Math.PI/2; bolt.position.set(0.072,0.017,-0.04); ledG.add(bolt);
 
-/* saída AT à direita: anel amarelo, terminal, tampa vermelha, cabo */
-var hvG=new THREE.Group(); panelG.add(hvG);
-cyl(0.037,0.04,0.008,M.yellow,0.163,0.011,0.035,hvG,36);
-cyl(0.024,0.028,0.03,M.steel,0.163,0.026,0.035,hvG,28);
-cyl(0.03,0.03,0.014,M.red,0.163,0.047,0.035,hvG,28);
-cyl(0.008,0.008,0.02,M.darkSteel,0.163,0.06,0.035,hvG,16);
-/* conector do cabo ao lado */
-var plug=cyl(0.013,0.016,0.045,M.black,0.128,0.03,-0.005,hvG,20);
+/* botão de emergência (botoeira) à direita: cogumelo vermelho sobre anel amarelo, com chave ao lado.
+   Correção do Leonardo (usa o equipamento real): este botão NÃO é a saída AT — é a botoeira de
+   emergência com chave; qualquer problema, aciona-se essa botoeira. A saída de alta tensão é o cabo vermelho. */
+var emergG=new THREE.Group(); panelG.add(emergG);
+cyl(0.037,0.04,0.008,M.yellow,0.163,0.011,0.035,emergG,36);          /* anel amarelo */
+cyl(0.024,0.028,0.022,M.steel,0.163,0.024,0.035,emergG,28);          /* base metálica */
+cyl(0.013,0.013,0.016,M.darkSteel,0.163,0.04,0.035,emergG,20);       /* haste */
+var mushroom=new THREE.Mesh(new THREE.SphereGeometry(0.031,28,18),M.red);
+mushroom.scale.set(1,0.52,1); mushroom.position.set(0.163,0.052,0.035);
+mushroom.castShadow=true; emergG.add(mushroom);                      /* cogumelo vermelho */
+/* chave da botoeira, ao lado do cogumelo */
+var keyG=new THREE.Group(); keyG.position.set(0.163,0.012,0.085); keyG.rotation.y=-0.5; emergG.add(keyG);
+cyl(0.011,0.012,0.012,M.darkSteel,0,0.006,0,keyG,20);               /* miolo da fechadura */
+box(0.006,0.02,0.014,M.steel,0,0.02,0,keyG);                         /* lâmina da chave */
+var keyBow=new THREE.Mesh(new THREE.TorusGeometry(0.013,0.0035,10,24),M.steel);
+keyBow.position.set(0,0.04,0); keyBow.castShadow=true; keyBow.userData.partId='emergencia'; keyG.add(keyBow);
+
+/* saída de alta tensão: o cabo vermelho, ligado no conector ao lado da botoeira */
+var hvOutG=new THREE.Group(); panelG.add(hvOutG);
+var plug=cyl(0.013,0.016,0.045,M.black,0.128,0.03,-0.005,hvOutG,20);
 plug.rotation.z=0.7; plug.rotation.x=-0.35;
-var plugRing=cyl(0.017,0.017,0.014,M.steel,0.14,0.02,0.004,hvG,20);
+var plugRing=cyl(0.017,0.017,0.014,M.steel,0.14,0.02,0.004,hvOutG,20);
 plugRing.rotation.z=0.7; plugRing.rotation.x=-0.35;
-/* cabo AT vermelho subindo e descendo pela lateral */
+/* cabo vermelho AT: desenrolado com a tampa aberta; enrolado dentro da tampa oca ao fechar
+   (a forma é interpolada em updateCable(), acompanhando a animação da tampa) */
+var cableG=new THREE.Group(); frida.add(cableG);
 var cablePts=[
   new THREE.Vector3(0.118,BODY_H+0.055,-0.012),
   new THREE.Vector3(0.15,BODY_H+0.22,-0.06),
@@ -319,29 +333,52 @@ var cablePts=[
   new THREE.Vector3(0.44,0.015,0.22)
 ];
 var cableCurve=new THREE.CatmullRomCurve3(cablePts);
-var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,64,0.0062,10),M.redCable);
-cable.castShadow=true; frida.add(cable);
-/* trecho corrugado perto do conector */
+var cable=new THREE.Mesh(new THREE.TubeGeometry(cableCurve,72,0.0062,8),M.redCable);
+cable.castShadow=true; cableG.add(cable);
+/* trecho corrugado perto do conector (acompanha o cabo) */
+var cableRings=[];
 for(var i=0;i<6;i++){
-  var t=0.015+i*0.016, p=cableCurve.getPoint(t);
   var ring=new THREE.Mesh(new THREE.TorusGeometry(0.0085,0.0028,8,20),M.black);
-  ring.position.copy(p);
-  var tan=cableCurve.getTangent(t);
-  ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),tan);
-  ring.castShadow=true; frida.add(ring);
+  ring.castShadow=true; cableG.add(ring); cableRings.push(ring);
 }
-/* garra na ponta do cabo, sobre a bancada */
-var clampG=new THREE.Group(); clampG.position.set(0.46,0.012,0.25); clampG.rotation.y=-0.7; frida.add(clampG);
+/* garra na ponta do cabo, sobre a bancada com a tampa aberta */
+var clampG=new THREE.Group(); clampG.position.set(0.46,0.012,0.25); clampG.rotation.y=-0.7; cableG.add(clampG);
 rbox(0.09,0.016,0.024,0.005,M.darkSteel,0,0,0,clampG);
 rbox(0.05,0.02,0.03,0.005,M.black,-0.055,0.002,0,clampG);
 cyl(0.011,0.011,0.03,M.steel,0.035,0.012,0,clampG,16);
+var clampOpenPos=clampG.position.clone();
 
 /* ---------- tampa articulada ---------- */
 var lidPivot=new THREE.Group();
 lidPivot.position.set(0,BODY_H+0.012,-D/2+0.008); frida.add(lidPivot);
 var lidG=new THREE.Group(); lidPivot.add(lidG);
 var LID_H=H-BODY_H-0.012;
-rbox(W,LID_H,D,0.012,M.white,0,LID_H/2,D/2-0.008,lidG);
+/* tampa OCA por dentro: casca com compartimento onde os cabos ficam guardados
+   (correção do Leonardo: ao fechar, o cabo vermelho fica dentro da tampa) */
+var LID_Z=D/2-0.008, WALL=0.014;
+rbox(W,0.016,D,0.008,M.white,0,LID_H-0.008,LID_Z,lidG);                       /* teto da tampa */
+box(W,LID_H,WALL,M.white,0,LID_H/2,D-0.008-WALL/2,lidG);                      /* parede frontal */
+box(W,LID_H,WALL,M.white,0,LID_H/2,-0.008+WALL/2,lidG);                       /* parede traseira */
+box(WALL,LID_H,D,M.white,-W/2+WALL/2,LID_H/2,LID_Z,lidG);                     /* lateral esquerda */
+box(WALL,LID_H,D,M.white,W/2-WALL/2,LID_H/2,LID_Z,lidG);                      /* lateral direita */
+/* revestimento interno do teto do compartimento */
+box(W-2*WALL,0.004,D-2*WALL,mat(0xdfe3e7,0.7,0.05),0,LID_H-0.018,LID_Z,lidG);
+/* perfis de alumínio na boca do compartimento */
+box(W,0.014,0.016,M.alu,0,0.007,D-0.016,lidG);
+box(W,0.014,0.016,M.alu,0,0.007,0.0,lidG);
+box(0.016,0.014,D,M.alu,-W/2+0.008,0.007,LID_Z,lidG);
+box(0.016,0.014,D,M.alu,W/2-0.008,0.007,LID_Z,lidG);
+/* outros cabos guardados no compartimento: terra (verde/amarelo) e alimentação (preto) */
+function storedCoil(x,z,r,material,y0){
+  for(var k=0;k<3;k++){
+    var loop=new THREE.Mesh(new THREE.TorusGeometry(r-k*0.004,0.0058,8,36),material);
+    loop.rotation.x=Math.PI/2; loop.position.set(x,y0+k*0.012,z);
+    loop.castShadow=true; lidG.add(loop);
+  }
+}
+storedCoil(-0.152,0.102,0.046,M.green,0.03);
+storedCoil(-0.152,0.102,0.03,M.yellow,0.036);
+storedCoil(0.158,0.102,0.042,M.rubber,0.03);
 /* topo da tampa com BAUR */
 var lidTopTex=canvasTex(1024,512,function(g,w,h){
   g.fillStyle='#f4f5f6';g.fillRect(0,0,w,h);
@@ -351,48 +388,46 @@ var lidTopTex=canvasTex(1024,512,function(g,w,h){
 var lidTop=new THREE.Mesh(new THREE.PlaneGeometry(W-0.04,D-0.04),
   new THREE.MeshStandardMaterial({map:lidTopTex,roughness:0.5,metalness:0.08}));
 lidTop.rotation.x=-Math.PI/2; lidTop.position.set(0,LID_H+0.0015,D/2-0.008); lidG.add(lidTop);
-/* interior da tampa: diagramas de ligação */
-var diagTex=canvasTex(1400,560,function(g,w,h){
+/* diagramas de ligação na parede interna frontal da tampa, acima do compartimento de cabos */
+var diagTex=canvasTex(1600,360,function(g,w,h){
   g.fillStyle='#f7f8f9';g.fillRect(0,0,w,h);
   g.strokeStyle='#c3c8ce';g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);
   function diagram(x,title){
-    g.fillStyle='#3a424c';g.font='700 30px system-ui,sans-serif';g.textAlign='left';
+    g.fillStyle='#3a424c';g.font='700 34px system-ui,sans-serif';g.textAlign='left';
     g.fillText(title,x,52);
     /* maleta */
-    g.strokeStyle='#7c858f';g.lineWidth=5;g.strokeRect(x+30,120,150,190);
-    g.fillStyle='#8d939b';g.font='700 52px system-ui,sans-serif';g.textAlign='center';
-    g.fillText('frida',x+105,250);
-    g.fillStyle='#c8102e';g.beginPath();g.arc(x+150,120,11,0,7);g.fill();
-    /* cabo AT até o cabo MT */
+    g.strokeStyle='#7c858f';g.lineWidth=5;g.strokeRect(x+20,110,140,180);
+    g.fillStyle='#8d939b';g.font='700 46px system-ui,sans-serif';g.textAlign='center';
+    g.fillText('frida',x+90,225);
+    g.fillStyle='#c8102e';g.beginPath();g.arc(x+140,110,10,0,7);g.fill();
+    /* cabo vermelho AT até o cabo MT */
     g.strokeStyle='#c8102e';g.lineWidth=7;g.beginPath();
-    g.moveTo(x+150,112);g.quadraticCurveTo(x+300,60,x+430,150);g.stroke();
+    g.moveTo(x+140,104);g.quadraticCurveTo(x+290,56,x+420,140);g.stroke();
+    g.fillStyle='#c8102e';g.font='600 25px system-ui,sans-serif';
+    g.fillText('cabo AT vermelho',x+285,92);
     /* cabo MT e blindagem */
-    g.strokeStyle='#3a424c';g.lineWidth=9;g.beginPath();g.moveTo(x+360,190);g.lineTo(x+560,190);g.stroke();
-    g.lineWidth=4;g.beginPath();g.moveTo(x+360,222);g.lineTo(x+560,222);g.stroke();
-    g.fillStyle='#3a424c';g.font='600 26px system-ui,sans-serif';
-    g.fillText('condutor',x+460,172);g.fillText('blindagem',x+460,258);
+    g.strokeStyle='#3a424c';g.lineWidth=9;g.beginPath();g.moveTo(x+350,180);g.lineTo(x+560,180);g.stroke();
+    g.lineWidth=4;g.beginPath();g.moveTo(x+350,210);g.lineTo(x+560,210);g.stroke();
+    g.fillStyle='#3a424c';
+    g.fillText('condutor',x+455,164);g.fillText('blindagem',x+455,246);
     /* terra */
     g.strokeStyle='#1c8a4d';g.lineWidth=6;g.beginPath();
-    g.moveTo(x+430,222);g.lineTo(x+430,300);g.stroke();
-    g.beginPath();g.moveTo(x+390,300);g.lineTo(x+470,300);
-    g.moveTo(x+402,318);g.lineTo(x+458,318);g.moveTo(x+414,336);g.lineTo(x+446,336);g.stroke();
-    g.fillStyle='#1c8a4d';g.fillText('terra',x+430,378);
+    g.moveTo(x+420,210);g.lineTo(x+420,272);g.stroke();
+    g.beginPath();g.moveTo(x+382,272);g.lineTo(x+458,272);
+    g.moveTo(x+394,288);g.lineTo(x+446,288);g.moveTo(x+406,304);g.lineTo(x+434,304);g.stroke();
+    g.fillStyle='#1c8a4d';g.fillText('terra',x+420,340);
     /* retorno do terra ao equipamento */
     g.strokeStyle='#1c8a4d';g.lineWidth=5;g.beginPath();
-    g.moveTo(x+430,300);g.lineTo(x+105,300);g.lineTo(x+105,312);g.stroke();
+    g.moveTo(x+420,272);g.lineTo(x+90,272);g.lineTo(x+90,292);g.stroke();
   }
   diagram(30,'Ligação — ensaio do cabo');
-  diagram(730,'Ligação — ensaio da capa');
+  diagram(820,'Ligação — ensaio da capa');
 });
-var diag=new THREE.Mesh(new THREE.PlaneGeometry(W-0.045,LID_H+0.14),
+var diag=new THREE.Mesh(new THREE.PlaneGeometry(W-0.045,LID_H-0.018),
   new THREE.MeshStandardMaterial({map:diagTex,roughness:0.6,metalness:0.02}));
-/* placa interna inclinada como na foto (diagramas visíveis com a tampa aberta) */
-diag.position.set(0,LID_H/2+0.01,D/2-0.008);
-diag.rotation.x=Math.PI/2-0.12;
-diag.position.y=0.012; diag.position.z=D/2-0.008;
+diag.rotation.y=Math.PI; /* face interna da parede frontal, voltada para o compartimento */
+diag.position.set(0,LID_H/2,D-0.008-WALL-0.0015);
 lidG.add(diag);
-/* botão preto no centro da placa interna */
-var lidKnob=cyl(0.024,0.027,0.03,M.black,0,-0.012,D/2-0.008,lidG,24);
 /* fechos da tampa */
 [-0.115,0.115].forEach(function(x){
   rbox(0.045,0.035,0.016,0.004,M.steel,x,0.012,D-0.012,lidG);
@@ -408,8 +443,8 @@ function applyLid(){
 applyLid();
 
 /* ---------- registro das partes ---------- */
-registerPart('tampa','Tampa com diagramas','Tampa articulada da maleta. Por dentro ficam os diagramas de ligação do ensaio do cabo e do ensaio da capa — confira sempre no equipamento real. Clique para abrir/fechar.',lidG,new THREE.Vector3(0,BODY_H+0.34,-0.16));
-registerPart('saida-at','Saída de alta tensão (AT)','Terminal de saída do cabo de alta tensão (cabo vermelho, 5 m no fornecimento padrão). É daqui que sai a tensão VLF para o cabo sob ensaio — até 24 kV rms / 34 kV de pico. Tampa vermelha e anel amarelo marcam o ponto.',hvG,new THREE.Vector3(0.17,BODY_H+0.13,0.05));
+registerPart('tampa','Tampa oca — guarda os cabos','Tampa articulada e oca por dentro: é um compartimento onde os cabos ficam guardados. Ao fechar a tampa, o cabo vermelho da saída AT fica enrolado dentro dela. Os diagramas de ligação ficam na parede interna frontal, acima do compartimento. Clique para abrir/fechar e ver o cabo recolher.',lidG,new THREE.Vector3(0,BODY_H+0.34,-0.16));
+registerPart('emergencia','Botão de emergência (botoeira)','Botoeira de emergência com chave: cogumelo vermelho sobre anel amarelo, com a chave ao lado. Qualquer problema durante o ensaio, aciona-se essa botoeira. Não é a saída de alta tensão — a saída AT é o cabo vermelho.',emergG,new THREE.Vector3(0.163,BODY_H+0.14,0.06));
 registerPart('terra','Terminal de terra','Ponto de ligação do cabo terra (verde/amarelo). No ensaio, o aterramento do equipamento e da blindagem é parte essencial da montagem segura.',earthG,new THREE.Vector3(-W/2-0.05,0.36,0.06));
 registerPart('alimentacao','Alimentação','Entrada de alimentação do equipamento (100–260 V, 50/60 Hz no datasheet). Confira a tensão da tomada antes de ligar.',powerG,new THREE.Vector3(-W/2-0.05,0.36,-0.05));
 registerPart('usb','USB','Interface USB para exportar os dados e relatórios do ensaio para o computador.',usbG,new THREE.Vector3(-0.165,BODY_H+0.09,-0.02));
@@ -419,8 +454,8 @@ registerPart('teclas','Teclas de comando','Teclas ao lado do display para ligar,
 registerPart('leds','LEDs de estado','Indicadores luminosos vermelho e verde ao lado do símbolo de alta tensão: mostram o estado do equipamento e se há tensão aplicada.',ledG,new THREE.Vector3(0.095,BODY_H+0.09,-0.04));
 registerPart('fechos','Fechos da maleta','Fechos metálicos frontais que travam a tampa para transporte.',latchG,new THREE.Vector3(0.115,BODY_H+0.02,D/2+0.05));
 registerPart('alca','Alças laterais','Alças embutidas nas laterais para carregar a maleta (aprox. 22 kg com os cabos).',handleG,new THREE.Vector3(-W/2-0.05,0.24,0));
-registerPart('cabo-at','Cabo AT e garra','Cabo vermelho de alta tensão com a garra de ligação na ponta. Na montagem real ele vai até a terminação do cabo sob ensaio.',clampG,new THREE.Vector3(0.46,0.10,0.25));
-cable.userData.partId='cabo-at'; pickables.push(cable);
+registerPart('cabo-at','Saída AT — cabo vermelho','O cabo vermelho é a saída de alta tensão do frida (5 m no fornecimento padrão): é por ele que sai a tensão VLF para o cabo sob ensaio — até 24 kV rms / 34 kV de pico. Com a tampa aberta ele fica desenrolado, com a garra na ponta; ao fechar, fica enrolado e guardado dentro da tampa oca.',cableG,new THREE.Vector3(0.30,BODY_H+0.38,-0.06));
+[plug,plugRing].forEach(function(o){o.userData.partId='cabo-at';pickables.push(o);});
 
 /* etiquetas flutuantes */
 function makeLabel(text){
@@ -428,7 +463,7 @@ function makeLabel(text){
     g.fillStyle='rgba(10,18,28,0.88)';
     g.beginPath(); g.roundRect(6,6,w-12,h-12,26); g.fill();
     g.strokeStyle='#f2c230'; g.lineWidth=4; g.stroke();
-    g.fillStyle='#eef4fa'; g.font='700 44px system-ui,sans-serif'; g.textAlign='center';
+    g.fillStyle='#eef4fa'; g.font='700 '+(text.length>24?32:44)+'px system-ui,sans-serif'; g.textAlign='center';
     g.fillText(text,w/2,h/2+16);
   });
   var s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
@@ -446,6 +481,49 @@ var highlight=new THREE.Mesh(new THREE.SphereGeometry(0.045,20,14),
   new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:0.35,depthTest:false}));
 highlight.renderOrder=9; highlight.visible=false; frida.add(highlight);
 var selectedId=null;
+/* forma do cabo vermelho conforme a tampa: aberta = desenrolado até a bancada;
+   fechada = enrolado dentro do compartimento oco da tampa */
+var CABLE_N=72, cableOpenSamples=[];
+for(var ci=0;ci<CABLE_N;ci++) cableOpenSamples.push(cableCurve.getPoint(ci/(CABLE_N-1)));
+function lidLocalToFrida(p){
+  var a=lidPivot.rotation.x, ca=Math.cos(a), sa=Math.sin(a);
+  return new THREE.Vector3(p.x, lidPivot.position.y + p.y*ca - p.z*sa,
+                              lidPivot.position.z + p.y*sa + p.z*ca);
+}
+function cableCoilPoint(t){
+  var ang=t*Math.PI*2*3.25, rx=0.145-0.022*t, rz=0.056-0.009*t;
+  return lidLocalToFrida(new THREE.Vector3(Math.cos(ang)*rx, 0.026+0.04*t, LID_Z+Math.sin(ang)*rz));
+}
+var lastCableK=-1;
+function updateCable(){
+  var k=lidOpen*lidOpen*(3-2*lidOpen); /* 1 = tampa aberta, 0 = fechada */
+  if(Math.abs(k-lastCableK)<0.0004) return;
+  lastCableK=k;
+  var pts=[];
+  for(var i2=0;i2<CABLE_N;i2++){
+    var t2=i2/(CABLE_N-1);
+    pts.push(cableCoilPoint(t2).lerp(cableOpenSamples[i2],k));
+  }
+  var curve=new THREE.CatmullRomCurve3(pts);
+  var old=cable.geometry;
+  cable.geometry=new THREE.TubeGeometry(curve,72,0.0062,8);
+  old.dispose();
+  cableRings.forEach(function(ring,ri){
+    var rt=0.015+ri*0.016;
+    ring.position.copy(curve.getPoint(rt));
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),curve.getTangent(rt));
+  });
+  var clampClosed=lidLocalToFrida(new THREE.Vector3(0.09,0.05,0.15));
+  clampG.position.copy(clampClosed.lerp(clampOpenPos,k));
+  clampG.rotation.set(Math.sin(k*Math.PI)*-0.45,-0.7*k,0);
+  /* etiqueta/destaque do cabo acompanham a forma atual */
+  var mid=curve.getPoint(0.45); mid.y+=0.075;
+  parts['cabo-at'].labelPos.copy(mid);
+  if(labelSprites['cabo-at']) labelSprites['cabo-at'].position.copy(mid);
+  if(selectedId==='cabo-at'&&highlight.visible){
+    highlight.position.copy(mid); highlight.position.y-=0.045;
+  }
+}
 var chipSel=document.getElementById('chipSel');
 var infoBox=document.getElementById('infoBox');
 function selectPart(id){
@@ -779,6 +857,7 @@ renderer.setAnimationLoop(function(){
   lidOpen+=(lidTarget-lidOpen)*Math.min(1,dt*4.5);
   if(Math.abs(lidTarget-lidOpen)<0.001)lidOpen=lidTarget;
   applyLid();
+  updateCable(); /* cabo vermelho recolhe/desdobra com a tampa */
   /* destaque pulsante + LED verde respirando */
   if(highlight.visible){
     var s=1+0.18*Math.sin(elapsed*5);
@@ -811,7 +890,7 @@ renderer.setAnimationLoop(function(){
   }
   renderer.render(scene,camera);
 });
-selectPart('saida-at');
+selectPart('emergencia');
 })();
 </script>
 </body>
