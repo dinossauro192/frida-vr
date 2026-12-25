@@ -480,17 +480,17 @@ rbox(0.014,0.04,0.05,0.004,M.rubber,SIDE_X-0.016,0.262,-0.062,sidePowerG);
 [-0.028,0.028].forEach(function(dz){
   sideCyl(0.0035,0.006,M.darkSteel,0.262,-0.062+dz,sidePowerG,12);
 });
-/* borne de terra com botão preto em estrela */
+/* borne de terra com botão preto em estrela, proporção real: botão de 50 mm */
 var sideEarthG=new THREE.Group(); bodyG.add(sideEarthG);
-sideCyl(0.013,0.018,brassSide(),0.128,-0.062,sideEarthG,20);
+sideCyl(0.009,0.014,brassSide(),0.128,-0.062,sideEarthG,20);
 function brassSide(){return mat(0xa8842c,0.35,0.85);}
-sideCyl(0.007,0.03,M.darkSteel,0.128,-0.062,sideEarthG,16);
-var earthStar=new THREE.Group(); earthStar.position.set(SIDE_X-0.034,0.128,-0.062); sideEarthG.add(earthStar);
-var earthHub=cyl(0.017,0.019,0.02,M.black,0,0,0,earthStar,24); earthHub.rotation.z=Math.PI/2;
+sideCyl(0.005,0.026,M.darkSteel,0.128,-0.062,sideEarthG,16);
+var earthStar=new THREE.Group(); earthStar.position.set(SIDE_X-0.030,0.128,-0.062); sideEarthG.add(earthStar);
+var earthHub=cyl(0.012,0.0135,0.018,M.black,0,0,0,earthStar,24); earthHub.rotation.z=Math.PI/2;
 for(var ei=0;ei<6;ei++){
   var ea=ei*Math.PI/3;
-  var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.0115,14,10),M.black);
-  lobe.position.set(0,Math.cos(ea)*0.023,Math.sin(ea)*0.023);
+  var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.0085,14,10),M.black);
+  lobe.position.set(0,Math.cos(ea)*0.0165,Math.sin(ea)*0.0165);
   lobe.scale.set(0.75,1,1); lobe.castShadow=true; earthStar.add(lobe);
 }
 /* fecho metálico triangular no centro da lateral */
@@ -923,17 +923,18 @@ var pdScreenLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.105,0.026),
   new THREE.MeshStandardMaterial({map:pdScreenTex,roughness:0.5,metalness:0.08}));
 pdScreenLabel.rotation.y=Math.PI/2;
 pdScreenLabel.position.set(0.206,0.098,0.115); pdScreenG.add(pdScreenLabel);
-/* borne de terra frontal esquerdo: bloco de latão + botão preto grande em estrela */
+/* borne de terra frontal esquerdo, em proporção real (base de 410 mm):
+   bloco de latão 25 x 35 x 20 mm, botão estrela com 50 mm de diâmetro */
 var pdBorneG=new THREE.Group(); pd.add(pdBorneG);
-rbox(0.042,0.078,0.038,0.004,brass,-0.155,0.071,0.196,pdBorneG);
-rbox(0.034,0.020,0.030,0.003,brass,-0.155,0.040,0.207,pdBorneG);
-cyl(0.012,0.012,0.040,M.darkSteel,-0.155,0.122,0.196,pdBorneG,16);
-var starKnob=new THREE.Group(); starKnob.position.set(-0.155,0.150,0.196); pdBorneG.add(starKnob);
-cyl(0.026,0.030,0.026,M.black,0,0,0,starKnob,24);
+rbox(0.025,0.035,0.020,0.003,brass,-0.155,0.058,0.192,pdBorneG);
+rbox(0.018,0.014,0.012,0.002,brass,-0.155,0.045,0.204,pdBorneG); /* terminal inferior, onde chega o cabo */
+cyl(0.006,0.006,0.026,M.darkSteel,-0.155,0.088,0.192,pdBorneG,16); /* haste/rosca ø12 mm */
+var starKnob=new THREE.Group(); starKnob.position.set(-0.155,0.108,0.192); pdBorneG.add(starKnob);
+cyl(0.013,0.015,0.018,M.black,0,0,0,starKnob,24);
 for(var sk=0;sk<5;sk++){
-  var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.018,16,12),M.black);
+  var lobe=new THREE.Mesh(new THREE.SphereGeometry(0.009,16,12),M.black);
   var ang=sk/5*Math.PI*2;
-  lobe.position.set(Math.cos(ang)*0.034,0,Math.sin(ang)*0.034);
+  lobe.position.set(Math.cos(ang)*0.016,0,Math.sin(ang)*0.016);
   lobe.scale.y=0.72; lobe.castShadow=true; starKnob.add(lobe);
 }
 /* símbolo de terra impresso na base, ao lado do borne */
@@ -987,8 +988,8 @@ var pdCableCurve=new THREE.CatmullRomCurve3([
   new THREE.Vector3(0.068,0.190,0.200),
   new THREE.Vector3(0.045,0.085,0.226),
   new THREE.Vector3(-0.055,0.030,0.238),
-  new THREE.Vector3(-0.145,0.045,0.224),
-  new THREE.Vector3(-0.155,0.062,0.218)
+  new THREE.Vector3(-0.145,0.042,0.224),
+  new THREE.Vector3(-0.155,0.045,0.213)
 ]);
 var pdCable=new THREE.Mesh(new THREE.TubeGeometry(pdCableCurve,80,0.0038,8),M.redCable);
 pdCable.castShadow=true; pdCableG.add(pdCable);
@@ -1439,7 +1440,7 @@ registerPart('pd-ponte','PD-TaD 80 — Ponte vermelha de ligação','Cabo/ponte 
 registerPart('pd-base','PD-TaD 80 — Base / unidade de medição','Base branca com pés pretos, anel branco sob o cilindro e logo BAUR na lateral esquerda: é a unidade de medição integrada ao acoplamento AT. Mede DP com sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC e localização de 10 a 12.800 m, com calibração IEC 60270, proteção IP54, separação galvânica entre a unidade de DP e o laptop e registro/compensação das correntes de fuga para o tan δ.',pdBaseG,new THREE.Vector3(-0.66,BENCH_Y+0.16,0.10));
 registerPart('pd-painel','PD-TaD 80 — Painel PD Detector','Painel frontal metálico “PD Detector” da base: conector preto retangular “VLF Generator”, LEDs, conector redondo metálico “Power Box” (PoE) e bornes amarelos e preto. É o painel de conexões da unidade de medição, como ao sair da maleta; nenhum cabo externo está plugado nele nesta cena.',pdPanelG,new THREE.Vector3(-0.36,BENCH_Y+0.18,0.24));
 registerPart('pd-screen','PD-TaD 80 — Screen (HV Cable)','Conector “Screen (HV Cable)” na lateral direita da base do PD-TaD 80, identificado na foto do equipamento ao sair da maleta. Nesta cena está sem cabo plugado; a ligação dele entra na etapa de conexão, conforme o procedimento.',pdScreenG,new THREE.Vector3(-0.12,BENCH_Y+0.18,0.16));
-registerPart('pd-borne-terra','PD-TaD 80 — Borne de terra (botão estrela)','Borne frontal esquerdo de latão com botão preto grande em estrela, de aperto manual, e símbolo de terra ao lado na base. É nele que chega o cabo vermelho fino que desce da parte superior do conjunto, na configuração ao sair da maleta.',pdBorneG,new THREE.Vector3(-0.60,BENCH_Y+0.26,0.24));
+registerPart('pd-borne-terra','PD-TaD 80 — Borne de terra (botão estrela)','Borne frontal esquerdo de latão com botão preto em estrela, de aperto manual, e símbolo de terra ao lado na base. É nele que chega o cabo vermelho fino que desce da parte superior do conjunto, na configuração ao sair da maleta.',pdBorneG,new THREE.Vector3(-0.60,BENCH_Y+0.26,0.24));
 registerPart('pd-cabo','PD-TaD 80 — Cabo vermelho superior','Cabo vermelho fino que sai da frente do topo, desce rente ao cilindro amarelo e chega ao borne de terra frontal com botão em estrela. Faz parte da configuração do PD-TaD 80 ao ser retirado da maleta; a sequência de ensaio/ligação não é definida nesta cena de reconhecimento.',pdCableG,new THREE.Vector3(-0.30,BENCH_Y+0.42,0.24));
 registerPart('pd-powerbox','Power Box — unidade central','Caixa branca de 160 × 120 × 240 mm e ~1,7 kg (logo BAUR, “Central power supply unit”): é a unidade central de alimentação do conjunto. Nesta cena está sem nenhum cabo plugado, com as 5 portas do manual expostas e numeradas na frente, pronta para você conectar os cabos na etapa de ligação. Selecione os itens “Power Box 1” a “Power Box 5” para ver a função de cada porta.',powerBoxG,new THREE.Vector3(0.20,BENCH_Y+0.24,0.36));
 registerPart('pb-1-rede','Power Box 1 — Alimentação da rede','Porta 1 do manual: conexão de alimentação da rede (tomada IEC, 100–240 V, 50/60 Hz). É por ela que a Power Box recebe energia da tomada; o LED ao lado da conexão acende quando a rede está conectada — nesta cena está apagado, pois nada está plugado.',pbPort1G,new THREE.Vector3(0.115,BENCH_Y+0.20,0.47));
