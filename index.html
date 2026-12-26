@@ -317,7 +317,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <li>Abra o endereço desta página direto no navegador do Quest e toque em <b>Entrar em VR</b>.</li>
       <li><b>Alavanca esquerda</b> anda pela cena; <b>alavanca direita</b> vira em passos de 30°.</li>
       <li>Aponte o controle e aperte o <b>gatilho</b> na tampa para abrir/fechar, ou numa parte para destacar.</li>
-      <li><b>X/A</b> traz o painel de treinamento/partes para perto; <b>Y/B</b> volta ao ponto inicial. Comece pela aba <b>TREINO</b>, escolha um ensaio e depois use <b>CONEXÕES</b>.</li>
+      <li>Durante o ensaio, o painel de instruções fica ancorado <b>à direita do notebook</b>, junto à mesa única, sem cobrir cubículo, FRIDA TD nem cabos. <b>X/A</b> mostra/oculta o painel (se estiver longe, traz para a frente); os botões no topo do painel permitem <b>recentralizar na frente</b>, voltar <b>ao lado do PC</b>, <b>afastar</b> ou <b>ocultar</b>. <b>Y/B</b> volta ao ponto inicial. Comece pela aba <b>TREINO</b>, escolha um ensaio e depois use <b>CONEXÕES</b>.</li>
     </ol>
     <h3>Fora do VR</h3>
     <p>Arraste para girar a vista, pinça ou roda do mouse para aproximar, WASD/setas para andar e clique nas partes ou na lista ao lado.</p>
@@ -2817,6 +2817,11 @@ function renderTrainingUi(){
   backSelect.disabled=backSelect.disabled||layoutAnimating;
 }
 function applyFlowLayout(modality){
+  /* painel de instruções acompanha o conjunto do ensaio: ao selecionar a
+     modalidade ele ancora à direita do notebook (mesa única); ao sair da
+     modalidade, volta a ser recentralizado na frente do operador */
+  if(modality)setPanelDock('notebook');
+  else if(panelDock==='notebook'||panelDock==='away')setPanelDock('front');
   animateEquipmentLayout(modality);
   resetCablesForLayout(modality);
   renderTrainingUi();
@@ -2966,11 +2971,22 @@ var vrPanel=new THREE.Group(); scene.add(vrPanel);
 var vrButtons=[];
 var panelCanvas=document.createElement('canvas'); panelCanvas.width=640; panelCanvas.height=1420;
 var panelTexture=new THREE.CanvasTexture(panelCanvas); panelTexture.colorSpace=THREE.SRGBColorSpace;
-var PANEL_H=1.42;
-var panelMesh=new THREE.Mesh(new THREE.PlaneGeometry(0.62,PANEL_H),
+/* painel um pouco menor que antes (0,60 x 1,33 m), mas ancorado a ~1 m do
+   operador junto ao notebook: o texto de 20 px passa de ~0,62° (a 1,86 m)
+   para ~1,0° de altura angular, bem mais legível no Quest e cobrindo menos
+   a cena */
+var PANEL_H=1.33;
+var PANEL_W=0.60;
+var panelFrame=new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W+0.024,PANEL_H+0.024),
+  new THREE.MeshBasicMaterial({color:0x0a141f}));
+panelFrame.position.z=-0.006; vrPanel.add(panelFrame);
+var panelMesh=new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W,PANEL_H),
   new THREE.MeshBasicMaterial({map:panelTexture,transparent:true}));
 vrPanel.add(panelMesh);
-var PANEL_W=0.62;
+/* posição do painel: 'notebook' = ancorado à direita do notebook na mesa
+   única durante a modalidade; 'front' = recentralizado na frente do
+   operador; 'away' = afastado para o lado leste; 'hidden' = oculto (X/A) */
+var panelDock='front';
 function drawVrPanel(){
   var g=panelCanvas.getContext('2d'),w=640,h=1420;
   g.fillStyle='rgba(13,22,34,0.94)';
@@ -2979,7 +2995,7 @@ function drawVrPanel(){
   g.fillStyle='#eef4fa'; g.font='700 38px system-ui,sans-serif'; g.textAlign='center';
   g.fillText(vrPanelMode==='startup'?'Inicialização — FRIDA TD':(vrPanelMode==='td'?'Tangente Delta — FRIDA TD':(vrPanelMode==='dp'?'Descargas Parciais — PD-TaD 80':(vrPanelMode==='vlf'?'Ensaio VLF — FRIDA TD':(vrPanelMode==='training'?'Treinamento — ensaios MT':(vrPanelMode==='connections'?'Conexões do ensaio':'Partes por equipamento'))))),w/2,54);
   g.font='500 24px system-ui,sans-serif'; g.fillStyle='#9db0c2';
-  g.fillText(vrPanelMode==='training'?'Siga o fluxo e aponte com o gatilho':'Escolha o equipamento e aponte com o gatilho',w/2,90);
+  g.fillText('Aponte com o gatilho · X/A mostra/oculta o painel',w/2,90);
   vrButtons.forEach(function(b){vrPanel.remove(b.mesh);});
   vrButtons=[];
   function addHit(x,y,bw,bh,action){
@@ -3019,6 +3035,24 @@ function drawVrPanel(){
         trainingMessage='Selecione primeiro um ensaio para organizar os equipamentos e liberar as conexões.';renderTrainingUi();}
       else vrPanelMode='connections';
       drawVrPanel();
+    });
+  })();
+  /* posição do painel: recentralizar na frente, ancorar à direita do
+     notebook, afastar para o leste ou ocultar — sem andar até o menu */
+  (function(){
+    var labels=[['⌖ NA FRENTE','front'],['▸ AO LADO DO PC','notebook'],
+      ['AFASTAR','away'],['OCULTAR','hidden']];
+    var bw=(w-56-18)/4;
+    labels.forEach(function(d,i){
+      var x=28+i*(bw+6),active=(panelDock===d[1]);
+      g.fillStyle=active?'#f2c230':'rgba(255,255,255,0.10)';
+      g.beginPath();g.roundRect(x,164,bw,28,9);g.fill();
+      g.fillStyle=active?'#14202e':'#eef4fa';
+      g.font='700 16px system-ui,sans-serif';g.textAlign='center';
+      g.fillText(d[0],x+bw/2,164+19);
+      addHit(x,164,bw,28,(function(kind){return function(){
+        setPanelDock(kind);drawVrPanel();
+      };})(d[1]));
     });
   })();
   if(vrPanelMode==='training'){
@@ -3129,13 +3163,62 @@ function headForward(){
   return f.normalize();
 }
 function summonPanel(){
+  /* recentralizar na frente do operador, perto (~1,05 m) e levemente à
+     direita, para ler sem andar e sem tapar o centro da cena */
   var head=headWorldPos(),f=headForward();
   var right=new THREE.Vector3(-f.z,0,f.x);
-  var pos=head.clone().addScaledVector(f,1.7).addScaledVector(right,-0.75);
-  pos.y=Math.max(1.2,Math.min(1.6,head.y-0.05));
+  var pos=head.clone().addScaledVector(f,1.02).addScaledVector(right,0.30);
+  pos.y=Math.max(1.24,Math.min(1.52,head.y-0.12));
+  panelDock='front';
   vrPanel.position.copy(pos);
   vrPanel.rotation.set(0,Math.atan2(head.x-pos.x,head.z-pos.z),0);
-  vrPanel.visible=true;
+  if(renderer.xr.isPresenting)vrPanel.visible=true;
+}
+/* pose ancorada ao conjunto frida/mesa/notebook: à direita do notebook do
+   ponto de vista do operador ao sul da mesa olhando para o cubículo
+   (notebook em (4,06, 0,60) na modalidade -> painel em ~(4,94, 1,38, 0,96),
+   virado para o operador, fora da linha de visão do cubículo, do FRIDA TD,
+   da mesa e dos cabos no piso). 'away' joga o painel para o lado leste. */
+function panelAnchorPose(kind){
+  var off=(kind==='away')?{x:1.58,y:1.02,z:0.78}:{x:0.88,y:0.94,z:0.36};
+  var ry=nbG.rotation.y,c=Math.cos(ry),sn=Math.sin(ry);
+  return {
+    pos:new THREE.Vector3(nbG.position.x+off.x*c+off.z*sn,
+      nbG.position.y+off.y,nbG.position.z-off.x*sn+off.z*c),
+    rotY:ry+(kind==='away'?-1.02:-0.72)
+  };
+}
+function setPanelDock(kind){
+  if(kind==='hidden'){panelDock='hidden';vrPanel.visible=false;return;}
+  if(kind==='front'){summonPanel();return;}
+  panelDock=kind;
+  /* só mostra de imediato dentro do VR; no desktop a posição acompanha a
+     modalidade, mas quem usa a página não ganha um painel flutuante na cena */
+  if(renderer.xr.isPresenting)vrPanel.visible=true;
+}
+function updatePanelDock(dt){
+  if(panelDock!=='notebook'&&panelDock!=='away')return;
+  if(trainingState!=='modality')return;
+  var pose=panelAnchorPose(panelDock);
+  var k=1-Math.exp(-dt*2.6); /* desliza suave, acompanhando o notebook */
+  vrPanel.position.lerp(pose.pos,k);
+  var dr=pose.rotY-vrPanel.rotation.y;
+  while(dr>Math.PI)dr-=Math.PI*2;
+  while(dr<-Math.PI)dr+=Math.PI*2;
+  vrPanel.rotation.y+=dr*k;
+  vrPanel.rotation.x=0;vrPanel.rotation.z=0;
+}
+/* X/A: alterna mostrar/ocultar; se o painel estiver visível mas longe do
+   operador, traz para a frente em vez de ocultar */
+function togglePanel(){
+  if(!vrPanel.visible){
+    if(trainingState==='modality'&&selectedModality)setPanelDock('notebook');
+    else summonPanel();
+    vrPanel.visible=true;
+    return;
+  }
+  if(headWorldPos().distanceTo(vrPanel.position)>1.7){summonPanel();return;}
+  setPanelDock('hidden');
 }
 function resetVrPosition(){
   rig.rotation.y=SPAWN.rot; rig.position.y=0;
@@ -3198,7 +3281,7 @@ function updateVrLocomotion(dt){
     [4,5].forEach(function(idx){
       var pressed=!!(btns[idx]&&btns[idx].pressed);
       if(pressed&&!c.userData.prevButtons[idx]){
-        if(idx===4)summonPanel(); else resetVrPosition();
+        if(idx===4)togglePanel(); else resetVrPosition();
       }
       c.userData.prevButtons[idx]=pressed;
     });
@@ -5725,6 +5808,7 @@ renderer.setAnimationLoop(function(){
     if(hoverRing.visible){hoverRing.scale.set(s,s,s);hoverRing.lookAt(camera.position);}
   }
   ledG2.material.emissiveIntensity=(typeof bootState!=='undefined'&&bootState&&bootState.power)?(0.9+0.5*Math.sin(elapsed*2.4)):0.05;
+  updatePanelDock(dt);
   if(renderer.xr.isPresenting){
     updateVrHover();
     updateVrLocomotion(dt);
