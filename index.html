@@ -2289,24 +2289,25 @@ Object.keys(parts).forEach(function(id){
 
 
 /* ---------- vara de manobra de aterramento (referência RITZ) ----------
-   Vara telescópica laranja em escala real (~1,85 m), seção verde-limão
-   junto ao cabeçote metálico com gancho, manopla preta e etiqueta.
+   Vara telescópica laranja curta (~1,50 m), seção verde-limão junto
+   ao cabeçote metálico com gancho, manopla preta e etiqueta.
    Fica apoiada em suporte próprio junto à área de ensaio, a oeste do
    Q-03 e fora do arco das portas (pivô x=2,95, z=-0,88, raio 0,74 m).
-   O cabo de aterramento próprio liga o olhal inferior da vara (com
-   cinta de cobre até o cabeçote) à barra TERRA do cubículo. */
+   O cabo VERDE de aterramento liga o olhal inferior da vara (com
+   cinta de cobre até o cabeçote) à barra TERRA do cubículo, rente
+   ao chão. */
 var ROD_HOME_POS=new THREE.Vector3(2.68,0,0.22);
 var ROD_HOME_ROT={x:-0.05,z:0.14};
 var rodSupportG=new THREE.Group();rodSupportG.position.copy(ROD_HOME_POS);scene.add(rodSupportG);
 (function(){
   var supMat=mat(0x3a424c,0.55,0.55);
   rbox(0.42,0.035,0.34,0.01,supMat,0.10,0.018,0,rodSupportG);
-  cyl(0.020,0.020,1.22,supMat,0.24,0.64,0,rodSupportG,16);
-  [0.42,1.12].forEach(function(y){
+  cyl(0.020,0.020,0.98,supMat,0.24,0.52,0,rodSupportG,16);
+  [0.40,0.90].forEach(function(y){
     var arm=box(0.30,0.025,0.035,supMat,0.10,y,0,rodSupportG);arm.rotation.z=0.10;
     var cradle=new THREE.Mesh(new THREE.TorusGeometry(0.038,0.007,8,20,Math.PI),
       supMat);
-    cradle.position.set(-0.045-(y-0.42)*0.14,y+0.018,0);
+    cradle.position.set(-0.045-(y-0.40)*0.14,y+0.018,0);
     cradle.rotation.z=Math.PI;cradle.castShadow=true;rodSupportG.add(cradle);
   });
   textPlane('VARA DE ATERRAMENTO',0.34,0.055,'#14202e','#f2c230',rodSupportG,0.10,0.075,0.176);
@@ -2321,30 +2322,30 @@ rodG.position.copy(ROD_HOME_POS);rodG.rotation.set(ROD_HOME_ROT.x,0,ROD_HOME_ROT
   for(var i=0;i<5;i++)cyl(0.032,0.032,0.012,M.black,0,0.10+i*0.055,0,rodG,24);
   cyl(0.034,0.038,0.045,M.black,0,0.045,0,rodG,24);
   /* tubo telescópico laranja em duas seções, com anel de trava */
-  cyl(0.021,0.023,0.78,orange,0,0.74,0,rodG,24);
-  cyl(0.027,0.027,0.055,M.black,0,1.14,0,rodG,24);
-  cyl(0.018,0.020,0.42,orangeDark,0,1.35,0,rodG,24);
+  cyl(0.021,0.023,0.53,orange,0,0.615,0,rodG,24);
+  cyl(0.027,0.027,0.055,M.black,0,0.89,0,rodG,24);
+  cyl(0.018,0.020,0.25,orangeDark,0,1.035,0,rodG,24);
   /* seção verde-limão junto ao cabeçote, como na foto */
-  cyl(0.019,0.019,0.20,lime,0,1.65,0,rodG,24);
+  cyl(0.019,0.019,0.16,lime,0,1.24,0,rodG,24);
   /* cabeçote metálico com gancho/terminal de contato */
-  cyl(0.024,0.027,0.13,M.steel,0,1.80,0,rodG,24);
-  cyl(0.012,0.012,0.09,M.darkSteel,0,1.90,0,rodG,16);
-  var hook=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.0085,10,24,Math.PI*1.45),M.steel);
-  hook.position.set(0.018,1.965,0);hook.rotation.z=-0.55;hook.castShadow=true;rodG.add(hook);
-  var tip=cyl(0.006,0.010,0.055,M.steel,-0.030,1.925,0,rodG,14);tip.rotation.z=0.65;
-  /* cinta de cobre do cabeçote ao olhal do cabo de aterramento */
-  box(0.008,1.22,0.003,copper,0.024,1.02,0.012,rodG);
+  cyl(0.024,0.027,0.10,M.steel,0,1.37,0,rodG,24);
+  cyl(0.012,0.012,0.07,M.darkSteel,0,1.445,0,rodG,16);
+  var hook=new THREE.Mesh(new THREE.TorusGeometry(0.040,0.0085,10,24,Math.PI*1.45),M.steel);
+  hook.position.set(0.016,1.50,0);hook.rotation.z=-0.55;hook.castShadow=true;rodG.add(hook);
+  var tip=cyl(0.006,0.010,0.050,M.steel,-0.027,1.465,0,rodG,14);tip.rotation.z=0.65;
+  /* cinta de cobre do cabeçote ao olhal do cabo verde de aterramento */
+  box(0.008,0.95,0.003,copper,0.024,0.895,0.012,rodG);
   var lug=cyl(0.020,0.020,0.010,copper,0.045,0.42,0.020,rodG,20);lug.rotation.x=Math.PI/2;
   cyl(0.008,0.008,0.016,M.darkSteel,0.045,0.42,0.020,rodG,14).rotation.x=Math.PI/2;
   /* etiqueta técnica no tubo */
-  var tag=textPlane('ATERRAMENTO · 13,8 kV',0.30,0.045,'#26313d','#ffffff',rodG,0,0.82,0.0245);
+  var tag=textPlane('ATERRAMENTO · 13,8 kV',0.26,0.045,'#26313d','#ffffff',rodG,0,0.68,0.0245);
   tag.rotation.z=Math.PI/2;
-  var tag2=textPlane('VARA DE MANOBRA',0.24,0.04,'#f2c230','#14202e',rodG,0,1.34,0.0215);
+  var tag2=textPlane('VARA DE MANOBRA',0.20,0.04,'#f2c230','#14202e',rodG,0,1.03,0.0215);
   tag2.rotation.z=Math.PI/2;
 })();
 registerPart('acessorio-vara','Acessórios — Vara de manobra de aterramento',
-  'Vara de manobra telescópica laranja (~1,85 m), com seção verde-limão junto ao cabeçote metálico com gancho, manopla preta e etiqueta. Fica no suporte junto à área de ensaio. Uso no simulador: conectar o cabo de aterramento próprio da vara à barra TERRA do cubículo e, somente após a rampa até zero e o desligamento, tocar cada terminal olhal L1, L2 e L3 para descarregar a energia armazenada fase a fase. Sem o cabo ligado ao terra ela não descarrega. Nunca usar durante a aplicação de AT; a vara não substitui o aterramento de segurança final.',
-  rodG,new THREE.Vector3(2.50,1.55,0.30));
+  'Vara de manobra telescópica laranja curta (~1,50 m), com seção verde-limão junto ao cabeçote metálico com gancho, manopla preta e etiqueta. Fica no suporte junto à área de ensaio. Uso no simulador: conectar o cabo VERDE de aterramento entre o olhal da vara e a barra TERRA do cubículo (rente ao chão) e, somente após a rampa até zero e o desligamento, tocar cada terminal olhal L1, L2 e L3 para descarregar a energia armazenada fase a fase. Sem o cabo verde ligado ao terra ela não descarrega. Nunca usar durante a aplicação de AT; a vara não substitui o aterramento de segurança final.',
+  rodG,new THREE.Vector3(2.50,1.20,0.30));
 rodSupportG.traverse(function(o){if(o.isMesh){o.userData.partId='acessorio-vara';pickables.push(o);}});
 
 /* ---------- partes separadas por equipamento ----------
@@ -2637,13 +2638,13 @@ var EQUIPMENT_INFO={
 };
 var MODALITY_INFO={
   vlf:{name:'ENSAIO VLF',layout:'FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada e cali na posição inicial. Cali não é usado no VLF.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Conectar o cabo da vara de manobra à barra TERRA.','Executar; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório didático.'],
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Executar; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório didático.'],
     cables:['at','jumper-l12','jumper-l23','earth-frida','rod-earth','mains','pb-frida','usb']},
   td:{name:'ENSAIO TANGENTE DELTA',layout:'FRIDA TD no chão próximo ao cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 sobre a bancada recuada e cali na posição inicial. Cali não é usado no Tangente Delta.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Conectar o cabo da vara de manobra à barra TERRA.','Executar os níveis, registrar tan δ/capacitância, comparar fases; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura e aplicar o aterramento de segurança.'],
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Executar os níveis, registrar tan δ/capacitância, comparar fases; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura e aplicar o aterramento de segurança.'],
     cables:['at','pd-hv','earth-frida','earth-pd','earth-phase-1','earth-phase-2','screen','rod-earth','mains','pb-frida','ethernet','vse','usb']},
   dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'FRIDA TD no chão ao lado do cubículo como fonte de tensão, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada medindo DP, com cali disponível somente nesta modalidade.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Conectar o cabo da vara de manobra à barra TERRA.','Executar a medição com PRPD didático; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.'],
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Executar a medição com PRPD didático; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.'],
     cables:['at','pd-hv','earth-frida','earth-pd','screen','rod-earth','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black','usb']}
 };
 var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
@@ -3750,8 +3751,8 @@ var CABLES=[
  {id:'usb',name:'Cabo USB FRIDA TD ↔ notebook (software)',color:0x2456a6,radius:0.0038,
   ends:[{label:'plugue USB do FRIDA TD',home:new THREE.Vector3(1.00,0.455,1.86)},{label:'plugue USB do notebook',home:new THREE.Vector3(1.12,0.455,1.86)}],
   pairs:[['frida-usb','nb-usb']]},
- {id:'rod-earth',name:'Cabo de aterramento da vara de manobra (verde/amarelo)',color:0x1c8a4d,radius:0.006,
-  ends:[{label:'ponta da vara',home:new THREE.Vector3(2.48,0.03,0.52)},{label:'ponta barra TERRA',home:new THREE.Vector3(2.62,0.03,0.52)}],
+ {id:'rod-earth',name:'Cabo VERDE de aterramento da vara de manobra (vara ↔ barra TERRA)',color:0x00a651,radius:0.006,
+  ends:[{label:'ponta verde — olhal da vara',home:new THREE.Vector3(2.48,0.03,0.52)},{label:'ponta verde — barra TERRA',home:new THREE.Vector3(2.62,0.03,0.52)}],
   pairs:[['vara-terra','cub-terra']]},
  {id:'cali-red',name:'Cabo vermelho do cali (garra)',color:0xc8102e,radius:0.0038,
   ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(0.96,0.455,2.06)},{label:'garra vermelha',home:new THREE.Vector3(1.08,0.455,2.06)}],
@@ -4142,12 +4143,12 @@ function rodSelectAction(){
   }
   if(!rodInDischarge()){
     rodState.armed=false;
-    setConnMessage('Vara de manobra no suporte. Conecte o cabo dela à barra TERRA; ela será usada na finalização, após a rampa até zero, tocando L1, L2 e L3.',false);
+    setConnMessage('Vara de manobra no suporte. Conecte o cabo VERDE dela entre a vara e a barra TERRA; ela será usada na finalização, após a rampa até zero, tocando L1, L2 e L3.',false);
     refreshRodUi();return;
   }
   if(!rodCableConnected()){
     rodState.armed=false;
-    setConnMessage('A vara não descarrega sem o cabo de aterramento: conecte o cabo da vara entre o olhal da vara e a barra TERRA do cubículo (pelo piso), depois selecione a vara de novo.',false);
+    setConnMessage('A vara não descarrega sem o cabo de aterramento: conecte o cabo VERDE da vara entre o olhal da vara e a barra TERRA do cubículo (rente ao chão), depois selecione a vara de novo.',false);
     beep(false);refreshRodUi();return;
   }
   rodState.armed=true;
@@ -4181,7 +4182,7 @@ function applyRodToPhase(phase){
   }
   if(!rodCableConnected()){
     rodState.armed=false;
-    setConnMessage('A vara não descarregou '+phase+': o cabo de aterramento da vara não está ligado à barra TERRA. Conecte o cabo da vara à barra TERRA e tente de novo.',false);
+    setConnMessage('A vara não descarregou '+phase+': o cabo VERDE de aterramento da vara não está ligado à barra TERRA. Conecte o cabo verde entre a vara e a barra TERRA e tente de novo.',false);
     beep(false);refreshRodUi();return;
   }
   if(rodState.discharged[phase]){
@@ -4215,7 +4216,7 @@ function rodEnterDischarge(mod,eventFn){
   if(ft)ft.innerHTML='Tensão zero. Selecione a <b>vara de manobra aterrada</b> e toque em cada terminal olhal <b>L1, L2 e L3</b> para descarregar a energia armazenada. O cabo <b>não</b> está liberado só porque o ensaio terminou.';
   setConnMessage(rodCableConnected()?
     'Tensão zero. Selecione a vara de manobra e descarregue L1, L2 e L3 tocando em cada terminal olhal.':
-    'Tensão zero, mas o cabo da vara não está ligado à barra TERRA: conecte-o primeiro, depois descarregue L1, L2 e L3 com a vara.',rodCableConnected());
+    'Tensão zero, mas o cabo VERDE da vara não está ligado à barra TERRA: conecte-o primeiro, depois descarregue L1, L2 e L3 com a vara.',rodCableConnected());
   beep(rodCableConnected());refreshRodUi();
 }
 function rodGuardFinish(actionLabel){
@@ -4238,7 +4239,7 @@ function refreshRodUi(){
           ['L1','L2','L3'].map(function(ph){
             return ph+' '+(rodState.discharged[ph]?'✓ descarregada':'○ pendente');
           }).join(' · ')+
-          (rodCableConnected()?' · cabo da vara ligado à barra TERRA ✓':' · ⛔ cabo da vara NÃO ligado à barra TERRA')+
+          (rodCableConnected()?' · cabo verde da vara ligado à barra TERRA ✓':' · ⛔ cabo verde da vara NÃO ligado à barra TERRA')+
           (rodState.armed?' · vara selecionada: toque no terminal olhal':' · selecione a vara e toque em cada olhal')+'.';
       }else if(a&&(a.run.phase==='safe'||a.run.phase==='done')){
         st.textContent='Descarga com a vara concluída ('+rodOrderText()+'). A vara não substitui o aterramento de segurança final.';
@@ -4273,13 +4274,13 @@ function rodUpdate(dt){
     var t=rodState.animT;
     var k=Math.sin(Math.min(1,t)*Math.PI); /* vai até o olhal e volta ao suporte */
     var tp=terminalPos('ensaio-'+rodState.animPhase.toLowerCase());
-    /* cabeça da vara (local ~y1,95) encosta na frente do olhal */
+    /* cabeça da vara curta (local ~y1,45) encosta na frente do olhal */
     /* vara inclinada para a frente: cabeçote encosta no olhal dentro do
        compartimento, manopla baixa ao sul da porta, sem afundar no piso */
-    var targetPos=new THREE.Vector3(tp.x,0.02,0.38);
+    var targetPos=new THREE.Vector3(tp.x,0.02,-0.11);
     rodG.position.copy(ROD_HOME_POS).lerp(targetPos,k*0.96);
     rodG.rotation.z=ROD_HOME_ROT.z*(1-k)+0.02*k;
-    rodG.rotation.x=ROD_HOME_ROT.x*(1-k)-1.15*k;
+    rodG.rotation.x=ROD_HOME_ROT.x*(1-k)-1.09*k;
     if(cableById['rod-earth'])redrawCable(cableById['rod-earth']);
     refreshTerminalMarkers();
     if(rodState.animT>=1){
@@ -4309,7 +4310,7 @@ var READINESS={
     ['Terra de proteção da carcaça do FRIDA TD na barra TERRA',function(){return connDone('earth-frida');}],
     ['Jacaré AT num terminal do conjunto L1+L2+L3',atDirectToPhase],
     ['USB FRIDA TD ↔ notebook (comunicação com o software)',function(){return connDone('usb');}],
-    ['Cabo da vara de manobra ligado à barra TERRA',function(){return connDone('rod-earth');}]
+    ['Cabo VERDE da vara ligado entre a vara e a barra TERRA',function(){return connDone('rod-earth');}]
   ]},
   td:{name:'Tan Delta',items:[
     ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
@@ -4321,7 +4322,7 @@ var READINESS={
     ['Cabo VSE FRIDA TD ↔ PD-TaD',function(){return connDone('vse');}],
     ['Ethernet notebook ↔ Power Box 3',function(){return connDone('ethernet');}],
     ['USB FRIDA TD ↔ notebook (software)',function(){return connDone('usb');}],
-    ['Cabo da vara de manobra ligado à barra TERRA',function(){return connDone('rod-earth');}]
+    ['Cabo VERDE da vara ligado entre a vara e a barra TERRA',function(){return connDone('rod-earth');}]
   ]},
   dp:{name:'Descargas Parciais',items:[
     ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
@@ -4334,7 +4335,7 @@ var READINESS={
     ['PD-TaD (terminal B) ligado à fase selecionada',function(){return typeof dpPdToSelected==='function'&&dpPdToSelected();}],
     ['Cali ligado (vermelho na fase/PD-TaD e preto no terra)',function(){return typeof dpCaliConnected==='function'&&dpCaliConnected();}],
     ['USB FRIDA TD ↔ notebook (software)',function(){return connDone('usb');}],
-    ['Cabo da vara de manobra ligado à barra TERRA',function(){return connDone('rod-earth');}]
+    ['Cabo VERDE da vara ligado entre a vara e a barra TERRA',function(){return connDone('rod-earth');}]
   ]}
 };
 function readiness(){
