@@ -1714,7 +1714,7 @@ var braidTex=canvasTex(128,128,function(g,w,h){
 });
 braidTex.wrapS=braidTex.wrapT=THREE.RepeatWrapping; braidTex.repeat.set(3,5);
 var braidMat=new THREE.MeshStandardMaterial({map:braidTex,roughness:0.45,metalness:0.75});
-function bolt(parent,x,y,z,r){
+function cubBolt(parent,x,y,z,r){
   var b=cyl(r||0.010,r||0.010,0.014,M.steel,x,y,z,parent,6); b.rotation.x=Math.PI/2;
   cyl((r||0.010)*1.7,(r||0.010)*1.7,0.004,M.darkSteel,x,y,z-0.006,parent,16).rotation.x=Math.PI/2;
   return b;
@@ -1726,7 +1726,7 @@ box(0.68,0.84,0.025,cubMat.inner,0,0.52,-0.30,cubCableStructG);
   box(0.04,0.84,0.04,cubMat.shellDark,sx,0.52,0.60,cubCableStructG);
   for(var hy=0;hy<11;hy++)
     cyl(0.006,0.006,0.01,M.black,sx+(sx<0?0.016:-0.016),0.16+hy*0.072,0.42,cubCableStructG,8).rotation.z=Math.PI/2;
-  [0.18,0.52,0.86].forEach(function(by){bolt(cubCableStructG,sx,by,0.625,0.009);});
+  [0.18,0.52,0.86].forEach(function(by){cubBolt(cubCableStructG,sx,by,0.625,0.009);});
 });
 box(0.68,0.03,0.95,cubMat.shellDark,0,0.115,0.16,cubCableStructG); /* piso do compartimento */
 /* chapa superior de suporte das buchas + suportes e parafusos */
@@ -1735,15 +1735,15 @@ box(0.68,0.035,0.10,cubMat.shellDark,0,0.745,-0.02,cubCableStructG);
 PHASE_X.forEach(function(px){
   box(0.05,0.09,0.03,cubMat.shellDark,px,0.70,-0.10,cubCableStructG);
 });
-[-0.31,-0.11,0.11,0.31].forEach(function(bx){bolt(cubCableStructG,bx,0.905,-0.038,0.008);});
+[-0.31,-0.11,0.11,0.31].forEach(function(bx){cubBolt(cubCableStructG,bx,0.905,-0.038,0.008);});
 /* painel metálico superior identificado DISJUNTOR, acima da porta de cabos */
 box(0.74,0.075,0.025,cubMat.shellDark,0,0.902,0.655,cubCableStructG);
 textPlane('DISJUNTOR',0.34,0.05,'#26313d','#ffffff',cubCableStructG,0,0.902,0.670);
-[-0.32,-0.16,0,0.16,0.32].forEach(function(bx){bolt(cubCableStructG,bx,0.902,0.672,0.008);});
+[-0.32,-0.16,0,0.16,0.32].forEach(function(bx){cubBolt(cubCableStructG,bx,0.902,0.672,0.008);});
 /* trilhos horizontais de fixação dos cabos */
 [0.47,0.28].forEach(function(ry){
   box(0.64,0.045,0.025,cubMat.shellDark,0,ry,0.055,cubCableStructG);
-  [-0.30,0.30].forEach(function(bx){bolt(cubCableStructG,bx,ry,0.072,0.008);});
+  [-0.30,0.30].forEach(function(bx){cubBolt(cubCableStructG,bx,ry,0.072,0.008);});
 });
 var buchaG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
 var terminalG=[new THREE.Group(),new THREE.Group(),new THREE.Group()];
@@ -1770,7 +1770,7 @@ PHASE_X.forEach(function(px,i){
   var nose=cyl(0.034,0.044,0.045,buchaMat,0,0,0.20,bg,24); nose.rotation.x=Math.PI/2;
   var mouth=cyl(0.021,0.021,0.012,M.black,0,0,0.222,bg,20); mouth.rotation.x=Math.PI/2;
   [[-0.058,0.058],[0.058,0.058],[-0.058,-0.058],[0.058,-0.058]].forEach(function(p){
-    bolt(bg,p[0],p[1],0.016,0.007);
+    cubBolt(bg,p[0],p[1],0.016,0.007);
   });
   /* TERMINAL_Lx: olhal em cobre estanhado, DESCONECTADO abaixo da bucha */
   var tg=terminalG[i]; tg.name='TERMINAL_'+pn; tg.position.set(px,0.64,0.16); cubCableG.add(tg);
@@ -1803,7 +1803,7 @@ PHASE_X.forEach(function(px,i){
     var clamp=new THREE.Mesh(new THREE.TorusGeometry(0.034,0.007,8,26),M.steel);
     clamp.position.set(0,cy,0); clamp.rotation.x=Math.PI/2; clamp.castShadow=true; cg.add(clamp);
     box(0.03,0.03,0.09,M.darkSteel,0,cy,-0.07,cg);
-    bolt(cg,0.045,cy,0.005,0.007); bolt(cg,-0.045,cy,0.005,0.007);
+    cubBolt(cg,0.045,cy,0.005,0.007); cubBolt(cg,-0.045,cy,0.005,0.007);
   });
   /* BLINDAGEM_Lx: malha visível na terminação + rabicho à barra TERRA */
   var sg=blindagemG[i]; sg.name='BLINDAGEM_'+pn; cubCableG.add(sg);
@@ -1816,7 +1816,7 @@ PHASE_X.forEach(function(px,i){
   var ag=aterramentoG[i]; ag.name='ATERRAMENTO_'+pn; ag.position.set(px,0.155,0.42); cubCableG.add(ag);
   box(0.050,0.052,0.020,cubMat.copperDark,0,0,0,ag);
   cyl(0.012,0.012,0.018,tinnedMat,0.012,0,0.012,ag,14).rotation.x=Math.PI/2;
-  bolt(ag,0,0,0.018,0.011);
+  cubBolt(ag,0,0,0.018,0.011);
 });
 /* BARRA_TERRA inferior de cobre + placa TERRA + condutor verde/amarelo */
 var cubEarthG=new THREE.Group(); cubEarthG.name='BARRA_TERRA'; cubicle.add(cubEarthG);
@@ -1824,7 +1824,7 @@ box(0.68,0.048,0.014,cubMat.copper,0,0.155,0.42,cubEarthG);
 [-0.32,0.32].forEach(function(px){
   box(0.052,0.052,0.022,cubMat.copperDark,px,0.155,0.435,cubEarthG);
   cyl(0.015,0.015,0.05,M.steel,px,0.155,0.46,cubEarthG,16).rotation.x=Math.PI/2;
-  bolt(cubEarthG,px,0.155,0.478,0.010);
+  cubBolt(cubEarthG,px,0.155,0.478,0.010);
 });
 textPlane('⏚ TERRA',0.20,0.055,'#1c8a4d','#ffffff',cubEarthG,0,0.225,0.435);
 var gyPts=[new THREE.Vector3(-0.32,0.155,0.44),new THREE.Vector3(-0.355,0.22,0.40),
@@ -1832,7 +1832,7 @@ var gyPts=[new THREE.Vector3(-0.32,0.155,0.44),new THREE.Vector3(-0.355,0.22,0.4
 var gy=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(gyPts),32,0.008,10),greenYellowMat);
 gy.castShadow=true; cubEarthG.add(gy);
 box(0.035,0.06,0.02,M.darkSteel,-0.345,0.60,0.30,cubEarthG);
-bolt(cubEarthG,-0.345,0.60,0.315,0.009);
+cubBolt(cubEarthG,-0.345,0.60,0.315,0.009);
 /* modo inspeção das camadas do cabo (oculta a cobertura externa) */
 var cableLayersOn=false;
 function setCableLayers(on){
