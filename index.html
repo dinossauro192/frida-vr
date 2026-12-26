@@ -2900,9 +2900,10 @@ function updateVrLocomotion(dt){
 }
 
 /* ---------- câmera fora do VR ---------- */
-var cam={az:0.18,el:0.28,dist:5.4,tx:2.05,ty:0.95,tz:0.30,tAz:0.18,tEl:0.28,tDist:5.4,tTx:2.05,tTy:0.95,tTz:0.30};
+var cam={az:0.18,el:0.28,dist:4.35,tx:2.05,ty:0.95,tz:0.30,tAz:0.18,tEl:0.28,tDist:4.35,tTx:2.05,tTy:0.95,tTz:0.30};
 function setViewGeral(){
-  cam.tAz=0.18;cam.tEl=0.28;cam.tDist=(stage.clientWidth<640?5.85:5.4);
+  /* distâncias mantêm a câmera dentro da sala (parede sul em z=4,90) */
+  cam.tAz=0.18;cam.tEl=0.28;cam.tDist=(stage.clientWidth<640?4.55:4.35);
   cam.tTx=2.05;cam.tTy=0.95;cam.tTz=0.30;
 }
 setViewGeral(); cam.az=cam.tAz;cam.el=cam.tEl;cam.dist=cam.tDist;
