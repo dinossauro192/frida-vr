@@ -187,7 +187,16 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <button type="button" id="vlfEmergencyBtn" class="emergBtn">⛔ PARADA DE EMERGÊNCIA — cortar AT</button>
       <div id="vlfFinishBox" class="hiddenFlow">
         <h4>Finalização segura</h4>
-        <p class="muted" id="vlfFinishText">Aguarde a descarga da energia armazenada. O cabo <b>não</b> está liberado só porque o ensaio terminou.</p>
+        <p class="muted" id="vlfFinishText">Após a rampa até zero, descarregue <b>cada fase (L1, L2 e L3)</b> com a vara de manobra conectada ao terra. O cabo <b>não</b> está liberado só porque o ensaio terminou, e a vara não substitui o aterramento de segurança final.</p>
+        <div class="rodFinish" id="vlfRodBox">
+          <p class="muted" id="vlfRodStatus">Descarga com a vara de manobra: aguardando o fim do ensaio.</p>
+          <div class="flowActions">
+            <button type="button" class="rodSelectBtn">Selecionar vara de manobra</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L1" disabled>Descarregar L1 com a vara</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L2" disabled>Descarregar L2 com a vara</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L3" disabled>Descarregar L3 com a vara</button>
+          </div>
+        </div>
         <div class="flowActions">
           <button type="button" id="vlfSafeBtn" disabled>Confirmar condição segura</button>
           <button type="button" id="vlfEarthBtn" disabled>Aplicar aterramento de segurança</button>
@@ -239,7 +248,16 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <button type="button" id="tdEmergencyBtn" class="emergBtn">⛔ PARADA DE EMERGÊNCIA — cortar AT</button>
       <div id="tdFinishBox" class="hiddenFlow">
         <h4>Finalização segura</h4>
-        <p class="muted" id="tdFinishText">Aguarde a descarga. O cabo <b>não</b> está liberado só porque a medição terminou.</p>
+        <p class="muted" id="tdFinishText">Após a rampa até zero, descarregue <b>cada fase (L1, L2 e L3)</b> com a vara de manobra conectada ao terra. O cabo <b>não</b> está liberado só porque a medição terminou, e a vara não substitui o aterramento de segurança final.</p>
+        <div class="rodFinish" id="tdRodBox">
+          <p class="muted" id="tdRodStatus">Descarga com a vara de manobra: aguardando o fim do ensaio.</p>
+          <div class="flowActions">
+            <button type="button" class="rodSelectBtn">Selecionar vara de manobra</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L1" disabled>Descarregar L1 com a vara</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L2" disabled>Descarregar L2 com a vara</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L3" disabled>Descarregar L3 com a vara</button>
+          </div>
+        </div>
         <div class="flowActions">
           <button type="button" id="tdSafeBtn" disabled>Confirmar condição segura</button>
           <button type="button" id="tdEarthBtn" disabled>Aplicar aterramento de segurança</button>
@@ -300,7 +318,16 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <button type="button" id="dpEmergencyBtn" class="emergBtn">⛔ PARADA DE EMERGÊNCIA — cortar AT</button>
       <div id="dpFinishBox" class="hiddenFlow">
         <h4>Finalização segura</h4>
-        <p class="muted" id="dpFinishText">Aguarde a descarga. O cabo <b>não</b> está liberado só porque a medição terminou.</p>
+        <p class="muted" id="dpFinishText">Após a rampa até zero, descarregue <b>cada fase (L1, L2 e L3)</b> com a vara de manobra conectada ao terra. O cabo <b>não</b> está liberado só porque a medição terminou, e a vara não substitui o aterramento de segurança final.</p>
+        <div class="rodFinish" id="dpRodBox">
+          <p class="muted" id="dpRodStatus">Descarga com a vara de manobra: aguardando o fim do ensaio.</p>
+          <div class="flowActions">
+            <button type="button" class="rodSelectBtn">Selecionar vara de manobra</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L1" disabled>Descarregar L1 com a vara</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L2" disabled>Descarregar L2 com a vara</button>
+            <button type="button" class="rodPhaseBtn" data-rod-phase="L3" disabled>Descarregar L3 com a vara</button>
+          </div>
+        </div>
         <div class="flowActions">
           <button type="button" id="dpSafeBtn" disabled>Confirmar condição segura</button>
           <button type="button" id="dpEarthBtn" disabled>Aplicar aterramento de segurança</button>
@@ -2260,6 +2287,66 @@ Object.keys(parts).forEach(function(id){
   if(id==='mala2')parts[id].labelPos.y=0.44;
 });
 
+
+/* ---------- vara de manobra de aterramento (referência RITZ) ----------
+   Vara telescópica laranja em escala real (~1,85 m), seção verde-limão
+   junto ao cabeçote metálico com gancho, manopla preta e etiqueta.
+   Fica apoiada em suporte próprio junto à área de ensaio, a oeste do
+   Q-03 e fora do arco das portas (pivô x=2,95, z=-0,88, raio 0,74 m).
+   O cabo de aterramento próprio liga o olhal inferior da vara (com
+   cinta de cobre até o cabeçote) à barra TERRA do cubículo. */
+var ROD_HOME_POS=new THREE.Vector3(2.68,0,0.22);
+var ROD_HOME_ROT={x:-0.05,z:0.14};
+var rodSupportG=new THREE.Group();rodSupportG.position.copy(ROD_HOME_POS);scene.add(rodSupportG);
+(function(){
+  var supMat=mat(0x3a424c,0.55,0.55);
+  rbox(0.42,0.035,0.34,0.01,supMat,0.10,0.018,0,rodSupportG);
+  cyl(0.020,0.020,1.22,supMat,0.24,0.64,0,rodSupportG,16);
+  [0.42,1.12].forEach(function(y){
+    var arm=box(0.30,0.025,0.035,supMat,0.10,y,0,rodSupportG);arm.rotation.z=0.10;
+    var cradle=new THREE.Mesh(new THREE.TorusGeometry(0.038,0.007,8,20,Math.PI),
+      supMat);
+    cradle.position.set(-0.045-(y-0.42)*0.14,y+0.018,0);
+    cradle.rotation.z=Math.PI;cradle.castShadow=true;rodSupportG.add(cradle);
+  });
+  textPlane('VARA DE ATERRAMENTO',0.34,0.055,'#14202e','#f2c230',rodSupportG,0.10,0.075,0.176);
+})();
+var rodG=new THREE.Group();rodG.name='VARA_MANOBRA_ATERRAMENTO';
+rodG.position.copy(ROD_HOME_POS);rodG.rotation.set(ROD_HOME_ROT.x,0,ROD_HOME_ROT.z);scene.add(rodG);
+(function(){
+  var orange=mat(0xf26a00,0.42,0.05),orangeDark=mat(0xd85400,0.48,0.05);
+  var lime=mat(0xb7d900,0.42,0.05),copper=mat(0xb87333,0.32,0.9);
+  /* manopla preta inferior com frisos */
+  cyl(0.027,0.031,0.30,M.rubber,0,0.21,0,rodG,24);
+  for(var i=0;i<5;i++)cyl(0.032,0.032,0.012,M.black,0,0.10+i*0.055,0,rodG,24);
+  cyl(0.034,0.038,0.045,M.black,0,0.045,0,rodG,24);
+  /* tubo telescópico laranja em duas seções, com anel de trava */
+  cyl(0.021,0.023,0.78,orange,0,0.74,0,rodG,24);
+  cyl(0.027,0.027,0.055,M.black,0,1.14,0,rodG,24);
+  cyl(0.018,0.020,0.42,orangeDark,0,1.35,0,rodG,24);
+  /* seção verde-limão junto ao cabeçote, como na foto */
+  cyl(0.019,0.019,0.20,lime,0,1.65,0,rodG,24);
+  /* cabeçote metálico com gancho/terminal de contato */
+  cyl(0.024,0.027,0.13,M.steel,0,1.80,0,rodG,24);
+  cyl(0.012,0.012,0.09,M.darkSteel,0,1.90,0,rodG,16);
+  var hook=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.0085,10,24,Math.PI*1.45),M.steel);
+  hook.position.set(0.018,1.965,0);hook.rotation.z=-0.55;hook.castShadow=true;rodG.add(hook);
+  var tip=cyl(0.006,0.010,0.055,M.steel,-0.030,1.925,0,rodG,14);tip.rotation.z=0.65;
+  /* cinta de cobre do cabeçote ao olhal do cabo de aterramento */
+  box(0.008,1.22,0.003,copper,0.024,1.02,0.012,rodG);
+  var lug=cyl(0.020,0.020,0.010,copper,0.045,0.42,0.020,rodG,20);lug.rotation.x=Math.PI/2;
+  cyl(0.008,0.008,0.016,M.darkSteel,0.045,0.42,0.020,rodG,14).rotation.x=Math.PI/2;
+  /* etiqueta técnica no tubo */
+  var tag=textPlane('ATERRAMENTO · 13,8 kV',0.30,0.045,'#26313d','#ffffff',rodG,0,0.82,0.0245);
+  tag.rotation.z=Math.PI/2;
+  var tag2=textPlane('VARA DE MANOBRA',0.24,0.04,'#f2c230','#14202e',rodG,0,1.34,0.0215);
+  tag2.rotation.z=Math.PI/2;
+})();
+registerPart('acessorio-vara','Acessórios — Vara de manobra de aterramento',
+  'Vara de manobra telescópica laranja (~1,85 m), com seção verde-limão junto ao cabeçote metálico com gancho, manopla preta e etiqueta. Fica no suporte junto à área de ensaio. Uso no simulador: conectar o cabo de aterramento próprio da vara à barra TERRA do cubículo e, somente após a rampa até zero e o desligamento, tocar cada terminal olhal L1, L2 e L3 para descarregar a energia armazenada fase a fase. Sem o cabo ligado ao terra ela não descarrega. Nunca usar durante a aplicação de AT; a vara não substitui o aterramento de segurança final.',
+  rodG,new THREE.Vector3(2.50,1.55,0.30));
+rodSupportG.traverse(function(o){if(o.isMesh){o.userData.partId='acessorio-vara';pickables.push(o);}});
+
 /* ---------- partes separadas por equipamento ----------
    A numeração vale só dentro de cada equipamento (frida 1–11 do painel,
    Power Box 1–5); nada de lista única misturando tudo. */
@@ -2295,7 +2382,7 @@ var PART_GROUPS=[
   ]},
   {title:'ACESSÓRIOS',sub:'Malas, notebook e cabos soltos',sections:[
     {title:'Transporte e conexão',
-     ids:['mala1','mala2','cabos-conexao','pd-notebook']}
+     ids:['mala1','mala2','cabos-conexao','pd-notebook','acessorio-vara']}
   ]}
 ];
 var partEquip={};
@@ -2312,7 +2399,8 @@ function shortPartName(id){
     .replace(/^Power Box — unidade central$/,'Unidade central')
     .replace(/^FRIDA TD · Lateral — /,'')
     .replace(/^Calibrador cali — /,'')
-    .replace(/^Cubículo MT — /,'');
+    .replace(/^Cubículo MT — /,'')
+    .replace(/^Acessórios — /,'');
 }
 
 /* etiquetas flutuantes */
@@ -2424,6 +2512,7 @@ var chipSel=document.getElementById('chipSel');
 var infoBox=document.getElementById('infoBox');
 var vrGroupIndex=1; /* aba do painel VR: equipamento exibido */
 function selectPart(id){
+  if(id&&typeof rodHandlePartSelect==='function'&&rodHandlePartSelect(id))return;
   selectedId=id;
   Object.keys(labelSprites).forEach(function(k){labelSprites[k].visible=(k===id);});
   document.querySelectorAll('#partGrid button').forEach(function(b){
@@ -2548,14 +2637,14 @@ var EQUIPMENT_INFO={
 };
 var MODALITY_INFO={
   vlf:{name:'ENSAIO VLF',layout:'FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada e cali na posição inicial. Cali não é usado no VLF.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Executar, finalizar com rampa/descarga/aterramento e ler o relatório didático.'],
-    cables:['at','jumper-l12','jumper-l23','earth-frida','mains','pb-frida','usb']},
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Conectar o cabo da vara de manobra à barra TERRA.','Executar; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório didático.'],
+    cables:['at','jumper-l12','jumper-l23','earth-frida','rod-earth','mains','pb-frida','usb']},
   td:{name:'ENSAIO TANGENTE DELTA',layout:'FRIDA TD no chão próximo ao cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 sobre a bancada recuada e cali na posição inicial. Cali não é usado no Tangente Delta.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Executar os níveis, registrar tan δ/capacitância, comparar fases e finalizar com descarga/aterramento.'],
-    cables:['at','pd-hv','earth-frida','earth-pd','earth-phase-1','earth-phase-2','screen','mains','pb-frida','ethernet','vse','usb']},
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Conectar o cabo da vara de manobra à barra TERRA.','Executar os níveis, registrar tan δ/capacitância, comparar fases; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura e aplicar o aterramento de segurança.'],
+    cables:['at','pd-hv','earth-frida','earth-pd','earth-phase-1','earth-phase-2','screen','rod-earth','mains','pb-frida','ethernet','vse','usb']},
   dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'FRIDA TD no chão ao lado do cubículo como fonte de tensão, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada medindo DP, com cali disponível somente nesta modalidade.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Executar a medição com PRPD didático e finalizar com descarga/aterramento e relatório.'],
-    cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black','usb']}
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Conectar o cabo da vara de manobra à barra TERRA.','Executar a medição com PRPD didático; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.'],
+    cables:['at','pd-hv','earth-frida','earth-pd','screen','rod-earth','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black','usb']}
 };
 var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
 var EQUIP_INITIAL={};
@@ -2723,6 +2812,7 @@ function cableHomesFor(modality){
       homes[c.id]=c.ends.map(function(e){return e.initialHome.clone();});
     }
   });
+  if(homes['rod-earth'])homes['rod-earth']=[new THREE.Vector3(2.48,0.03,0.52),new THREE.Vector3(2.62,0.03,0.52)];
   var fridaTarget=layoutTransform('frida',modality).pos;
   if(homes.at)homes.at[1]=fridaTarget.clone().add(clampOpenPos);
   if(modality==='dp'){
@@ -2732,6 +2822,7 @@ function cableHomesFor(modality){
   return homes;
 }
 function resetCablesForLayout(modality){
+  if(typeof rodReset==='function')rodReset();
   if(typeof CABLES==='undefined')return;
   var homes=cableHomesFor(modality);
   pendingEnd=null;
@@ -3564,7 +3655,8 @@ function defTerminal(id,name,parent,x,y,z,capacity,partId){
 defTerminal('ensaio-l1','ENSAIO L1 — terminal olhal (cubículo)',cubicle,-0.22,0.695,0.18,3,'cub-ensaio-l1');
 defTerminal('ensaio-l2','ENSAIO L2 — terminal olhal (cubículo)',cubicle,0,0.695,0.18,3,'cub-ensaio-l2');
 defTerminal('ensaio-l3','ENSAIO L3 — terminal olhal (cubículo)',cubicle,0.22,0.695,0.18,3,'cub-ensaio-l3');
-defTerminal('cub-terra','Barra TERRA do cubículo',cubicle,0,0.155,0.475,7,'cub-terra');
+defTerminal('cub-terra','Barra TERRA do cubículo',cubicle,0,0.155,0.475,8,'cub-terra');
+defTerminal('vara-terra','Olhal de aterramento da vara de manobra',rodG,0.045,0.42,0.035,1,'acessorio-vara');
 defTerminal('frida-hv','Saída AT do FRIDA TD (plug)',frida,0.15,BODY_H+0.095,-0.064,1,'cabo-at');
 defTerminal('frida-terra','Terra do FRIDA TD (lateral)',frida,-W/2-0.050,0.128,-0.062,1,'lat-terra');
 defTerminal('frida-power','Alimentação do FRIDA TD (lateral)',frida,-W/2-0.040,0.262,-0.062,1,'lat-alimentacao');
@@ -3658,6 +3750,9 @@ var CABLES=[
  {id:'usb',name:'Cabo USB FRIDA TD ↔ notebook (software)',color:0x2456a6,radius:0.0038,
   ends:[{label:'plugue USB do FRIDA TD',home:new THREE.Vector3(1.00,0.455,1.86)},{label:'plugue USB do notebook',home:new THREE.Vector3(1.12,0.455,1.86)}],
   pairs:[['frida-usb','nb-usb']]},
+ {id:'rod-earth',name:'Cabo de aterramento da vara de manobra (verde/amarelo)',color:0x1c8a4d,radius:0.006,
+  ends:[{label:'ponta da vara',home:new THREE.Vector3(2.48,0.03,0.52)},{label:'ponta barra TERRA',home:new THREE.Vector3(2.62,0.03,0.52)}],
+  pairs:[['vara-terra','cub-terra']]},
  {id:'cali-red',name:'Cabo vermelho do cali (garra)',color:0xc8102e,radius:0.0038,
   ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(0.96,0.455,2.06)},{label:'garra vermelha',home:new THREE.Vector3(1.08,0.455,2.06)}],
   pairs:pairsWith(['cali-red'],ENSAIOS.concat(['pd-top-b']))},
@@ -3857,7 +3952,11 @@ function setConnMessage(msg,ok){
   chipSel.textContent=msg;
 }
 function selectCableEnd(cableId,endIndex){
-  if(typeof anyTestRunning==='function'&&anyTestRunning()){setConnMessage('AT aplicada/calibração em andamento (simulação): não manipule cabos. Encerre com rampa ou parada de emergência.',false);beep(false);return;}
+  if(typeof anyTestRunning==='function'&&anyTestRunning()&&!(cableId==='rod-earth'&&typeof rodInDischarge==='function'&&rodInDischarge())){
+    setConnMessage(cableId==='rod-earth'?
+      '⛔ Cabo da vara bloqueado com AT aplicada: ele deve estar ligado à barra TERRA antes do ensaio; na finalização (descarga) ele pode ser conectado.':
+      'AT aplicada/calibração em andamento (simulação): não manipule cabos. Encerre com rampa ou parada de emergência.',false);
+    beep(false);return;}
   if(trainingState!=='modality'){
     setConnMessage('Primeiro inicie o treinamento e selecione um ensaio. As conexões são liberadas depois da organização dos equipamentos.',false);
     beep(false);vrPanelMode='training';drawVrPanel();return;
@@ -3879,7 +3978,12 @@ function disconnectEnd(cableId,endIndex){
   refreshTerminalMarkers();if(typeof syncStartup==='function')syncStartup();updateConnectionUi();
 }
 function tryConnectTerminal(terminalId){
-  if(typeof anyTestRunning==='function'&&anyTestRunning()){setConnMessage('AT aplicada/calibração em andamento (simulação): conexões bloqueadas durante a execução.',false);beep(false);return;}
+  if(typeof rodState!=='undefined'&&rodState.armed&&terminalId.indexOf('ensaio-')===0){
+    applyRodToPhase(terminalId.slice(-2).toUpperCase());return;
+  }
+  if(typeof anyTestRunning==='function'&&anyTestRunning()&&
+     !(pendingEnd&&pendingEnd.cableId==='rod-earth'&&typeof rodInDischarge==='function'&&rodInDischarge())){
+    setConnMessage('AT aplicada/calibração em andamento (simulação): conexões bloqueadas durante a execução.',false);beep(false);return;}
   if(trainingState!=='modality'){
     setConnMessage('Primeiro inicie o treinamento e selecione um ensaio para liberar as conexões.',false);
     beep(false);vrPanelMode='training';drawVrPanel();return;
@@ -3956,6 +4060,238 @@ clampG.traverse(function(o){
 });
 cable.userData.connCable='at';
 
+/* ---------- vara de manobra: descarga fase a fase na finalização ----------
+   Uso real: vara conectada por cabo próprio à barra TERRA; ao finalizar
+   o ensaio (rampa até zero + desligamento), descarrega-se cada fase
+   tocando o terminal olhal com a vara. A vara não substitui o
+   aterramento de segurança final e nunca é usada com AT aplicada. */
+var rodState={armed:false,discharged:{L1:false,L2:false,L3:false},order:[],
+  animT:1,animPhase:null,sparkT:0};
+var rodSpark=(function(){
+  var g=new THREE.Group();g.visible=false;scene.add(g);
+  var core=new THREE.Mesh(new THREE.SphereGeometry(0.030,16,12),
+    new THREE.MeshBasicMaterial({color:0xfff3b0,transparent:true,opacity:0.95,depthTest:false}));
+  core.renderOrder=14;g.add(core);
+  for(var i=0;i<10;i++){
+    var a=i/10*Math.PI*2;
+    var pts=[new THREE.Vector3(0,0,0),
+      new THREE.Vector3(Math.cos(a)*0.09,Math.sin(a)*0.09,0.02),
+      new THREE.Vector3(Math.cos(a+0.5)*0.16,Math.sin(a+0.5)*0.16,0.04)];
+    var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({color:0xf2c230,transparent:true,opacity:0.95,depthTest:false}));
+    line.renderOrder=14;g.add(line);
+  }
+  var label=makeLabel('DESCARGA');label.scale.set(0.30,0.066,1);
+  label.position.set(0,0.16,0.05);g.add(label);g.userData.label=label;
+  return g;
+})();
+function rodReset(){
+  if(typeof rodState==='undefined')return;
+  rodState.armed=false;rodState.discharged={L1:false,L2:false,L3:false};
+  rodState.order=[];rodState.animT=1;rodState.animPhase=null;rodState.sparkT=0;
+  if(typeof rodG!=='undefined'){
+    rodG.position.copy(ROD_HOME_POS);
+    rodG.rotation.set(ROD_HOME_ROT.x,0,ROD_HOME_ROT.z);
+  }
+  if(typeof rodSpark!=='undefined')rodSpark.visible=false;
+  refreshRodUi();
+}
+function rodCableConnected(){
+  return typeof cableById!=='undefined'&&!!cableById['rod-earth']&&connDone('rod-earth');
+}
+function rodActiveRun(){
+  if(selectedModality==='vlf'&&typeof vlfRun!=='undefined'&&vlfRun)return {mod:'vlf',run:vlfRun,event:vlfEvent};
+  if(selectedModality==='td'&&typeof tdRun!=='undefined'&&tdRun)return {mod:'td',run:tdRun,event:tdEvent};
+  if(selectedModality==='dp'&&typeof dpRun!=='undefined'&&dpRun)return {mod:'dp',run:dpRun,event:dpEvent};
+  return null;
+}
+function rodAtApplied(){
+  var a=rodActiveRun();if(!a)return false;
+  return a.run.phase==='running'||a.run.phase==='rampdown'||a.run.voltage>0.01;
+}
+function rodInDischarge(){
+  var a=rodActiveRun();return !!a&&a.run.phase==='discharge';
+}
+function rodMissingPhases(){
+  return ['L1','L2','L3'].filter(function(ph){return !rodState.discharged[ph];});
+}
+function rodAllDischarged(){return rodMissingPhases().length===0;}
+function rodOrderText(){
+  return rodState.order.length?rodState.order.join(' → '):'nenhuma fase descarregada';
+}
+function rodDischargeSound(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    var t=audioCtx.currentTime;
+    [0,0.09,0.20].forEach(function(off,i){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='sawtooth';o.frequency.setValueAtTime(1400-i*350,t+off);
+      o.frequency.exponentialRampToValueAtTime(180,t+off+0.07);
+      g.gain.setValueAtTime(0.035,t+off);
+      g.gain.exponentialRampToValueAtTime(0.001,t+off+0.08);
+      o.connect(g);g.connect(audioCtx.destination);o.start(t+off);o.stop(t+off+0.09);
+    });
+  }catch(err){}
+}
+function rodSelectAction(){
+  rodState._selecting=true;selectPart('acessorio-vara');rodState._selecting=false;
+  if(rodAtApplied()){
+    rodState.armed=false;
+    setConnMessage('⛔ Vara de manobra bloqueada: há AT aplicada (ou rampa em andamento). A vara só é usada depois da rampa até zero e do desligamento, para descarregar cada fase.',false);
+    beep(false);refreshRodUi();return;
+  }
+  if(!rodInDischarge()){
+    rodState.armed=false;
+    setConnMessage('Vara de manobra no suporte. Conecte o cabo dela à barra TERRA; ela será usada na finalização, após a rampa até zero, tocando L1, L2 e L3.',false);
+    refreshRodUi();return;
+  }
+  if(!rodCableConnected()){
+    rodState.armed=false;
+    setConnMessage('A vara não descarrega sem o cabo de aterramento: conecte o cabo da vara entre o olhal da vara e a barra TERRA do cubículo (pelo piso), depois selecione a vara de novo.',false);
+    beep(false);refreshRodUi();return;
+  }
+  rodState.armed=true;
+  setConnMessage('Vara de manobra selecionada e aterrada. Toque em cada terminal olhal para descarregar: falta '+rodMissingPhases().join(', ')+'.',true);
+  beep(true);refreshRodUi();
+}
+function rodHandlePartSelect(id){
+  if(typeof rodState==='undefined')return false;
+  if(id==='acessorio-vara'){
+    if(rodState._selecting)return false;
+    rodSelectAction();return true;
+  }
+  var m=id&&id.match(/^cub-ensaio-(l[123])$/);
+  if(m&&rodState.armed){
+    applyRodToPhase(m[1].toUpperCase());
+    return true;
+  }
+  return false;
+}
+function applyRodToPhase(phase){
+  phase=String(phase||'').toUpperCase();
+  if(['L1','L2','L3'].indexOf(phase)<0)return;
+  if(rodAtApplied()){
+    setConnMessage('⛔ Descarga com a vara bloqueada: há AT aplicada (ou rampa em andamento). Aguarde a rampa até zero e o desligamento.',false);
+    beep(false);return;
+  }
+  var a=rodActiveRun();
+  if(!a||a.run.phase!=='discharge'){
+    setConnMessage('A descarga com a vara é a etapa de finalização: ela libera depois da rampa até zero e do desligamento do ensaio.',false);
+    beep(false);return;
+  }
+  if(!rodCableConnected()){
+    rodState.armed=false;
+    setConnMessage('A vara não descarregou '+phase+': o cabo de aterramento da vara não está ligado à barra TERRA. Conecte o cabo da vara à barra TERRA e tente de novo.',false);
+    beep(false);refreshRodUi();return;
+  }
+  if(rodState.discharged[phase]){
+    setConnMessage('A fase '+phase+' já foi descarregada com a vara. Falta: '+rodMissingPhases().join(', ')+'.',false);
+    beep(false);return;
+  }
+  rodState.armed=true;
+  rodState.discharged[phase]=true;rodState.order.push(phase);
+  rodState.animT=0;rodState.animPhase=phase;rodState.sparkT=0.85;
+  var tp=terminalPos('ensaio-'+phase.toLowerCase());
+  rodSpark.position.copy(tp);rodSpark.position.z+=0.06;rodSpark.visible=true;
+  rodSpark.userData.label.material.map=makeLabel('DESCARGA '+phase).material.map;
+  rodDischargeSound();
+  a.event('Descarga da energia armazenada da fase '+phase+' com a vara de manobra aterrada na barra TERRA.');
+  var missing=rodMissingPhases();
+  if(missing.length){
+    setConnMessage('⚡ Fase '+phase+' descarregada com a vara. Falta descarregar: '+missing.join(', ')+'. Toque no próximo terminal olhal.',true);
+  }else{
+    rodState.armed=false;
+    a.run.phase='safe';
+    a.event('Descarga concluída nas três fases com a vara ('+rodOrderText()+'). Confirmar condição segura e aplicar o aterramento de segurança.');
+    var ft=document.getElementById(a.mod+'FinishText');
+    if(ft)ft.innerHTML='Descarga concluída em L1, L2 e L3 com a vara aterrada. Confirme a condição segura e aplique o <b>aterramento de segurança</b> — a vara não o substitui.';
+    setConnMessage('⚡ L1, L2 e L3 descarregadas com a vara. Confirme a condição segura e aplique o aterramento de segurança para encerrar.',true);
+  }
+  refreshRodUi();updateConnectionUi();
+}
+function rodEnterDischarge(mod,eventFn){
+  eventFn('Tensão em zero e equipamento desligado. Descarregar cada fase (L1, L2 e L3) com a vara de manobra ligada à barra TERRA.');
+  var ft=document.getElementById(mod+'FinishText');
+  if(ft)ft.innerHTML='Tensão zero. Selecione a <b>vara de manobra aterrada</b> e toque em cada terminal olhal <b>L1, L2 e L3</b> para descarregar a energia armazenada. O cabo <b>não</b> está liberado só porque o ensaio terminou.';
+  setConnMessage(rodCableConnected()?
+    'Tensão zero. Selecione a vara de manobra e descarregue L1, L2 e L3 tocando em cada terminal olhal.':
+    'Tensão zero, mas o cabo da vara não está ligado à barra TERRA: conecte-o primeiro, depois descarregue L1, L2 e L3 com a vara.',rodCableConnected());
+  beep(rodCableConnected());refreshRodUi();
+}
+function rodGuardFinish(actionLabel){
+  var missing=rodMissingPhases();
+  if(missing.length){
+    setConnMessage('Encerramento bloqueado: ainda falta descarregar '+missing.join(', ')+' com a vara de manobra aterrada antes de '+actionLabel+'.',false);
+    beep(false);refreshRodUi();return false;
+  }
+  return true;
+}
+function refreshRodUi(){
+  if(typeof rodState==='undefined')return;
+  ['vlf','td','dp'].forEach(function(mod){
+    var st=document.getElementById(mod+'RodStatus');
+    var isMod=selectedModality===mod;
+    var a=isMod?rodActiveRun():null;
+    if(st){
+      if(a&&a.run.phase==='discharge'){
+        st.innerHTML='Descarga com a vara de manobra: '+
+          ['L1','L2','L3'].map(function(ph){
+            return ph+' '+(rodState.discharged[ph]?'✓ descarregada':'○ pendente');
+          }).join(' · ')+
+          (rodCableConnected()?' · cabo da vara ligado à barra TERRA ✓':' · ⛔ cabo da vara NÃO ligado à barra TERRA')+
+          (rodState.armed?' · vara selecionada: toque no terminal olhal':' · selecione a vara e toque em cada olhal')+'.';
+      }else if(a&&(a.run.phase==='safe'||a.run.phase==='done')){
+        st.textContent='Descarga com a vara concluída ('+rodOrderText()+'). A vara não substitui o aterramento de segurança final.';
+      }else{
+        st.textContent='Descarga com a vara de manobra: após a rampa até zero, tocar L1, L2 e L3 com a vara ligada à barra TERRA'+
+          (rodCableConnected()?' (cabo já ligado ✓).':' (cabo ainda não ligado).');
+      }
+    }
+  });
+  document.querySelectorAll('.rodPhaseBtn').forEach(function(b){
+    var ph=b.dataset.rodPhase;
+    b.disabled=!rodInDischarge()||rodState.discharged[ph];
+    b.textContent=rodState.discharged[ph]?('✓ '+ph+' descarregada com a vara'):('Descarregar '+ph+' com a vara');
+  });
+}
+document.querySelectorAll('.rodSelectBtn').forEach(function(b){
+  b.addEventListener('click',function(){rodSelectAction();});
+});
+document.querySelectorAll('.rodPhaseBtn').forEach(function(b){
+  b.addEventListener('click',function(){applyRodToPhase(b.dataset.rodPhase);});
+});
+function rodUpdate(dt){
+  if(typeof rodState==='undefined')return;
+  if(rodState.sparkT>0){
+    rodState.sparkT-=dt;
+    var s=1+0.35*Math.sin(rodState.sparkT*28);
+    rodSpark.scale.set(s,s,s);
+    if(rodState.sparkT<=0)rodSpark.visible=false;
+  }
+  if(rodState.animT<1&&rodState.animPhase){
+    rodState.animT=Math.min(1,rodState.animT+dt/1.15);
+    var t=rodState.animT;
+    var k=Math.sin(Math.min(1,t)*Math.PI); /* vai até o olhal e volta ao suporte */
+    var tp=terminalPos('ensaio-'+rodState.animPhase.toLowerCase());
+    /* cabeça da vara (local ~y1,95) encosta na frente do olhal */
+    /* vara inclinada para a frente: cabeçote encosta no olhal dentro do
+       compartimento, manopla baixa ao sul da porta, sem afundar no piso */
+    var targetPos=new THREE.Vector3(tp.x,0.02,0.38);
+    rodG.position.copy(ROD_HOME_POS).lerp(targetPos,k*0.96);
+    rodG.rotation.z=ROD_HOME_ROT.z*(1-k)+0.02*k;
+    rodG.rotation.x=ROD_HOME_ROT.x*(1-k)-1.15*k;
+    if(cableById['rod-earth'])redrawCable(cableById['rod-earth']);
+    refreshTerminalMarkers();
+    if(rodState.animT>=1){
+      rodG.position.copy(ROD_HOME_POS);
+      rodG.rotation.set(ROD_HOME_ROT.x,0,ROD_HOME_ROT.z);
+      rodState.animPhase=null;
+      if(cableById['rod-earth'])redrawCable(cableById['rod-earth']);
+    }
+  }
+}
+refreshRodUi();
+
 /* prontidão por modalidade: só verificação de conexões, sem parâmetros */
 function connDone(id){return cableConnected(cableById[id]);}
 function atDirectToPhase(){
@@ -3972,7 +4308,8 @@ var READINESS={
     ['JUMPER L2–L3 instalado entre olhais',function(){return connDone('jumper-l23');}],
     ['Terra de proteção da carcaça do FRIDA TD na barra TERRA',function(){return connDone('earth-frida');}],
     ['Jacaré AT num terminal do conjunto L1+L2+L3',atDirectToPhase],
-    ['USB FRIDA TD ↔ notebook (comunicação com o software)',function(){return connDone('usb');}]
+    ['USB FRIDA TD ↔ notebook (comunicação com o software)',function(){return connDone('usb');}],
+    ['Cabo da vara de manobra ligado à barra TERRA',function(){return connDone('rod-earth');}]
   ]},
   td:{name:'Tan Delta',items:[
     ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
@@ -3983,7 +4320,8 @@ var READINESS={
     ['Jumpers e cali fora do circuito TD',function(){return typeof tdJumpersOff==='function'&&tdJumpersOff()&&tdCaliOff();}],
     ['Cabo VSE FRIDA TD ↔ PD-TaD',function(){return connDone('vse');}],
     ['Ethernet notebook ↔ Power Box 3',function(){return connDone('ethernet');}],
-    ['USB FRIDA TD ↔ notebook (software)',function(){return connDone('usb');}]
+    ['USB FRIDA TD ↔ notebook (software)',function(){return connDone('usb');}],
+    ['Cabo da vara de manobra ligado à barra TERRA',function(){return connDone('rod-earth');}]
   ]},
   dp:{name:'Descargas Parciais',items:[
     ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
@@ -3995,7 +4333,8 @@ var READINESS={
     ['AT do FRIDA TD no terminal superior A do PD-TaD',function(){return cableById.at.ends[1].terminal==='pd-top-a';}],
     ['PD-TaD (terminal B) ligado à fase selecionada',function(){return typeof dpPdToSelected==='function'&&dpPdToSelected();}],
     ['Cali ligado (vermelho na fase/PD-TaD e preto no terra)',function(){return typeof dpCaliConnected==='function'&&dpCaliConnected();}],
-    ['USB FRIDA TD ↔ notebook (software)',function(){return connDone('usb');}]
+    ['USB FRIDA TD ↔ notebook (software)',function(){return connDone('usb');}],
+    ['Cabo da vara de manobra ligado à barra TERRA',function(){return connDone('rod-earth');}]
   ]}
 };
 function readiness(){
@@ -4070,6 +4409,7 @@ function updateConnectionUi(){
   if(typeof vlfRefreshUi==='function')vlfRefreshUi();
   if(typeof tdRefreshUi==='function')tdRefreshUi();
   if(typeof dpRefreshUi==='function')dpRefreshUi();
+  if(typeof refreshRodUi==='function')refreshRodUi();
   drawVrPanel();
 }
 document.querySelectorAll('[data-modality]').forEach(function(b){
@@ -4312,7 +4652,7 @@ function vlfRefreshUi(){
 }
 function vlfPhaseLabel(){
   return {idle:'Aguardando verificação',running:'AT APLICADA (simulação)',rampdown:'Reduzindo tensão…',
-    discharge:'Descarga da energia armazenada…',safe:'Tensão zero — confirmar segurança e aterrar',
+    discharge:'Tensão zero — descarregar L1/L2/L3 com a vara aterrada',safe:'Tensão zero — confirmar segurança e aterrar',
     done:'Encerrado com aterramento aplicado'}[vlfRun.phase]||vlfRun.phase;
 }
 function vlfDrawReadout(){
@@ -4361,7 +4701,7 @@ function vlfStartTest(){
   vlfRun={phase:'running',tMin:0,voltage:0,current:0,peakCurrent:0,peakVoltage:0,
     result:'Em execução',events:[],graph:[[0,0]],safeConfirmed:false,earthApplied:false,
     dischargeT:0,scenario:cfg.scenario,speed:60,eventDone:false};
-  vlfSafetyEarthMesh.visible=false;
+  vlfSafetyEarthMesh.visible=false;rodReset();
   vlfEvent('Início da aplicação de tensão ('+cfg.wave+', '+vlfFmt(cfg.freq,2)+' Hz, ajuste '+vlfFmt(cfg.voltage,1)+' kVrms).');
   setConnMessage('Ensaio VLF iniciado (simulação acelerada '+vlfRun.speed+'×). Não manipule cabos/jumpers com AT aplicada.',true);
   beep(true);updateConnectionUi();
@@ -4380,7 +4720,7 @@ function vlfEmergency(){
     vlfEvent('Parada de emergência acionada — AT cortada imediatamente.');
     vlfRun.voltage=0;vlfRun.current=0;
     vlfRun.graph.push([vlfRun.tMin,0]);
-    setConnMessage('⛔ Parada de emergência: AT cortada. Aguarde a descarga e siga a finalização segura.',false);
+    setConnMessage('⛔ Parada de emergência: AT cortada. Descarregue L1, L2 e L3 com a vara aterrada e siga a finalização segura.',false);
     beep(false);updateConnectionUi();
   }else{
     setConnMessage('Parada de emergência acionada (sem AT aplicada no momento).',false);beep(false);
@@ -4452,30 +4792,23 @@ function vlfUpdate(dt){
     vlfRun.graph.push([vlfRun.tMin,vlfRun.voltage]);
     if(vlfRun.voltage<=0){
       vlfRun.phase='discharge';vlfRun.dischargeT=0;vlfRun.current=0;
-      vlfEvent('Tensão em zero; descarregando a energia armazenada no cabo.');
-      var ft=vlfEl('vlfFinishText');
-      if(ft)ft.innerHTML='Descarga da energia armazenada em andamento… O cabo <b>não</b> está liberado só porque o ensaio terminou.';
+      rodEnterDischarge('vlf',vlfEvent);
     }
   }else if(vlfRun.phase==='discharge'){
-    vlfRun.dischargeT+=dt;
-    if(vlfRun.dischargeT>=3){
-      vlfRun.phase='safe';
-      vlfEvent('Descarga concluída (simulação). Confirmar condição segura e aplicar aterramento.');
-      var ft2=vlfEl('vlfFinishText');
-      if(ft2)ft2.innerHTML='Descarga concluída. Confirme a condição segura e aplique o aterramento de segurança antes de encerrar.';
-      setConnMessage('Descarga concluída. Confirme a condição segura e aplique o aterramento.',true);beep(true);
-    }
+    vlfRun.dischargeT+=dt; /* aguarda a descarga manual fase a fase com a vara */
   }
   vlfRefreshUi();
   if(vrPanelMode==='vlf')drawVrPanel();
 }
 function vlfConfirmSafe(){
-  if(vlfRun.phase!=='safe')return;
+  if(vlfRun.phase==='discharge'){rodGuardFinish('confirmar a condição segura');return;}
+  if(vlfRun.phase!=='safe'||!rodGuardFinish('confirmar a condição segura'))return;
   vlfRun.safeConfirmed=true;vlfEvent('Condição segura confirmada pelo operador.');
   updateConnectionUi();
 }
 function vlfApplyEarth(){
-  if(vlfRun.phase!=='safe'||!vlfRun.safeConfirmed)return;
+  if(vlfRun.phase==='discharge'){rodGuardFinish('aplicar o aterramento de segurança e encerrar');return;}
+  if(vlfRun.phase!=='safe'||!vlfRun.safeConfirmed||!rodGuardFinish('aplicar o aterramento de segurança e encerrar'))return;
   vlfRun.earthApplied=true;vlfRun.phase='done';
   vlfSafetyEarthMesh.visible=true;
   vlfEvent('Aterramento de segurança aplicado ao conjunto L1+L2+L3.');
@@ -4499,7 +4832,7 @@ function vlfWriteReport(){
    'Cenário didático: '+vlfRun.scenario+'\n'+
    'Resultado simulado: '+vlfRun.result+'\n'+
    'Ocorrências:\n- '+vlfRun.events.join('\n- ')+'\n'+
-   'Finalização: rampa até zero, descarga, condição segura confirmada e aterramento de segurança aplicado.';
+   'Finalização: rampa até zero e desligamento; descarga da energia armazenada fase a fase com a vara de manobra aterrada na barra TERRA ('+rodOrderText()+'); condição segura confirmada e aterramento de segurança aplicado (a vara não o substitui).';
   var rep=vlfEl('vlfReport');if(rep)rep.textContent=txt;
   vlfRun.report=txt;
 }
@@ -4614,6 +4947,15 @@ function drawVlfVrPanel(g,w,h,addHit){
       function(){vlfBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');drawVrPanel();},
       false,vlfRun.phase!=='running',false);
     addBtn('⛔ PARADA DE EMERGÊNCIA',function(){vlfEmergency();drawVrPanel();},false,false,true);
+    if(vlfRun.phase==='discharge'){
+      line('DESCARGA COM A VARA ATERRADA — falta '+rodMissingPhases().join(', '),'#f2c230',21);
+      addBtn('Selecionar vara de manobra',function(){rodSelectAction();drawVrPanel();},rodState.armed,false,false);
+      ['L1','L2','L3'].forEach(function(ph){
+        addBtn(rodState.discharged[ph]?('✓ '+ph+' descarregada'):('Descarregar '+ph+' com a vara'),
+          (function(p2){return function(){applyRodToPhase(p2);drawVrPanel();};})(ph),
+          rodState.discharged[ph],rodState.discharged[ph],false);
+      });
+    }
     if(vlfRun.phase==='safe'){
       addBtn('Confirmar condição segura',function(){vlfConfirmSafe();drawVrPanel();},
         vlfRun.safeConfirmed,vlfRun.safeConfirmed,false);
@@ -4624,7 +4966,7 @@ function drawVlfVrPanel(g,w,h,addHit){
     line('RELATÓRIO — DADOS SIMULADOS/DIDÁTICOS','#f2c230',22);
     if(vlfRun.report){
       vlfRun.report.split('\n').forEach(function(ln){if(y<h-150)line(ln,'#eef4fa',18);});
-    }else line('Relatório após finalização segura (rampa, descarga, confirmação e aterramento).','#ffb3ab',20);
+    }else line('Relatório após finalização segura (rampa, descarga L1/L2/L3 com a vara, confirmação e aterramento).','#ffb3ab',20);
   }
   addBtn('Preparar conexões',function(){vrPanelMode='connections';drawVrPanel();},false,false,false);
   addBtn('Voltar ao treinamento',function(){vrPanelMode='training';drawVrPanel();},false,false,false);
@@ -5032,7 +5374,7 @@ function tdCapValue(cfg,phase,voltage){
 }
 function tdPhaseLabel(){
   return {idle:'Aguardando verificação',running:'MEDINDO tan δ (simulação)',rampdown:'Reduzindo tensão…',
-    discharge:'Descarga da energia armazenada…',safe:'Tensão zero — confirmar segurança e aterrar',
+    discharge:'Tensão zero — descarregar L1/L2/L3 com a vara aterrada',safe:'Tensão zero — confirmar segurança e aterrar',
     done:'Encerrado com aterramento aplicado'}[tdRun.phase]||tdRun.phase;
 }
 function tdRefreshUi(){
@@ -5127,7 +5469,7 @@ function tdStart(){
     tand:0,cap:0,result:'Em medição',events:[],results:keep,report:tdRun.report||'',
     safeConfirmed:false,earthApplied:false,scenario:cfg.scenario,dischargeT:0,recorded:false};
   tdRun.results[cfg.phase]=[];
-  hideOpSafetyEarth();
+  hideOpSafetyEarth();rodReset();
   tdEvent('Início da medição tan δ da fase '+cfg.phase+' com FRIDA TD / BAUR Software.');
   setConnMessage('Tangente Delta iniciado (simulação): fase '+cfg.phase+', níveis em sequência. Não manipule cabos com AT aplicada.',true);
   beep(true);updateConnectionUi();
@@ -5141,7 +5483,7 @@ function tdEmergency(){
   if(tdRun.phase==='running'||tdRun.phase==='rampdown'){
     tdRun.phase='discharge';tdRun.dischargeT=0;tdRun.result='PARADA DE EMERGÊNCIA';
     tdRun.voltage=0;tdEvent('Parada de emergência acionada — AT cortada imediatamente.');
-    setConnMessage('⛔ Parada de emergência: AT cortada. Aguarde a descarga e a finalização segura.',false);
+    setConnMessage('⛔ Parada de emergência: AT cortada. Descarregue L1, L2 e L3 com a vara aterrada e siga a finalização segura.',false);
     beep(false);updateConnectionUi();
   }else{setConnMessage('Parada de emergência acionada (sem AT aplicada no momento).',false);beep(false);}
 }
@@ -5177,29 +5519,22 @@ function tdUpdate(dt){
     tdRun.tand=tdTandValue(cfg,tdRun.currentPhase,tdRun.voltage);
     if(tdRun.voltage<=0){
       tdRun.phase='discharge';tdRun.dischargeT=0;
-      tdEvent('Tensão em zero; descarregando a energia armazenada.');
-      var ft=opEl('tdFinishText');
-      if(ft)ft.innerHTML='Descarga da energia armazenada em andamento… O cabo <b>não</b> está liberado só porque a medição terminou.';
+      rodEnterDischarge('td',tdEvent);
     }
   }else if(tdRun.phase==='discharge'){
-    tdRun.dischargeT+=dt;
-    if(tdRun.dischargeT>=3){
-      tdRun.phase='safe';
-      tdEvent('Descarga concluída (simulação). Confirmar condição segura e aplicar aterramento.');
-      var ft2=opEl('tdFinishText');
-      if(ft2)ft2.innerHTML='Descarga concluída. Confirme a condição segura e aplique o aterramento antes de trocar de fase/encerrar.';
-      setConnMessage('Descarga concluída. Confirme a condição segura e aplique o aterramento.',true);beep(true);
-    }
+    tdRun.dischargeT+=dt; /* aguarda a descarga manual fase a fase com a vara */
   }
   tdRefreshUi();refreshEquipmentScreens();
   if(vrPanelMode==='td')drawVrPanel();
 }
 function tdConfirmSafe(){
-  if(tdRun.phase!=='safe')return;
+  if(tdRun.phase==='discharge'){rodGuardFinish('confirmar a condição segura');return;}
+  if(tdRun.phase!=='safe'||!rodGuardFinish('confirmar a condição segura'))return;
   tdRun.safeConfirmed=true;tdEvent('Condição segura confirmada pelo operador.');updateConnectionUi();
 }
 function tdApplyEarth(){
-  if(tdRun.phase!=='safe'||!tdRun.safeConfirmed)return;
+  if(tdRun.phase==='discharge'){rodGuardFinish('aplicar o aterramento de segurança e encerrar');return;}
+  if(tdRun.phase!=='safe'||!tdRun.safeConfirmed||!rodGuardFinish('aplicar o aterramento de segurança e encerrar'))return;
   tdRun.earthApplied=true;tdRun.phase='done';
   showOpSafetyEarth(tdRun.currentPhase);
   tdEvent('Aterramento de segurança aplicado à fase '+tdRun.currentPhase+'.');
@@ -5225,7 +5560,7 @@ function tdWriteReport(){
   });
   lines.push('Resultado simulado: '+tdRun.result);
   lines.push('Ocorrências:\n- '+tdRun.events.join('\n- '));
-  lines.push('Finalização: rampa até zero, descarga, condição segura confirmada e aterramento aplicado. Simulação acelerada 6×.');
+  lines.push('Finalização: rampa até zero e desligamento; descarga fase a fase com a vara de manobra aterrada na barra TERRA ('+rodOrderText()+'); condição segura confirmada e aterramento de segurança aplicado (a vara não o substitui). Simulação acelerada 6×.');
   var txt=lines.join('\n');
   var rep=opEl('tdReport');if(rep)rep.textContent=txt;
   tdRun.report=txt;
@@ -5309,7 +5644,7 @@ function dpCanStart(){
 function dpPhaseLabel(){
   if(dpRun.calPhase==='calibrating')return 'CALIBRANDO com cali (IEC 60270, simulação)';
   return {idle:'Aguardando verificação/calibração',running:'MEDINDO DP (simulação)',rampdown:'Reduzindo tensão…',
-    discharge:'Descarga da energia armazenada…',safe:'Tensão zero — confirmar segurança e aterrar',
+    discharge:'Tensão zero — descarregar L1/L2/L3 com a vara aterrada',safe:'Tensão zero — confirmar segurança e aterrar',
     done:'Encerrado com aterramento aplicado'}[dpRun.phase]||dpRun.phase;
 }
 function dpRefreshUi(){
@@ -5405,7 +5740,7 @@ function dpStart(){
   dpRun={phase:'running',calPhase:'idle',calT:0,calDone:cal.done,calCharge:cal.charge,calFactor:cal.factor,
     currentPhase:cfg.phase,tMin:0,voltage:0,qMax:0,points:[],result:'Em medição',events:[],report:'',
     safeConfirmed:false,earthApplied:false,scenario:cfg.scenario,dischargeT:0,seed:12345};
-  hideOpSafetyEarth();
+  hideOpSafetyEarth();rodReset();
   dpEvent('Início da medição de DP da fase '+cfg.phase+': FRIDA TD como fonte, PD-TaD 80 medindo, calibração IEC 60270 de '+cal.charge+' pC aplicada.');
   setConnMessage('Medição de DP iniciada (simulação acelerada 60×). Não manipule cabos com AT aplicada.',true);
   beep(true);updateConnectionUi();
@@ -5419,7 +5754,7 @@ function dpEmergency(){
   if(dpRun.phase==='running'||dpRun.phase==='rampdown'){
     dpRun.phase='discharge';dpRun.dischargeT=0;dpRun.result='PARADA DE EMERGÊNCIA';dpRun.voltage=0;
     dpEvent('Parada de emergência acionada — AT cortada imediatamente.');
-    setConnMessage('⛔ Parada de emergência: AT cortada. Aguarde a descarga e a finalização segura.',false);
+    setConnMessage('⛔ Parada de emergência: AT cortada. Descarregue L1, L2 e L3 com a vara aterrada e siga a finalização segura.',false);
     beep(false);updateConnectionUi();
   }else{setConnMessage('Parada de emergência acionada (sem AT aplicada no momento).',false);beep(false);}
 }
@@ -5475,29 +5810,22 @@ function dpUpdate(dt){
     dpRun.voltage=Math.max(0,dpRun.voltage-cfg.voltage*simMin/0.5);
     if(dpRun.voltage<=0){
       dpRun.phase='discharge';dpRun.dischargeT=0;
-      dpEvent('Tensão em zero; descarregando a energia armazenada.');
-      var ft=opEl('dpFinishText');
-      if(ft)ft.innerHTML='Descarga da energia armazenada em andamento… O cabo <b>não</b> está liberado só porque a medição terminou.';
+      rodEnterDischarge('dp',dpEvent);
     }
   }else if(dpRun.phase==='discharge'){
-    dpRun.dischargeT+=dt;
-    if(dpRun.dischargeT>=3){
-      dpRun.phase='safe';
-      dpEvent('Descarga concluída (simulação). Confirmar condição segura e aplicar aterramento.');
-      var ft2=opEl('dpFinishText');
-      if(ft2)ft2.innerHTML='Descarga concluída. Confirme a condição segura e aplique o aterramento antes de encerrar.';
-      setConnMessage('Descarga concluída. Confirme a condição segura e aplique o aterramento.',true);beep(true);
-    }
+    dpRun.dischargeT+=dt; /* aguarda a descarga manual fase a fase com a vara */
   }
   dpRefreshUi();refreshEquipmentScreens();
   if(vrPanelMode==='dp')drawVrPanel();
 }
 function dpConfirmSafe(){
-  if(dpRun.phase!=='safe')return;
+  if(dpRun.phase==='discharge'){rodGuardFinish('confirmar a condição segura');return;}
+  if(dpRun.phase!=='safe'||!rodGuardFinish('confirmar a condição segura'))return;
   dpRun.safeConfirmed=true;dpEvent('Condição segura confirmada pelo operador.');updateConnectionUi();
 }
 function dpApplyEarth(){
-  if(dpRun.phase!=='safe'||!dpRun.safeConfirmed)return;
+  if(dpRun.phase==='discharge'){rodGuardFinish('aplicar o aterramento de segurança e encerrar');return;}
+  if(dpRun.phase!=='safe'||!dpRun.safeConfirmed||!rodGuardFinish('aplicar o aterramento de segurança e encerrar'))return;
   dpRun.earthApplied=true;dpRun.phase='done';
   showOpSafetyEarth(dpRun.currentPhase);
   dpEvent('Aterramento de segurança aplicado à fase '+dpRun.currentPhase+'.');
@@ -5515,7 +5843,7 @@ function dpWriteReport(){
    'Cenário didático: '+cfg.scenario+' · Pulsos no PRPD: '+dpRun.points.length+' · q máx. aparente: '+opFmt(dpRun.qMax,0)+' pC',
    'Resultado simulado: '+dpRun.result,
    'Ocorrências:\n- '+dpRun.events.join('\n- '),
-   'Finalização: rampa até zero, descarga, condição segura confirmada e aterramento aplicado.'].join('\n');
+   'Finalização: rampa até zero e desligamento; descarga fase a fase com a vara de manobra aterrada na barra TERRA ('+rodOrderText()+'); condição segura confirmada e aterramento de segurança aplicado (a vara não o substitui).'].join('\n');
   var rep=opEl('dpReport');if(rep)rep.textContent=txt;
   dpRun.report=txt;
 }
@@ -5782,6 +6110,15 @@ function drawTdVrPanel(g,w,h,addHit){
       tdBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');drawVrPanel();
     },false,tdRun.phase!=='running',false);
     ui.btn('⛔ PARADA DE EMERGÊNCIA',function(){tdEmergency();drawVrPanel();},false,false,true);
+    if(tdRun.phase==='discharge'){
+      ui.line('DESCARGA COM A VARA ATERRADA — falta '+rodMissingPhases().join(', '),'#f2c230',21);
+      ui.btn('Selecionar vara de manobra',function(){rodSelectAction();drawVrPanel();},rodState.armed,false,false);
+      ['L1','L2','L3'].forEach(function(ph){
+        ui.btn(rodState.discharged[ph]?('✓ '+ph+' descarregada'):('Descarregar '+ph+' com a vara'),
+          (function(p2){return function(){applyRodToPhase(p2);drawVrPanel();};})(ph),
+          rodState.discharged[ph],rodState.discharged[ph],false);
+      });
+    }
     if(tdRun.phase==='safe'){
       ui.btn('Confirmar condição segura',function(){tdConfirmSafe();drawVrPanel();},tdRun.safeConfirmed,tdRun.safeConfirmed,false);
       ui.btn('Aplicar aterramento de segurança',function(){tdApplyEarth();tdVrPage='report';drawVrPanel();},
@@ -5849,6 +6186,15 @@ function drawDpVrPanel(g,w,h,addHit){
       dpBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');drawVrPanel();
     },false,dpRun.phase!=='running',false);
     ui.btn('⛔ PARADA DE EMERGÊNCIA',function(){dpEmergency();drawVrPanel();},false,false,true);
+    if(dpRun.phase==='discharge'){
+      ui.line('DESCARGA COM A VARA ATERRADA — falta '+rodMissingPhases().join(', '),'#f2c230',21);
+      ui.btn('Selecionar vara de manobra',function(){rodSelectAction();drawVrPanel();},rodState.armed,false,false);
+      ['L1','L2','L3'].forEach(function(ph){
+        ui.btn(rodState.discharged[ph]?('✓ '+ph+' descarregada'):('Descarregar '+ph+' com a vara'),
+          (function(p2){return function(){applyRodToPhase(p2);drawVrPanel();};})(ph),
+          rodState.discharged[ph],rodState.discharged[ph],false);
+      });
+    }
     if(dpRun.phase==='safe'){
       ui.btn('Confirmar condição segura',function(){dpConfirmSafe();drawVrPanel();},dpRun.safeConfirmed,dpRun.safeConfirmed,false);
       ui.btn('Aplicar aterramento de segurança',function(){dpApplyEarth();dpVrPage='report';drawVrPanel();},
@@ -5979,6 +6325,7 @@ renderer.setAnimationLoop(function(){
   if(typeof vlfUpdate==='function')vlfUpdate(dt);
   if(typeof tdUpdate==='function')tdUpdate(dt);
   if(typeof dpUpdate==='function')dpUpdate(dt);
+  if(typeof rodUpdate==='function')rodUpdate(dt);
   /* destaque pulsante + LED verde respirando */
   if(highlight.visible){
     var s=1+0.18*Math.sin(elapsed*5);
