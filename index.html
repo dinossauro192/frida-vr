@@ -78,9 +78,9 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <div class="equipInfo" id="equipmentInfo" aria-live="polite"></div>
       <button class="primaryBtn" id="startTrainingBtn" type="button">INICIAR TREINAMENTO</button>
       <div class="modalityGrid hiddenFlow" id="modalitySelect" role="group" aria-label="Selecionar um ensaio">
-        <button type="button" data-select-modality="vlf"><b>ENSAIO VLF</b><small>Frida no chão ao lado do cubículo, fora da trajetória das portas; jumpers L1+L2+L3, blindagens aterradas e uma saída AT. PD-TaD 80, Power Box e cali nas posições iniciais.</small></button>
+        <button type="button" data-select-modality="vlf"><b>ENSAIO VLF</b><small>Frida no chão ao lado do cubículo, fora da trajetória das portas; jumpers L1+L2+L3, blindagens aterradas e uma saída AT. PD-TaD 80 na bancada, Power Box no chão junto ao frida e cali na posição inicial.</small></button>
         <button type="button" data-select-modality="td"><b>ENSAIO TANGENTE DELTA</b><small>Frida no chão ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 na bancada recuada.</small></button>
-        <button type="button" data-select-modality="dp"><b>ENSAIO DE DESCARGAS PARCIAIS</b><small>Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD, Power Box e cali na bancada recuada.</small></button>
+        <button type="button" data-select-modality="dp"><b>ENSAIO DE DESCARGAS PARCIAIS</b><small>Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD e cali na bancada recuada; Power Box no chão junto ao frida.</small></button>
       </div>
       <div class="hiddenFlow" id="modalitySummary">
         <p><b id="selectedModalityName"></b></p>
@@ -1239,6 +1239,10 @@ function blackCable(pts,parent){
 }
 
 /* notebook com software de DP (gráfico PRPD) */
+var nbStandG=new THREE.Group(); nbStandG.position.set(0.62,0,1.60); scene.add(nbStandG);
+box(0.52,0.04,0.42,M.benchTop,0,0.38,0,nbStandG);
+[[-0.22,-0.17],[0.22,-0.17],[-0.22,0.17],[0.22,0.17]].forEach(function(q){
+  box(0.04,0.38,0.04,M.bench,q[0],0.19,q[1],nbStandG);});
 var nbG=new THREE.Group(); nbG.position.set(0.62,BENCH_Y,1.60);
 nbG.rotation.y=0.32; scene.add(nbG);
 rbox(0.36,0.02,0.25,0.006,M.black,0,0.01,0,nbG);
@@ -2189,15 +2193,17 @@ function updateCable(){
     var start=new THREE.Vector3(0.15,BODY_H+0.082,-0.064);
     var startWorld=start.clone().add(frida.position);
     var ctrl=[startWorld.clone(),
-      startWorld.clone().add(new THREE.Vector3(0.02,0.30,-0.01))];
+      startWorld.clone().add(new THREE.Vector3(0.10,-0.10,0.18)),
+      new THREE.Vector3(4.62,0.03,0.30)];
     if(e.terminal&&e.terminal.indexOf('ensaio-')===0){
-      ctrl.push(new THREE.Vector3(3.85,1.05,0.05));
-      ctrl.push(new THREE.Vector3(3.50,0.85,-0.35));
+      ctrl.push(new THREE.Vector3(3.80,0.03,0.42));
+      ctrl.push(new THREE.Vector3(3.48,0.03,-0.30));
+      ctrl.push(new THREE.Vector3(e.pos.x,0.30,-0.55));
     }else if(e.terminal==='pd-top-a'){
-      ctrl.push(new THREE.Vector3(3.85,1.02,0.18));
-      ctrl.push(new THREE.Vector3(3.55,0.42,0.62));
-      ctrl.push(new THREE.Vector3(2.15,0.32,0.66));
-      ctrl.push(new THREE.Vector3(1.52,0.80,0.98));
+      ctrl.push(new THREE.Vector3(3.70,0.03,0.62));
+      ctrl.push(new THREE.Vector3(1.55,0.03,0.62));
+      ctrl.push(new THREE.Vector3(1.35,0.03,0.95));
+      ctrl.push(new THREE.Vector3(1.30,0.55,1.20));
     }
     ctrl.push(e.pos.clone());
     var routeCurve=new THREE.CatmullRomCurve3(ctrl);
@@ -2352,7 +2358,7 @@ var EQUIPMENT_INFO={
   notebook:{name:'Notebook — Software 4 BAUR',partId:'pd-notebook',root:function(){return nbG;},
     funcao:'Interface de configuração, registro e análise dos ensaios.',
     aplicacao:'Controla sequências, apresenta resultados, PRPD e localização de DP.',
-    conectores:'Ethernet para a Power Box e entrada de alimentação.',
+    conectores:'USB para o frida (software de ensaio), Ethernet para a Power Box e entrada de alimentação.',
     cuidados:'Confirme comunicação antes do ensaio e mantenha o operador fora da zona de risco definida no procedimento.'},
   cables:{name:'Cabos AT, medição e aterramento',partId:'cabos-conexao',root:null,
     funcao:'Interligam cubículo, frida, PD-TaD 80, Power Box, notebook e cali.',
@@ -2371,17 +2377,17 @@ var EQUIPMENT_INFO={
     cuidados:'Confira o conteúdo ao retirar e ao guardar, mantendo cabos enrolados sem dobras forçadas.'}
 };
 var MODALITY_INFO={
-  vlf:{name:'ENSAIO VLF',layout:'Somente o frida no chão ao lado do cubículo, fora da trajetória das portas (mesa auxiliar afastada); PD-TaD 80 na bancada recuada e Power Box/cali nas posições iniciais. Cali não é usado no VLF.',
-    steps:['Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, terra de proteção da carcaça do frida e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Executar, finalizar com rampa/descarga/aterramento e ler o relatório didático.'],
-    cables:['at','jumper-l12','jumper-l23','earth-frida','mains','pb-frida']},
-  td:{name:'ENSAIO TANGENTE DELTA',layout:'Frida no chão ao lado do cubículo, fora da trajetória das portas (mesa auxiliar afastada); PD-TaD 80 sobre a bancada recuada. Power Box e cali permanecem nas posições iniciais na bancada; cali não é usado no Tangente Delta.',
+  vlf:{name:'ENSAIO VLF',layout:'Frida no chão ao lado do cubículo, fora da trajetória das portas (mesa auxiliar afastada), com a Power Box no chão junto a ele; PD-TaD 80 na bancada recuada e cali na posição inicial. Cali não é usado no VLF.',
+    steps:['Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB frida↔notebook, terra de proteção da carcaça do frida e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Executar, finalizar com rampa/descarga/aterramento e ler o relatório didático.'],
+    cables:['at','jumper-l12','jumper-l23','earth-frida','mains','pb-frida','usb']},
+  td:{name:'ENSAIO TANGENTE DELTA',layout:'Frida no chão ao lado do cubículo, fora da trajetória das portas (mesa auxiliar afastada), com a Power Box no chão junto a ele; PD-TaD 80 sobre a bancada recuada e cali na posição inicial; cali não é usado no Tangente Delta.',
     steps:['Identificar cabo, fase e configuração da medição.','Posicionar o frida no chão e inspecionar o compartimento de cabos.','Conectar alimentação, aterramento, AT e cabo VSE.','Conectar Ethernet do notebook para configuração e registro.','Verificar prontidão; configuração, valores e gráficos entram na etapa de medição.'],
-    cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','ethernet','vse']},
-  dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 na posição de trabalho na bancada recuada, com Power Box, cali e notebook disponíveis para calibração e medição.',
+    cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','ethernet','vse','usb']},
+  dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'Frida na mesa auxiliar ao lado do cubículo, fora da trajetória das portas, com a Power Box no chão junto a ele; PD-TaD 80 na posição de trabalho na bancada recuada, com cali e notebook disponíveis para calibração e medição.',
     steps:['Identificar cabo/fase e preparar o circuito de medição.','Conectar Power Box, Ethernet, PoE, frida PD Detector e aterramentos.','Ligar AT ao PD-TaD e o PD-TaD ao ponto ENSAIO da fase.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar comunicação, resposta da calibração e prontidão do circuito.'],
-    cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black']}
+    cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black','usb']}
 };
-var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
+var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,nbstand:nbStandG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
 var EQUIP_INITIAL={};
 Object.keys(EQUIP_ROOTS).forEach(function(k){
   var r=EQUIP_ROOTS[k];
@@ -2395,15 +2401,20 @@ function layoutTransform(key,modality){
   if(modality==='vlf'){
     if(key==='frida')pos.set(4.30,0,-0.28); /* no chão, fora do arco das portas */
     if(key==='stand')pos.set(4.30,0,0.85); /* mesa auxiliar afastada */
-    /* PD-TaD na bancada; Power Box e cali nas posições iniciais */
+    if(key==='powerbox')pos.set(4.78,0,0.22); /* no chão, junto ao frida */
+    /* PD-TaD na bancada; cali na posição inicial (só DP) */
   }else if(modality==='td'){
     if(key==='frida')pos.set(4.30,0,-0.28);
     if(key==='stand')pos.set(4.30,0,0.85);
-    if(key==='powerbox')pos.set(1.78,BENCH_Y,1.90);
+    if(key==='powerbox')pos.set(4.78,0,0.22);
     /* cali na posição inicial; só é usado no DP */
   }else if(modality==='dp'){
     if(key==='frida')pos.set(4.30,BENCH_Y,-0.28);
+    if(key==='powerbox')pos.set(4.78,0,0.22); /* no chão, junto ao frida */
     if(key==='cali')pos.set(2.92,BENCH_Y,1.38); /* ponta leste da bancada, perto do cubículo */
+  }
+  if(modality&&(key==='notebook'||key==='nbstand')){
+    pos.set(4.02,key==='notebook'?0.40:0,0.58); rotY=0; /* apoio baixo ao lado do frida, tela p/ o operador */
   }
   return {pos:pos,rotY:rotY};
 }
@@ -2487,6 +2498,8 @@ function updateTrainingLayout(dt){
 }
 function trainingCollisionBoxes(){
   var boxes=[[3.85,4.75,-0.63,0.07]]; /* mesa auxiliar / frida lateral */
+  if(selectedModality)boxes.push([4.62,4.94,0.06,0.38]); /* Power Box no chão junto ao frida */
+  if(selectedModality)boxes.push([3.74,4.30,0.35,0.81]); /* notebook em apoio baixo junto ao frida */
   if(selectedModality==='td'||selectedModality==='vlf')boxes.push([3.85,4.75,0.50,1.20]); /* mesa afastada */
   return boxes;
 }
@@ -2519,6 +2532,12 @@ function cableHomesFor(modality){
       homes[c.id]=[new THREE.Vector3(cx-0.06,0.205,1.84),new THREE.Vector3(cx+0.06,0.205,1.84)];
     }else{
       homes[c.id]=c.ends.map(function(e){return e.initialHome.clone();});
+      /* cabos soltos da modalidade ficam no piso, não flutuando na bancada */
+      if(modality&&c.id!=='at'&&c.id.indexOf('cali-')!==0){
+        var lane=0.72+((storageIndex++)%4)*0.09;
+        homes[c.id]=[new THREE.Vector3(3.55+((storageIndex*37)%10)*0.09,0.03,lane),
+                     new THREE.Vector3(3.69+((storageIndex*37)%10)*0.09,0.03,lane)];
+      }
     }
   });
   var fridaTarget=layoutTransform('frida',modality).pos;
@@ -3227,6 +3246,7 @@ var nbPortG=new THREE.Group();nbG.add(nbPortG);
 rbox(0.012,0.018,0.030,0.002,M.black,0.182,0.012,0.045,nbPortG);
 rbox(0.012,0.014,0.020,0.002,M.rubber,0.182,0.012,-0.035,nbPortG);
 box(0.004,0.008,0.018,mat(0xc9a227,0.35,0.9),0.188,0.014,0.045,nbPortG);
+rbox(0.012,0.010,0.026,0.002,M.darkSteel,-0.182,0.012,0.02,nbPortG); /* porta USB do notebook */
 
 /* âncoras dos terminais nomeados (seguem os grupos dos equipamentos) */
 function anchor(parent,x,y,z){var o=new THREE.Object3D();o.position.set(x,y,z);parent.add(o);return o;}
@@ -3263,6 +3283,8 @@ defTerminal('pb4','Power Box 4 — PD Detector (PoE)',powerBoxG,0.052,0.080,0.14
 defTerminal('pb5a','Power Box 5 — saída A',powerBoxG,-0.052,0.030,0.140,1,'pb-5-saidas');
 defTerminal('pb5b','Power Box 5 — saída B',powerBoxG,-0.002,0.030,0.140,1,'pb-5-saidas');
 defTerminal('pb5c','Power Box 5 — saída C',powerBoxG,0.048,0.030,0.140,1,'pb-5-saidas');
+defTerminal('frida-usb','Porta USB do frida (item 1 do painel)',frida,-0.165,BODY_H+0.045,-0.062,1,'usb');
+defTerminal('nb-usb','USB do notebook (software)',nbG,-0.195,0.014,0.02,1,'pd-notebook');
 defTerminal('nb-eth','Ethernet do notebook',nbG,0.195,0.014,0.045,1,'pd-notebook');
 defTerminal('nb-power','Alimentação do notebook',nbG,0.195,0.014,-0.035,1,'pd-notebook');
 defTerminal('cali-red','Borne vermelho do cali',caliBodyG,-0.017,0.058,-0.058,1,'cali-bornes');
@@ -3327,6 +3349,9 @@ var CABLES=[
  {id:'jumper-l23',name:'JUMPER L2–L3 (isolado p/ AT)',color:0xf2c230,radius:0.008,
   ends:[{label:'terminal L2',home:new THREE.Vector3(2.42,0.455,1.42)},{label:'terminal L3',home:new THREE.Vector3(2.58,0.455,1.42)}],
   pairs:[['ensaio-l2','ensaio-l3']]},
+ {id:'usb',name:'Cabo USB frida ↔ notebook (software)',color:0x2456a6,radius:0.0038,
+  ends:[{label:'plugue USB do frida',home:new THREE.Vector3(3.86,0.03,0.30)},{label:'plugue USB do notebook',home:new THREE.Vector3(4.00,0.03,0.30)}],
+  pairs:[['frida-usb','nb-usb']]},
  {id:'cali-red',name:'Cabo vermelho do cali (garra)',color:0xc8102e,radius:0.0038,
   ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(0.96,0.455,2.06)},{label:'garra vermelha',home:new THREE.Vector3(1.08,0.455,2.06)}],
   pairs:pairsWith(['cali-red'],ENSAIOS.concat(['pd-top-b']))},
@@ -3373,47 +3398,38 @@ if(parts['cali-cabos'])parts['cali-cabos'].desc='Cabos vermelho e preto do cali 
 function routedCablePoints(c,a,b){
   var t0=c.ends[0].terminal,t1=c.ends[1].terminal;
   function V(x,y,z){return new THREE.Vector3(x,y,z);}
-  if(c.route){
-    /* rota da rede foi definida Power Box -> tomada; inverte se preciso */
-    var mid=t0==='wall'?c.route.slice().reverse():c.route;
-    return [a].concat(mid).concat([b]);
-  }
   if(c.id.indexOf('jumper-')===0){
     var jm=a.clone().lerp(b,0.5);jm.y+=0.10;jm.z+=0.10;
     return [a.clone(),a.clone().add(new THREE.Vector3(0,0.045,0.07)),jm,
       b.clone().add(new THREE.Vector3(0,0.045,0.07)),b.clone()];
   }
-  var cubIds=['ensaio-l1','ensaio-l2','ensaio-l3','cub-terra'];
-  var cubIdx=cubIds.indexOf(t0)>=0?0:(cubIds.indexOf(t1)>=0?1:-1);
-  if(cubIdx>=0){
-    var term=cubIdx===0?a:b, other=cubIdx===0?b:a;
-    var seq=[other.clone()];
-    if(other.z>1.0){ /* sai da bancada recuada pela borda norte */
-      seq.push(V(other.x,Math.min(other.y,0.72),0.92));
-      seq.push(V(other.x,0.05,0.62));
-      seq.push(V(3.45,0.05,0.62));
-    }else{ /* frida lateral: contorna a mesa pelo sul/oeste */
-      seq.push(V(3.70,0.30,0.20));
-      seq.push(V(3.45,0.35,-0.08));
+  if(c.id==='mains'){
+    /* Power Box junto ao frida -> piso do corredor -> contorna pelo oeste
+       até a tomada da parede de fundo, sempre rente ao piso */
+    var seqM=[a.clone(),V(a.x,0.03,0.55),V(3.70,0.03,0.58),V(0.10,0.03,0.60),
+      V(-0.95,0.03,0.60),V(-0.95,0.03,-2.55),V(0.62,0.03,-2.85),V(0.95,0.20,-3.10),b.clone()];
+    return t0==='wall'?seqM.reverse():seqM;
+  }
+  /* rota geral rente ao piso: desce do terminal, corre pelo corredor
+     (faixa z=0,58..0,70, livre do arco das portas e da bancada) e só
+     sobe no trecho final até o outro terminal */
+  var lane=0.58+((c.id.length*7)%5)*0.03;
+  function drop(p){
+    var pts=[p.clone()];
+    if(p.z>1.0&&p.x>0.2&&p.x<3.3&&p.y>0.2){ /* sobre a bancada: sai pela borda norte */
+      pts.push(V(p.x,p.y,0.98));pts.push(V(p.x,0.03,0.82));
+    }else if(p.z<-0.55&&p.y>0.2){ /* dentro do compartimento: sai pela frente */
+      pts.push(V(p.x,Math.max(0.25,p.y-0.25),-0.55));pts.push(V(3.48,0.03,-0.30));
+    }else{
+      pts.push(V(p.x,0.03,Math.max(p.z,0.30)));
     }
-    seq.push(V(3.45,Math.max(term.y,0.42),-0.42)); /* frente aberta do compartimento */
-    seq.push(term.clone());
-    return cubIdx===0?seq.reverse():seq;
+    pts.push(V(pts[pts.length-1].x,0.03,lane));
+    return pts;
   }
-  var fridaIds=['frida-terra','frida-power','frida-vse','frida-pd'];
-  var frIdx=fridaIds.indexOf(t0)>=0?0:(fridaIds.indexOf(t1)>=0?1:-1);
-  if(frIdx>=0&&frida.position.z<0.5&&a.distanceTo(b)>1.15){
-    var fTerm=frIdx===0?a:b, benchEnd=frIdx===0?b:a;
-    var seq2=[benchEnd.clone(),
-      V(benchEnd.x,Math.min(benchEnd.y,0.72),0.92),
-      V(benchEnd.x,0.05,0.62),
-      V(3.70,0.05,0.62),
-      V(3.70,0.30,0.20),
-      V(4.00,0.52,0.10),
-      fTerm.clone()];
-    return frIdx===0?seq2.reverse():seq2;
-  }
-  return null;
+  var da=drop(a),db=drop(b);
+  var seq=da.concat([V(db[db.length-1].x,0.03,lane)]).concat(db.reverse());
+  /* remove pontos duplicados consecutivos */
+  return seq.filter(function(p,i){return i===0||p.distanceTo(seq[i-1])>0.02;});
 }
 function cableCurvePoints(c){
   var a=c.ends[0].pos,b=c.ends[1].pos,pts=[];
@@ -3438,15 +3454,10 @@ function cableCurvePoints(c){
         if(i>0&&i<arr.length-1)p.y=Math.max(p.y,0.035);return p;});
     }
   }
-  var dist=a.distanceTo(b),sag=Math.min(0.28,0.06+dist*0.16);
-  for(var j=0;j<=32;j++){
-    var t2=j/32,p2=a.clone().lerp(b,t2);
-    p2.y-=Math.sin(t2*Math.PI)*sag;
-    p2.y=Math.max(p2.y,0.035);
-    p2.z+=Math.sin(t2*Math.PI)*0.05;
-    pts.push(p2);
-  }
-  return pts;
+  /* uma ponta conectada: desce ao piso e corre rente até a ponta livre */
+  var rp2=routedCablePoints(c,a,b);
+  if(rp2)return new THREE.CatmullRomCurve3(rp2).getPoints(56);
+  return [a.clone(),b.clone()];
 }
 function redrawCable(c){
   if(c.existing)return;
@@ -3610,7 +3621,8 @@ var READINESS={
     ['JUMPER L1–L2 instalado entre olhais',function(){return connDone('jumper-l12');}],
     ['JUMPER L2–L3 instalado entre olhais',function(){return connDone('jumper-l23');}],
     ['Terra de proteção da carcaça do frida na barra TERRA',function(){return connDone('earth-frida');}],
-    ['Jacaré AT num terminal do conjunto L1+L2+L3',atDirectToPhase]
+    ['Jacaré AT num terminal do conjunto L1+L2+L3',atDirectToPhase],
+    ['USB frida ↔ notebook (comunicação com o software)',function(){return connDone('usb');}]
   ]},
   td:{name:'Tan Delta',items:[
     ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
@@ -3618,7 +3630,8 @@ var READINESS={
     ['Aterramento do frida na barra TERRA',function(){return connDone('earth-frida');}],
     ['AT na fase (direto ou via PD-TaD 80)',function(){return atDirectToPhase()||atViaPdToPhase();}],
     ['Cabo VSE frida ↔ PD-TaD',function(){return connDone('vse');}],
-    ['Ethernet notebook ↔ Power Box 3',function(){return connDone('ethernet');}]
+    ['Ethernet notebook ↔ Power Box 3',function(){return connDone('ethernet');}],
+    ['USB frida ↔ notebook (software)',function(){return connDone('usb');}]
   ]},
   dp:{name:'Descargas Parciais',items:[
     ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
@@ -3629,7 +3642,8 @@ var READINESS={
     ['Aterramentos frida e PD-TaD na barra TERRA',function(){return connDone('earth-frida')&&connDone('earth-pd');}],
     ['AT do frida no terminal superior A do PD-TaD',function(){return cableById.at.ends[1].terminal==='pd-top-a';}],
     ['PD-TaD (terminal B) ligado ao ponto ENSAIO da fase',function(){return connDone('pd-hv');}],
-    ['Cali ligado (vermelho na fase/PD-TaD e preto no terra)',function(){return connDone('cali-red')&&connDone('cali-black');}]
+    ['Cali ligado (vermelho na fase/PD-TaD e preto no terra)',function(){return connDone('cali-red')&&connDone('cali-black');}],
+    ['USB frida ↔ notebook (software)',function(){return connDone('usb');}]
   ]}
 };
 function readiness(){
@@ -3776,7 +3790,7 @@ function drawConnectionVrPanel(g,w,h,addHit){
     }
   }
 }
-cableById.mains.route=[new THREE.Vector3(1.88,0.28,2.20),new THREE.Vector3(0.10,0.05,2.32),
+cableById.mains.route=[new THREE.Vector3(4.72,0.03,0.55),new THREE.Vector3(0.10,0.03,0.60),
   new THREE.Vector3(-0.95,0.05,2.32),new THREE.Vector3(-0.95,0.05,-2.55),
   new THREE.Vector3(0.62,0.05,-2.85),new THREE.Vector3(0.95,0.30,-3.10)];
 var connHoverMeshes=[];
@@ -3847,7 +3861,8 @@ function vlfVerifyItems(){
    {label:'11. Capacitância total × capacidade do frida',state:!load.valid?'INCORRETO':(load.cTotal>load.cMax?'INCORRETO':'CORRETO'),
      detail:'C_total='+load.cTotal.toFixed(0)+' nF · C_máx≈'+load.cMax.toFixed(0)+' nF nesta f/V'},
    {label:'12. Frequência selecionada × carga',state:!load.valid?'INCORRETO':(load.overCapacity?'INCORRETO':'CORRETO'),
-     detail:'I=2πfCV≈'+load.current.toFixed(2)+' mA · capacidade '+cfg.capacity.toFixed(1)+' mA'}
+     detail:'I=2πfCV≈'+load.current.toFixed(2)+' mA · capacidade '+cfg.capacity.toFixed(1)+' mA'},
+   {label:'13. Comunicação USB frida ↔ notebook (software)',state:st(connDone('usb'))}
   ];
 }
 function vlfSafetyOk(){if(typeof vlfSafety==='undefined'||!vlfSafety)return false;return vlfSafetyDefs.every(function(d){return vlfSafety[d[0]];});}
