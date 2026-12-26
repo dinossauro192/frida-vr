@@ -91,12 +91,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       </div>
       <div class="startupBox hiddenFlow" id="startupPanel" aria-label="Sequência de inicialização do FRIDA TD">
         <h3>Sequência de inicialização — BAUR FRIDA TD</h3>
-        <p class="muted">Obrigatória antes de qualquer ensaio: conectar USB, ligar o FRIDA TD, aguardar inicialização, selecionar controle remoto, ligar notebook, abrir o BAUR Software, reconhecer o equipamento e estabelecer comunicação. A tela do notebook é <b>representação didática</b> (sem manual de operação completo).</p>
+        <p class="muted">Obrigatória antes de qualquer ensaio: conectar USB, ligar o FRIDA TD, aguardar inicialização e transferir a comunicação para o PC como em campo: girar o botão giratório até “Controle via software”, pressionar o giratório, apertar o botão POWER (de cima) e depois o botão “I” logo abaixo dele; então ligar o notebook, abrir o BAUR Software e reconhecer o equipamento. A tela do notebook é <b>representação didática</b> (sem manual de operação completo).</p>
         <div id="startupList" class="vlfCheck"></div>
         <p class="muted" id="startupMessage" aria-live="polite"></p>
         <div class="flowActions">
           <button type="button" id="bootPowerBtn">Ligar FRIDA TD (chave geral)</button>
-          <button type="button" id="bootRemoteBtn">Selecionar controle remoto</button>
+          <button type="button" id="bootKnobRotateBtn">Girar botão giratório ▸</button>
+          <button type="button" id="bootKnobPressBtn">Pressionar botão giratório</button>
+          <button type="button" id="bootKeyPowerBtn">Botão POWER (de cima)</button>
+          <button type="button" id="bootKeyIBtn">Botão I (abaixo do POWER)</button>
           <button type="button" id="bootNotebookBtn">Ligar notebook</button>
           <button type="button" id="bootSoftwareBtn">Abrir BAUR Software</button>
           <button type="button" id="bootRecognizeBtn">Reconhecer FRIDA TD / estabelecer comunicação</button>
@@ -814,19 +817,47 @@ var knob=cyl(0.033,0.036,0.026,M.black,0,0.02,0.052,knobG,36);
 cyl(0.03,0.03,0.006,M.white,0,0.035,0.052,knobG,36);
 box(0.005,0.004,0.02,M.red,0,0.039,0.037,knobG);
 
-/* botões à esquerda do display */
+/* três botões à esquerda do display, como na foto do painel real:
+   POWER (símbolo liga/desliga) em cima, "I" no meio e círculo embaixo
+   com LED amarelo. Cada um é um grupo próprio, clicável, com anel de
+   destaque amarelo que acende no passo esperado da transferência. */
 var keysG=new THREE.Group(); panelG.add(keysG);
-[-0.062,-0.026,0.010].forEach(function(z,i){
-  rbox(0.034,0.009,0.03,0.003,M.white,-0.098,0.012,z,keysG);
-  var sym=['◐','⚡','○'][i];
+var fridaKeyGroups={}, fridaKeyRings={};
+[['power',-0.062],['i',-0.026],['circle',0.010]].forEach(function(d){
+  var kind=d[0],z=d[1];
+  var kg=new THREE.Group(); kg.position.set(-0.098,0,z); keysG.add(kg);
+  fridaKeyGroups[kind]=kg;
+  rbox(0.034,0.009,0.03,0.003,M.white,0,0.012,0,kg);
   var t=canvasTex(128,112,function(g,w,h){
-    g.fillStyle='#f2f3f4';g.fillRect(0,0,w,h);
-    g.fillStyle='#3a424c';g.font='700 62px system-ui,sans-serif';g.textAlign='center';
-    g.fillText(sym,w/2,h/2+24);
+    g.fillStyle='#e8eaec';g.fillRect(0,0,w,h);
+    g.strokeStyle='#9aa2ab';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);
+    g.strokeStyle='#3a424c';g.fillStyle='#3a424c';g.lineWidth=11;g.lineCap='round';
+    if(kind==='power'){ /* símbolo liga/desliga: arco aberto + traço vertical */
+      g.beginPath();g.arc(w/2,h/2+8,30,-Math.PI*0.32,Math.PI*1.32);g.stroke();
+      g.beginPath();g.moveTo(w/2,14);g.lineTo(w/2,52);g.stroke();
+    }else if(kind==='i'){ /* traço vertical "I" */
+      g.beginPath();g.moveTo(w/2,22);g.lineTo(w/2,h-22);g.stroke();
+    }else{ /* círculo */
+      g.beginPath();g.arc(w/2,h/2,30,0,Math.PI*2);g.stroke();
+    }
+    /* LED no canto superior esquerdo do botão (amarelo no de baixo, como na foto) */
+    g.beginPath();g.arc(17,17,7,0,Math.PI*2);
+    g.fillStyle=(kind==='circle')?'#f2c230':'#c8ced4';g.fill();
+    g.strokeStyle='#8d959e';g.lineWidth=2;g.stroke();
   });
   var p=new THREE.Mesh(new THREE.PlaneGeometry(0.03,0.026),new THREE.MeshBasicMaterial({map:t}));
-  p.rotation.x=-Math.PI/2;p.position.set(-0.098,0.017,z);keysG.add(p);
+  p.rotation.x=-Math.PI/2;p.position.set(0,0.017,0);kg.add(p);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.027,0.0035,10,40),
+    new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:0.95,depthTest:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(0,0.02,0);ring.renderOrder=12;ring.visible=false;
+  keysG.add(ring);ring.position.x=-0.098;ring.position.z=z;
+  fridaKeyRings[kind]=ring;
 });
+/* anel de destaque do botão giratório (passo de navegar/confirmar no menu) */
+var knobRing=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.004,10,48),
+  new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:0.95,depthTest:false}));
+knobRing.rotation.x=-Math.PI/2;knobRing.position.set(0,0.02,0.052);knobRing.renderOrder=12;
+knobRing.visible=false;panelG.add(knobRing);
 
 /* USB + chave à esquerda */
 var usbG=new THREE.Group(); panelG.add(usbG);
@@ -1662,7 +1693,11 @@ alligatorClip(0.125,0.052,-2.25,M.black,caliCablesG);
 
 /* ---------- registro das partes (numeração do manual, vista superior do painel) ---------- */
 registerPart('usb','1 — Porta USB','Porta USB no canto superior esquerdo do painel: exporta dados e relatórios do ensaio para o computador.',usbG,new THREE.Vector3(-0.165,BODY_H+0.10,-0.06));
-registerPart('botoes-at','2 — Botões liga/desliga da alta tensão','Três botões verticais à esquerda do display: “pronto para ligar”, “alta tensão ligada” e “alta tensão desligada”. São os comandos que armam, ligam e desligam a alta tensão do ensaio.',keysG,new THREE.Vector3(-0.098,BODY_H+0.10,-0.03));
+registerPart('botoes-at','2 — Botões à esquerda do display (POWER, I e círculo)','Três botões verticais à esquerda do display, como na foto do painel real: POWER (símbolo liga/desliga) em cima, “I” no meio e círculo embaixo com LED amarelo. Na transferência da comunicação para o PC, depois de selecionar “Controle via software” no botão giratório, aperta-se o POWER e em seguida o botão “I” logo abaixo dele.',keysG,new THREE.Vector3(-0.098,BODY_H+0.10,-0.03));
+/* cada botão clicável individualmente na cena (destaque do passo esperado) */
+fridaKeyGroups.power.traverse(function(o){if(o.isMesh)o.userData.partId='frida-key-power';});
+fridaKeyGroups.i.traverse(function(o){if(o.isMesh)o.userData.partId='frida-key-i';});
+fridaKeyGroups.circle.traverse(function(o){if(o.isMesh)o.userData.partId='frida-key-circle';});
 registerPart('display','3 — Display','Display no centro superior do painel: mostra o ensaio selecionado, a tensão aplicada e os resultados (no FRIDA TD, também o tan δ).',displayG,new THREE.Vector3(0,BODY_H+0.11,-0.045));
 registerPart('leds','4 — LEDs de status','LEDs à direita do display, ao lado do símbolo de raio: verde = pronto para operar; vermelho piscando = pronto para ligar a alta tensão; vermelho aceso = em operação.',ledG,new THREE.Vector3(0.078,BODY_H+0.10,-0.05));
 registerPart('emerg-externa','5 — Parada de emergência externa','Conexão para a unidade externa de parada de emergência (texto “ext. emergency off” no painel): liga a botoeira remota com lâmpadas de sinalização, quando usada.',extEmergG,new THREE.Vector3(0.128,BODY_H+0.10,-0.012));
@@ -1670,7 +1705,7 @@ registerPart('cabo-at','6 — Cabo de conexão de alta tensão','O cabo vermelho
 registerPart('emergencia','7 — Parada de emergência com chave','Botão de parada de emergência com trava de chave, no canto inferior direito: cogumelo vermelho sobre base metálica e anel amarelo, com a chave ao lado. Qualquer problema durante o ensaio, aciona-se essa botoeira. Não é a saída de alta tensão — a saída AT é o cabo vermelho (item 6).',emergG,new THREE.Vector3(0.15,BODY_H+0.14,0.05));
 registerPart('ajuste-at','8 — Botões de ajuste da alta tensão','Dois botõezinhos abaixo dos LEDs para ajustar o valor da alta tensão do ensaio.',adjustG,new THREE.Vector3(0.082,BODY_H+0.10,0.027));
 registerPart('voltar','9 — Botão voltar','Botão “voltar”: retorna ao item anterior do menu.',backG,new THREE.Vector3(0.048,BODY_H+0.10,0.027));
-registerPart('botao','10 — Botão giratório do menu','Botão giratório grande no centro inferior do painel: navegação pelos menus do equipamento.',knobG,new THREE.Vector3(0,BODY_H+0.11,0.052));
+registerPart('botao','10 — Botão giratório do menu','Botão giratório grande no centro inferior do painel: girar navega pelo menu do display e pressionar confirma a seleção. Para transferir a comunicação para o PC: gire até “Controle via software”, pressione o giratório, aperte o botão POWER (de cima) e depois o botão “I” logo abaixo dele. Na cena, clicar no giratório gira o menu; Shift+clique (ou grip no VR) pressiona.',knobG,new THREE.Vector3(0,BODY_H+0.11,0.052));
 registerPart('chave-geral','11 — Chave geral','Interruptor principal no canto inferior esquerdo do painel: liga e desliga o equipamento.',mainSwitchG,new THREE.Vector3(-0.165,BODY_H+0.10,0.052));
 registerPart('tampa','Tampa oca — guarda os cabos','Tampa articulada e oca por dentro: é um compartimento onde os cabos ficam guardados. Ao fechar a tampa, o cabo vermelho da saída AT fica enrolado dentro dela. Os diagramas de ligação ficam na parede interna frontal, acima do compartimento. Clique para abrir/fechar e ver o cabo recolher.',lidG,new THREE.Vector3(0,BODY_H+0.34,-0.16));
 registerPart('lat-alimentacao','FRIDA TD · Lateral — Alimentação da rede','Entrada de alimentação do FRIDA TD na lateral esquerda: tomada IEC preta com o texto “100V - 260 V AC / 50-60 Hz” impresso acima e abaixo dela. É por aqui que o equipamento recebe energia da rede (na montagem completa, alimentado por uma das saídas da Power Box). Nesta cena está sem cabo plugado — você conecta na etapa de ligação.',sidePowerG,new THREE.Vector3(-W/2-0.07,0.34,-0.062));
@@ -2468,7 +2503,7 @@ var layoutAnimating=false;
 var EQUIPMENT_INFO={
   frida:{name:'BAUR FRIDA TD',partId:'display',root:function(){return frida;},
     funcao:'Equipamento portátil BAUR FRIDA TD de ensaio VLF e diagnóstico, com medição de tangente delta integrada.',
-    aplicacao:'VLF até 24 kVrms/34 kVpico; tangente delta até 20 kV; fonte de tensão para DP com o PD-TaD 80. Operação pelo BAUR Software após inicialização e controle remoto.',
+    aplicacao:'VLF até 24 kVrms/34 kVpico; tangente delta até 20 kV; fonte de tensão para DP com o PD-TaD 80. Operação pelo BAUR Software após inicialização e transferência da comunicação para o PC (giratório “Controle via software” → POWER → botão I).',
     conectores:'Saída AT vermelha com jacaré, alimentação lateral, borne de terra, VSE, PD Detector, USB e parada de emergência com chave.',
     cuidados:'Confira aterramento, tampa, botoeira de emergência e o ponto de ensaio antes de energizar. Siga manual e procedimento da planta.'},
   pd:{name:'Unidade PD-TaD 80',partId:'pd-capacitor',root:function(){return pd;},
@@ -3135,12 +3170,25 @@ var controllers=[];
     if(!hit) return;
     if(hit.btn) hit.btn.action();
     else if(hit.object&&typeof handleConnectionPick==='function'&&handleConnectionPick(hit.object)){}
+    else if(handleFridaPanelPick(hit.partId,false)){}
     else if(hit.partId==='tampa'){selectPart('tampa');toggleLid();}
     else if(CUB_DOOR_PARTS[hit.partId]){selectPart(hit.partId);toggleCubDoor(CUB_DOOR_PARTS[hit.partId]);}
     else if(hit.partId) selectPart(hit.partId);
   });
 });
 var CUB_DOOR_PARTS={'cub-porta-bt':'lv','cub-porta-disjuntor':'breaker','cub-porta-cabos':'cable','cub-porta-barramentos':'bus'};
+/* painel do FRIDA TD clicável na cena: giratório gira o menu (pressionar =
+   Shift+clique no desktop / grip no VR / botão do painel); POWER, I e
+   círculo apertam o botão correspondente da transferência p/ o PC */
+function handleFridaPanelPick(partId,press){
+  if(typeof bootState==='undefined'||typeof trainingState==='undefined')return false;
+  if(trainingState!=='modality')return false;
+  if(partId==='botao'){selectPart('botao');bootAction(press?'knobPress':'knobRotate');return true;}
+  if(partId==='frida-key-power'){selectPart('botoes-at');bootAction('keyPower');return true;}
+  if(partId==='frida-key-i'){selectPart('botoes-at');bootAction('keyI');return true;}
+  if(partId==='frida-key-circle'){selectPart('botoes-at');bootAction('keyCircle');return true;}
+  return false;
+}
 var raycaster=new THREE.Raycaster(), tmpMat=new THREE.Matrix4();
 function pickVr(ctrl){
   tmpMat.identity().extractRotation(ctrl.matrixWorld);
@@ -3278,10 +3326,15 @@ function updateVrLocomotion(dt){
   controllers.forEach(function(c){
     var src=c.userData.inputSource;
     var btns=(src&&src.gamepad&&src.gamepad.buttons)||[];
-    [4,5].forEach(function(idx){
+    [1,4,5].forEach(function(idx){
       var pressed=!!(btns[idx]&&btns[idx].pressed);
       if(pressed&&!c.userData.prevButtons[idx]){
-        if(idx===4)togglePanel(); else resetVrPosition();
+        if(idx===4)togglePanel();
+        else if(idx===5)resetVrPosition();
+        else if(idx===1){ /* grip apontando p/ o giratório = pressionar/confirmar */
+          var hit=pickVr(c);
+          if(hit&&hit.partId==='botao')handleFridaPanelPick('botao',true);
+        }
       }
       c.userData.prevButtons[idx]=pressed;
     });
@@ -3380,7 +3433,8 @@ function endPointer(e){
     if(hits.length&&typeof handleConnectionPick==='function'&&handleConnectionPick(hits[0].object)){
     }else if(hits.length){
       var pid=hits[0].object.userData.partId;
-      if(pid==='tampa'){selectPart('tampa');toggleLid();}
+      if(handleFridaPanelPick(pid,!!e.shiftKey)){}
+      else if(pid==='tampa'){selectPart('tampa');toggleLid();}
       else if(CUB_DOOR_PARTS[pid]){selectPart(pid);toggleCubDoor(CUB_DOOR_PARTS[pid]);}
       else if(pid)selectPart(pid);
     }
@@ -4588,10 +4642,28 @@ vlfRefreshUi();
    Um único BAUR FRIDA TD reutilizado nas três modalidades. Sem manual de
    operação completo: menus/telas são representação didática declarada e
    nenhum comando fora das funções documentadas do TD é criado. */
+var FRIDA_MENU=['Medição VLF','Tangente Delta','Descargas parciais','Controle via software'];
 var bootState={power:false,booting:false,bootT:0,booted:false,remote:false,
   notebookPower:false,softwareOpen:false,searching:false,searchT:0,
   recognized:false,comm:false,screenT:0,
+  /* transferência da comunicação p/ o PC (procedimento real do Leonardo):
+     idle → menu (girando) → awaitPower → awaitI → done */
+  transfer:'idle',menuIndex:0,knobAngle:0,pressKey:null,pressT:0,
   message:'Conecte o USB FRIDA TD ↔ notebook e siga a sequência.'};
+function transferExpected(){
+  if(!bootState.booted)return null;
+  if(bootState.transfer==='idle'||bootState.transfer==='menu')return 'knob';
+  if(bootState.transfer==='awaitPower')return 'power';
+  if(bootState.transfer==='awaitI')return 'i';
+  return null;
+}
+function transferHint(){
+  var e=transferExpected();
+  if(e==='knob')return 'gire o botão giratório até “Controle via software” e pressione o giratório';
+  if(e==='power')return 'aperte o botão POWER (o de cima, símbolo liga/desliga)';
+  if(e==='i')return 'aperte o botão “I” logo abaixo do POWER';
+  return 'comunicação já transferida para o PC';
+}
 var tdSafety={isolate:false,lock:false,noVoltage:false,earthPrep:false,delimit:false,connections:false,release:false};
 var dpSafety={isolate:false,lock:false,noVoltage:false,earthPrep:false,delimit:false,connections:false,release:false};
 var opSafetyDefs=[
@@ -4620,11 +4692,17 @@ function startupItems(){
    {label:'2. Alimentação do FRIDA TD (rede → Power Box → FRIDA TD)',ok:startupPowerSupply(),detail:startupPowerSupply()?'alimentação ligada':'ligue rede e Power Box 5'},
    {label:'3. FRIDA TD ligado na chave geral',ok:!!b.power,detail:b.power?'chave geral ligada':'aguardando ligar'},
    {label:'4. Inicialização do FRIDA TD',ok:!!b.booted,detail:b.booting?'inicializando…':(b.booted?'inicializado':'aguardando')},
-   {label:'5. Controle remoto selecionado no FRIDA TD',ok:!!b.remote,detail:b.remote?'controle remoto ativo':'selecione pelo botão giratório/menu'},
-   {label:'6. Notebook ligado',ok:!!b.notebookPower,detail:b.notebookPower?'notebook ligado':'aguardando ligar'},
-   {label:'7. BAUR Software aberto',ok:!!b.softwareOpen,detail:b.softwareOpen?'software aberto (representação didática)':'aguardando abrir'},
-   {label:'8. FRIDA TD reconhecido pelo software',ok:!!b.recognized,detail:b.searching?'procurando equipamento…':(b.recognized?'reconhecido':'não reconhecido')},
-   {label:'9. Comunicação estabelecida — recursos liberados',ok:startupReady(),detail:startupReady()?'comunicação ativa':'ensaio bloqueado'}
+   {label:'5. “Controle via software” selecionado no botão giratório',ok:(b.transfer==='awaitPower'||b.transfer==='awaitI'||b.transfer==='done'),
+     detail:b.transfer==='awaitPower'||b.transfer==='awaitI'||b.transfer==='done'?'selecionado e confirmado':
+       (b.booted?'menu: “'+FRIDA_MENU[b.menuIndex||0]+'” — gire até “Controle via software” e pressione':'aguardando inicialização')},
+   {label:'6. Botão POWER apertado (o de cima)',ok:(b.transfer==='awaitI'||b.transfer==='done'),
+     detail:b.transfer==='awaitI'||b.transfer==='done'?'POWER apertado':(b.transfer==='awaitPower'?'o display está pedindo: aperte o POWER':'aguardando a seleção no giratório')},
+   {label:'7. Botão “I” apertado (logo abaixo do POWER)',ok:b.transfer==='done',
+     detail:b.transfer==='done'?'comunicação transferida para o PC':(b.transfer==='awaitI'?'agora aperte o botão “I”':'aguardando o POWER')},
+   {label:'8. Notebook ligado',ok:!!b.notebookPower,detail:b.notebookPower?'notebook ligado':'aguardando ligar'},
+   {label:'9. BAUR Software aberto',ok:!!b.softwareOpen,detail:b.softwareOpen?'software aberto (representação didática)':'aguardando abrir'},
+   {label:'10. FRIDA TD reconhecido pelo software',ok:!!b.recognized,detail:b.searching?'procurando equipamento…':(b.recognized?'reconhecido':'não reconhecido')},
+   {label:'11. Comunicação estabelecida — recursos liberados',ok:startupReady(),detail:startupReady()?'comunicação ativa':'ensaio bloqueado'}
   ];
 }
 function startupMissing(){
@@ -4634,6 +4712,7 @@ function syncStartup(){
   if(typeof bootState==='undefined'||!bootState)return;
   if(bootState.power&&!startupPowerSupply()){
     bootState.power=false;bootState.booting=false;bootState.booted=false;bootState.remote=false;
+    bootState.transfer='idle';bootState.menuIndex=0;
     bootState.recognized=false;bootState.comm=false;bootState.searching=false;
     bootState.message='Alimentação interrompida: FRIDA TD desligado e comunicação encerrada.';
   }
@@ -4645,7 +4724,21 @@ function syncStartup(){
     bootState.softwareOpen=false;bootState.recognized=false;bootState.comm=false;bootState.searching=false;
   }
   if(typeof mainRocker!=='undefined')mainRocker.rotation.x=bootState.power?0.12:-0.12;
-  if(typeof knobG!=='undefined')knobG.rotation.y=bootState.remote?-0.75:0;
+  if(typeof knobG!=='undefined')knobG.rotation.y=bootState.knobAngle||0;
+  /* destaque do botão esperado em cada passo da transferência */
+  var exp=transferExpected();
+  if(typeof knobRing!=='undefined')knobRing.visible=(exp==='knob');
+  if(typeof fridaKeyRings!=='undefined'){
+    fridaKeyRings.power.visible=(exp==='power');
+    fridaKeyRings.i.visible=(exp==='i');
+    fridaKeyRings.circle.visible=false;
+  }
+  /* animação de apertar: o botão esperado/pressionado afunda um pouco */
+  if(typeof fridaKeyGroups!=='undefined'){
+    ['power','i','circle'].forEach(function(k){
+      fridaKeyGroups[k].position.y=(bootState.pressKey===k&&bootState.pressT>0)?-0.004:0;
+    });
+  }
 }
 function bootAction(action){
   if(typeof bootState==='undefined'||!bootState)return;
@@ -4654,6 +4747,7 @@ function bootAction(action){
     if(bootState.power){
       if(anyTestRunning()){deny('Não desligue o FRIDA TD com ensaio em execução. Finalize com segurança.');return;}
       bootState.power=false;bootState.booting=false;bootState.booted=false;bootState.remote=false;
+      bootState.transfer='idle';bootState.menuIndex=0;
       bootState.recognized=false;bootState.comm=false;bootState.searching=false;
       bootState.message='FRIDA TD desligado na chave geral.';
     }else{
@@ -4663,11 +4757,49 @@ function bootAction(action){
       bootState.power=true;bootState.booting=true;bootState.bootT=0;bootState.booted=false;
       bootState.message='FRIDA TD ligado — aguardando inicialização…';
     }
-  }else if(action==='remote'){
-    if(!bootState.booted){deny('Aguarde a inicialização do FRIDA TD antes de selecionar o controle remoto.');return;}
-    bootState.remote=!bootState.remote;
-    if(!bootState.remote){bootState.recognized=false;bootState.comm=false;}
-    bootState.message=bootState.remote?'Controle remoto selecionado no FRIDA TD (botão giratório/menu).':'Controle remoto desativado; comunicação encerrada.';
+  }else if(action==='knobRotate'||action==='knobRotateBack'){
+    if(!bootState.booted){deny('Aguarde a inicialização do FRIDA TD antes de usar o botão giratório.');return;}
+    if(bootState.transfer==='done'){deny('Comunicação já transferida para o PC. Siga para o notebook/BAUR Software.');return;}
+    if(bootState.transfer==='awaitPower'||bootState.transfer==='awaitI'){
+      deny('“Controle via software” já selecionado. Agora '+transferHint()+'.');return;}
+    var dir=(action==='knobRotateBack')?-1:1;
+    bootState.transfer='menu';
+    bootState.menuIndex=(bootState.menuIndex+dir+FRIDA_MENU.length)%FRIDA_MENU.length;
+    bootState.knobAngle+=dir*0.45;
+    bootState.message='Menu do display: “'+FRIDA_MENU[bootState.menuIndex]+'”. '+
+      (FRIDA_MENU[bootState.menuIndex]==='Controle via software'
+        ?'Pressione o botão giratório para confirmar a seleção.'
+        :'Continue girando até “Controle via software”.');
+  }else if(action==='knobPress'||action==='remote'){
+    if(!bootState.booted){deny('Aguarde a inicialização do FRIDA TD antes de selecionar “Controle via software”.');return;}
+    if(bootState.transfer==='done'){deny('Comunicação já transferida para o PC. Siga para o notebook/BAUR Software.');return;}
+    if(bootState.transfer==='awaitPower'||bootState.transfer==='awaitI'){
+      deny('Seleção já confirmada. Agora '+transferHint()+'.');return;}
+    if(FRIDA_MENU[bootState.menuIndex]!=='Controle via software'){
+      deny('“'+FRIDA_MENU[bootState.menuIndex]+'” não transfere a comunicação. Gire o botão giratório até “Controle via software” e pressione para confirmar.');return;}
+    bootState.transfer='awaitPower';
+    bootState.message='“Controle via software” selecionado. O display pede: aperte o botão POWER (o de cima, símbolo liga/desliga).';
+  }else if(action==='keyPower'||action==='keyI'||action==='keyCircle'){
+    var key=(action==='keyPower')?'power':(action==='keyI'?'i':'circle');
+    bootState.pressKey=key;bootState.pressT=0.35;
+    if(!bootState.booted){deny('FRIDA TD ainda não inicializou. Ligue na chave geral, aguarde a inicialização e só então transfira a comunicação.');return;}
+    if(key==='circle'){
+      deny('Esse é o botão do círculo (embaixo, com LED) — ele não entra na transferência. '+
+        (bootState.transfer==='done'?'A comunicação já está no PC.':'Agora '+transferHint()+'.'));return;}
+    if(bootState.transfer==='done'){deny('Comunicação já transferida para o PC. Siga para o notebook/BAUR Software.');return;}
+    if(key==='power'&&bootState.transfer==='awaitPower'){
+      bootState.transfer='awaitI';
+      bootState.message='POWER apertado. Agora aperte o botão “I” logo abaixo do POWER.';
+    }else if(key==='i'&&bootState.transfer==='awaitI'){
+      bootState.transfer='done';bootState.remote=true;
+      bootState.message='Botão “I” apertado — comunicação transferida para o PC. Ligue o notebook, abra o BAUR Software e reconheça o FRIDA TD.';
+    }else if(key==='i'&&bootState.transfer==='awaitPower'){
+      deny('Fora de ordem: primeiro aperte o botão POWER (o de cima); só depois o botão “I” logo abaixo dele.');
+    }else if(key==='power'&&bootState.transfer==='awaitI'){
+      deny('O POWER já foi apertado. Agora aperte o botão “I” logo abaixo dele.');
+    }else{
+      deny('Ainda não: primeiro '+transferHint()+'. A ordem é giratório → POWER → botão “I”.');
+    }
   }else if(action==='notebook'){
     if(bootState.notebookPower&&anyTestRunning()){deny('Não desligue o notebook com ensaio em execução.');return;}
     bootState.notebookPower=!bootState.notebookPower;
@@ -4681,13 +4813,14 @@ function bootAction(action){
   }else if(action==='recognize'){
     if(!startupUsb()){deny('USB desconectado: conecte o FRIDA TD ao notebook.');return;}
     if(!bootState.booted){deny('FRIDA TD ainda não inicializou.');return;}
-    if(!bootState.remote){deny('Selecione o controle remoto no FRIDA TD antes do reconhecimento.');return;}
+    if(!bootState.remote){deny('Transfira a comunicação para o PC antes do reconhecimento: '+transferHint()+'.');return;}
     if(!bootState.softwareOpen){deny('Abra o BAUR Software no notebook antes do reconhecimento.');return;}
     bootState.searching=true;bootState.searchT=0;bootState.recognized=false;bootState.comm=false;
     bootState.message='BAUR Software procurando o FRIDA TD…';
   }else if(action==='reset'){
     if(anyTestRunning()){deny('Finalize o ensaio antes de reiniciar a sequência.');return;}
     bootState.power=false;bootState.booting=false;bootState.booted=false;bootState.remote=false;
+    bootState.transfer='idle';bootState.menuIndex=0;bootState.knobAngle=0;
     bootState.notebookPower=false;bootState.softwareOpen=false;bootState.searching=false;
     bootState.recognized=false;bootState.comm=false;
     bootState.message='Sequência reiniciada. Conecte o USB e siga as etapas.';
@@ -4714,9 +4847,18 @@ function refreshStartupUi(){
     });
   }
   var msg=opEl('startupMessage');if(msg)msg.textContent=bootState.message;
-  function setBtn(id,txt,disabled){var e=opEl(id);if(e){e.textContent=txt;e.disabled=!!disabled;}}
+  function setBtn(id,txt,disabled,expected){var e=opEl(id);if(e){e.textContent=txt;e.disabled=!!disabled;
+    e.style.outline=expected?'3px solid #f2c230':'';e.style.outlineOffset=expected?'2px':'';}}
+  var exp=transferExpected();
   setBtn('bootPowerBtn',bootState.power?'Desligar FRIDA TD (chave geral)':'Ligar FRIDA TD (chave geral)',bootState.booting);
-  setBtn('bootRemoteBtn',bootState.remote?'Controle remoto: ATIVO':'Selecionar controle remoto',!bootState.booted);
+  setBtn('bootKnobRotateBtn','Girar botão giratório ▸ — menu: “'+FRIDA_MENU[bootState.menuIndex]+'”',
+    !bootState.booted||bootState.transfer==='done',exp==='knob'&&FRIDA_MENU[bootState.menuIndex]!=='Controle via software');
+  setBtn('bootKnobPressBtn','Pressionar botão giratório (confirmar)',
+    !bootState.booted||bootState.transfer==='done',exp==='knob'&&FRIDA_MENU[bootState.menuIndex]==='Controle via software');
+  setBtn('bootKeyPowerBtn',bootState.transfer==='awaitI'||bootState.transfer==='done'?'Botão POWER (de cima) ✓':'Botão POWER (de cima)',
+    !bootState.booted,exp==='power');
+  setBtn('bootKeyIBtn',bootState.transfer==='done'?'Botão I (abaixo do POWER) ✓ — no PC':'Botão I (abaixo do POWER)',
+    !bootState.booted,exp==='i');
   setBtn('bootNotebookBtn',bootState.notebookPower?'Desligar notebook':'Ligar notebook',false);
   setBtn('bootSoftwareBtn',bootState.softwareOpen?'Fechar BAUR Software':'Abrir BAUR Software',!bootState.notebookPower);
   setBtn('bootRecognizeBtn',bootState.searching?'Reconhecendo FRIDA TD…':(startupReady()?'FRIDA TD reconhecido — comunicação ativa':'Reconhecer FRIDA TD / estabelecer comunicação'),
@@ -4730,7 +4872,7 @@ function startupUpdate(dt){
     bootState.bootT+=dt;
     if(bootState.bootT>=2.5){
       bootState.booting=false;bootState.booted=true;
-      bootState.message='FRIDA TD inicializado. Selecione o controle remoto no equipamento.';
+      bootState.message='FRIDA TD inicializado. Gire o botão giratório até “Controle via software” e pressione o giratório.';
       beep(true);changed=true;
     }
   }
@@ -4745,6 +4887,7 @@ function startupUpdate(dt){
       beep(true);changed=true;
     }
   }
+  if(bootState.pressT>0){bootState.pressT-=dt;if(bootState.pressT<=0)bootState.pressKey=null;syncStartup();}
   bootState.screenT+=dt;
   if(bootState.screenT>=0.35){bootState.screenT=0;refreshEquipmentScreens();}
   if(changed){refreshStartupUi();if(typeof updateConnectionUi==='function')updateConnectionUi();}
@@ -5118,7 +5261,7 @@ function dpEquipmentStates(){
   var cfg=dpConfig();
   return [
    {label:'FRIDA TD — fonte de tensão',ok:startupReady()&&cableById.at.ends[1].terminal==='pd-top-a',
-     detail:startupReady()?'inicializado, controle remoto e comunicação ativos':'aguardando inicialização/comunicação'},
+     detail:startupReady()?'inicializado, comunicação no PC e ativa':'aguardando inicialização/transferência/comunicação'},
    {label:'PD-TaD 80 — medição de DP',ok:connDone('poe')&&connDone('pd-link')&&dpPdToSelected(cfg),
      detail:'PoE, ligação PD Detector e AT à fase '+cfg.phase},
    {label:'Power Box — alimentação/comunicação',ok:connDone('mains')&&connDone('pb-frida')&&connDone('pb-nb')&&connDone('ethernet')&&connDone('poe'),
@@ -5393,15 +5536,34 @@ function refreshFridaDisplay(){
     g.fillStyle='#39424c';g.fillRect(0,0,w,h);
     g.fillStyle='#d7e6f2';g.font='700 52px ui-monospace,monospace';g.textAlign='center';
     g.fillText('frida TD',w/2,82);
-    g.font='500 34px ui-monospace,monospace';g.fillStyle='#9fc3dd';
-    var line1=bootState.remote?'Controle remoto':'Selecionar controle remoto';
-    var line2=startupReady()?'Comunicação ativa':(bootState.searching?'Reconhecendo…':'Sem comunicação');
     var line3='0,0 kV';
     if(selectedModality==='vlf'&&typeof vlfRun!=='undefined')line3='VLF '+opFmt(vlfRun.voltage,1)+' kV';
     if(selectedModality==='td'&&typeof tdRun!=='undefined')line3='tan δ '+tdRun.currentPhase+' · '+opFmt(tdRun.voltage,1)+' kV';
     if(selectedModality==='dp'&&typeof dpRun!=='undefined')line3='DP fonte · '+opFmt(dpRun.voltage,1)+' kV';
-    g.fillText(line1,w/2,145);g.fillText(line2,w/2,198);
-    g.fillStyle='#ffffff';g.font='700 42px ui-monospace,monospace';g.fillText(line3,w/2,268);
+    if(bootState.transfer==='awaitPower'||bootState.transfer==='awaitI'){
+      /* mensagem do display pedindo o próximo botão, como no equipamento */
+      g.font='500 32px ui-monospace,monospace';g.fillStyle='#9fc3dd';
+      g.fillText('Controle via software',w/2,128);
+      g.fillStyle='#f2c230';g.font='700 40px ui-monospace,monospace';
+      g.fillText(bootState.transfer==='awaitPower'?'Pressione POWER':'Pressione o botão I',w/2,188);
+      g.font='500 30px ui-monospace,monospace';g.fillStyle='#9fc3dd';
+      g.fillText(bootState.transfer==='awaitPower'?'(botão de cima)':'(logo abaixo do POWER)',w/2,232);
+    }else if(bootState.transfer!=='done'){
+      /* menu navegável pelo botão giratório */
+      g.textAlign='left';g.font='500 31px ui-monospace,monospace';
+      FRIDA_MENU.forEach(function(item,i){
+        var y=122+i*42,sel=(i===bootState.menuIndex);
+        if(sel){g.fillStyle='#f2c230';g.fillRect(52,y-30,w-104,40);}
+        g.fillStyle=sel?'#14202e':'#9fc3dd';
+        g.fillText((sel?'▸ ':'  ')+item,66,y);
+      });
+      g.textAlign='center';
+    }else{
+      g.font='500 34px ui-monospace,monospace';g.fillStyle='#9fc3dd';
+      g.fillText('Controle via software',w/2,145);
+      g.fillText(startupReady()?'Comunicação ativa':(bootState.searching?'Reconhecendo…':'Aguardando o PC'),w/2,198);
+    }
+    g.fillStyle='#ffffff';g.font='700 38px ui-monospace,monospace';g.fillText(line3,w/2,300);
   }
   dispTex.needsUpdate=true;
 }
@@ -5445,7 +5607,7 @@ function refreshNotebookScreen(){
   g.font='500 21px system-ui,sans-serif';
   var lines=[];
   if(!startupReady()){
-    lines=['Complete a sequência de inicialização:','USB → ligar FRIDA TD → controle remoto →','notebook → BAUR Software → reconhecimento.'];
+    lines=['Complete a sequência de inicialização:','USB → ligar FRIDA TD → giratório “Controle via','software” → POWER → botão I → reconhecimento.'];
   }else if(selectedModality==='td'&&typeof tdRun!=='undefined'){
     var cfg=tdConfig();
     lines=['Fase '+tdRun.currentPhase+' · nível '+(tdRun.levelIndex+1)+'/'+Math.max(1,cfg.levels.length),
@@ -5542,8 +5704,19 @@ function drawStartupVrPanel(g,w,h,addHit){
   ui.line(bootState.message,'#9db0c2',19);
   ui.btn(bootState.power?'Desligar FRIDA TD (chave geral)':'Ligar FRIDA TD (chave geral)',
     function(){bootAction('power');drawVrPanel();},bootState.power,bootState.booting,true);
-  ui.btn(bootState.remote?'Controle remoto: ATIVO':'Selecionar controle remoto',
-    function(){bootAction('remote');drawVrPanel();},bootState.remote,!bootState.booted,false);
+  var exp=transferExpected();
+  ui.btn('Girar giratório ▸ “'+FRIDA_MENU[bootState.menuIndex]+'”',
+    function(){bootAction('knobRotate');drawVrPanel();},
+    exp==='knob'&&FRIDA_MENU[bootState.menuIndex]!=='Controle via software',
+    !bootState.booted||bootState.transfer==='done',false);
+  ui.btn('Pressionar giratório (confirmar)',
+    function(){bootAction('knobPress');drawVrPanel();},
+    exp==='knob'&&FRIDA_MENU[bootState.menuIndex]==='Controle via software',
+    !bootState.booted||bootState.transfer==='done',false);
+  ui.btn('Botão POWER (de cima)',
+    function(){bootAction('keyPower');drawVrPanel();},exp==='power',!bootState.booted,false);
+  ui.btn(bootState.transfer==='done'?'Botão I ✓ — comunicação no PC':'Botão I (abaixo do POWER)',
+    function(){bootAction('keyI');drawVrPanel();},exp==='i',!bootState.booted,false);
   ui.btn(bootState.notebookPower?'Desligar notebook':'Ligar notebook',
     function(){bootAction('notebook');drawVrPanel();},bootState.notebookPower,false,false);
   ui.btn(bootState.softwareOpen?'Fechar BAUR Software':'Abrir BAUR Software',
@@ -5686,7 +5859,8 @@ function drawDpVrPanel(g,w,h,addHit){
   ui.btn('Voltar ao treinamento',function(){vrPanelMode='training';drawVrPanel();},false,false,false);
 }
 /* ligações da página — FRIDA TD */
-[['bootPowerBtn','power'],['bootRemoteBtn','remote'],['bootNotebookBtn','notebook'],
+[['bootPowerBtn','power'],['bootKnobRotateBtn','knobRotate'],['bootKnobPressBtn','knobPress'],
+ ['bootKeyPowerBtn','keyPower'],['bootKeyIBtn','keyI'],['bootNotebookBtn','notebook'],
  ['bootSoftwareBtn','software'],['bootRecognizeBtn','recognize'],['bootResetBtn','reset']]
  .forEach(function(pair){var e=opEl(pair[0]);if(e)e.addEventListener('click',function(){bootAction(pair[1]);});});
 ['tdCableId','tdPhase','tdLevels','tdFreq','tdCap','tdHold','tdScenario',
