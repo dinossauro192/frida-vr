@@ -78,9 +78,9 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <div class="equipInfo" id="equipmentInfo" aria-live="polite"></div>
       <button class="primaryBtn" id="startTrainingBtn" type="button">INICIAR TREINAMENTO</button>
       <div class="modalityGrid hiddenFlow" id="modalitySelect" role="group" aria-label="Selecionar um ensaio">
-        <button type="button" data-select-modality="vlf"><b>ENSAIO VLF</b><small>FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; jumpers L1+L2+L3, blindagens aterradas e uma saída AT. PD-TaD 80 na bancada, Power Box no chão junto ao FRIDA TD e cali na posição inicial.</small></button>
+        <button type="button" data-select-modality="vlf"><b>ENSAIO VLF</b><small>FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; jumpers L1+L2+L3, blindagens aterradas e uma saída AT. PD-TaD 80 na bancada; notebook e Power Box sobre uma única mesa de apoio ao lado do FRIDA TD; cali na posição inicial.</small></button>
         <button type="button" data-select-modality="td"><b>ENSAIO TANGENTE DELTA</b><small>FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 na bancada recuada.</small></button>
-        <button type="button" data-select-modality="dp"><b>ENSAIO DE DESCARGAS PARCIAIS</b><small>FRIDA TD na mesa auxiliar ao lado do cubículo, fora da trajetória das portas; PD-TaD e cali na bancada recuada; Power Box no chão junto ao FRIDA TD.</small></button>
+        <button type="button" data-select-modality="dp"><b>ENSAIO DE DESCARGAS PARCIAIS</b><small>FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele; PD-TaD e cali na bancada recuada.</small></button>
       </div>
       <div class="hiddenFlow" id="modalitySummary">
         <p><b id="selectedModalityName"></b></p>
@@ -629,17 +629,20 @@ box(2.95,0.03,1.05,M.bench,0,BENCH_Y-0.065,0,benchG);
   box(0.06,BENCH_Y-0.05,0.06,M.bench,p[0],(BENCH_Y-0.05)/2,p[1],benchG);
 });
 box(2.8,0.04,0.9,M.bench,0,0.18,0,benchG);
-/* mesa auxiliar lateral do FRIDA TD, ao lado (leste) do cubículo interativo e
-   FORA da trajetória das portas: centro (4,30, -0,28), 0,80 x 0,60 m;
-   borda oeste x=3,90, a 0,20 m do alcance máximo do arco (x=3,70).
-   No Tangente Delta ela é afastada para o sul e o FRIDA TD fica no chão. */
+/* ÚNICA mesa de apoio do ensaio, 1,00 x 0,60 m, tampo a 0,44 m.
+   Apresentação: ao lado (leste) do cubículo interativo, centro (4,30, -0,28),
+   FORA da trajetória das portas (borda oeste x=3,80; arco máximo x=3,70).
+   Modalidades: desliza para o sul, centro (4,30, 0,62), e recebe notebook
+   (oeste) e Power Box (leste) lado a lado, com a frente sul livre para os
+   cabos — não existe segundo apoio/mesa sobreposta. O FRIDA TD fica no chão
+   onde a mesa estava, ao norte dela, com vão livre entre os dois. */
 var standG=new THREE.Group(); standG.position.set(4.30,0,-0.28); scene.add(standG);
-box(0.80,0.05,0.60,M.benchTop,0,BENCH_Y-0.025,0,standG);
-box(0.80,0.03,0.60,M.bench,0,BENCH_Y-0.065,0,standG);
-[[-0.35,-0.25],[0.35,-0.25],[-0.35,0.25],[0.35,0.25]].forEach(function(p){
+box(1.00,0.05,0.60,M.benchTop,0,BENCH_Y-0.025,0,standG);
+box(1.00,0.03,0.60,M.bench,0,BENCH_Y-0.065,0,standG);
+[[-0.45,-0.25],[0.45,-0.25],[-0.45,0.25],[0.45,0.25]].forEach(function(p){
   box(0.05,BENCH_Y-0.05,0.05,M.bench,p[0],(BENCH_Y-0.05)/2,p[1],standG);
 });
-box(0.70,0.035,0.50,M.bench,0,0.16,0,standG);
+box(0.90,0.035,0.50,M.bench,0,0.16,0,standG);
 
 /* ---------- o FRIDA TD (escala real, metros) ---------- */
 var W=0.438,H=0.456,D=0.220,BODY_H=0.345;
@@ -1366,10 +1369,8 @@ function blackCable(pts,parent){
 }
 
 /* notebook com software de DP (gráfico PRPD) */
-var nbStandG=new THREE.Group(); nbStandG.position.set(0.62,0,1.60); scene.add(nbStandG);
-box(0.52,0.04,0.42,M.benchTop,0,0.38,0,nbStandG);
-[[-0.22,-0.17],[0.22,-0.17],[-0.22,0.17],[0.22,0.17]].forEach(function(q){
-  box(0.04,0.38,0.04,M.bench,q[0],0.19,q[1],nbStandG);});
+/* sem apoio próprio: na apresentação o notebook fica sobre a bancada e,
+   nas modalidades, sobre a mesa única de apoio (standG), ao lado da Power Box */
 var nbG=new THREE.Group(); nbG.position.set(0.62,BENCH_Y,1.60);
 nbG.rotation.y=0.32; scene.add(nbG);
 rbox(0.36,0.02,0.25,0.006,M.black,0,0.01,0,nbG);
@@ -2319,17 +2320,20 @@ function updateCable(){
     var targetLocal=e.pos.clone().sub(frida.position);
     var start=new THREE.Vector3(0.15,BODY_H+0.082,-0.064);
     var startWorld=start.clone().add(frida.position);
+    /* contorna pelo leste e pela faixa sul da mesa de apoio, rente ao piso,
+       sem passar por baixo da mesa nem pelo vão entre mesa e FRIDA TD */
     var ctrl=[startWorld.clone(),
       startWorld.clone().add(new THREE.Vector3(0.10,-0.10,0.18)),
-      new THREE.Vector3(4.62,0.03,0.30)];
+      new THREE.Vector3(4.90,0.03,0.10),
+      new THREE.Vector3(4.90,0.03,1.08)];
     if(e.terminal&&e.terminal.indexOf('ensaio-')===0){
-      ctrl.push(new THREE.Vector3(3.80,0.03,0.42));
-      ctrl.push(new THREE.Vector3(3.48,0.03,-0.30));
+      ctrl.push(new THREE.Vector3(3.55,0.03,1.08));
+      ctrl.push(new THREE.Vector3(3.55,0.03,-0.30));
       ctrl.push(new THREE.Vector3(e.pos.x,0.30,-0.55));
     }else if(e.terminal==='pd-top-a'){
-      ctrl.push(new THREE.Vector3(3.70,0.03,0.62));
-      ctrl.push(new THREE.Vector3(1.55,0.03,0.62));
-      ctrl.push(new THREE.Vector3(1.35,0.03,0.95));
+      ctrl.push(new THREE.Vector3(3.45,0.03,1.08));
+      ctrl.push(new THREE.Vector3(3.45,0.03,0.86));
+      ctrl.push(new THREE.Vector3(1.45,0.03,0.86));
       ctrl.push(new THREE.Vector3(1.30,0.55,1.20));
     }
     ctrl.push(e.pos.clone());
@@ -2504,17 +2508,17 @@ var EQUIPMENT_INFO={
     cuidados:'Confira o conteúdo ao retirar e ao guardar, mantendo cabos enrolados sem dobras forçadas.'}
 };
 var MODALITY_INFO={
-  vlf:{name:'ENSAIO VLF',layout:'FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas (mesa auxiliar afastada), com a Power Box no chão junto a ele; PD-TaD 80 na bancada recuada e cali na posição inicial. Cali não é usado no VLF.',
+  vlf:{name:'ENSAIO VLF',layout:'FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada e cali na posição inicial. Cali não é usado no VLF.',
     steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Executar, finalizar com rampa/descarga/aterramento e ler o relatório didático.'],
     cables:['at','jumper-l12','jumper-l23','earth-frida','mains','pb-frida','usb']},
-  td:{name:'ENSAIO TANGENTE DELTA',layout:'FRIDA TD no chão próximo ao cubículo, fora da trajetória das portas, Power Box e notebook junto a ele; PD-TaD 80 sobre a bancada recuada e cali na posição inicial. Cali não é usado no Tangente Delta.',
+  td:{name:'ENSAIO TANGENTE DELTA',layout:'FRIDA TD no chão próximo ao cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 sobre a bancada recuada e cali na posição inicial. Cali não é usado no Tangente Delta.',
     steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Executar os níveis, registrar tan δ/capacitância, comparar fases e finalizar com descarga/aterramento.'],
     cables:['at','pd-hv','earth-frida','earth-pd','earth-phase-1','earth-phase-2','screen','mains','pb-frida','ethernet','vse','usb']},
-  dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'FRIDA TD na mesa auxiliar ao lado do cubículo como fonte de tensão, Power Box e notebook junto a ele; PD-TaD 80 na bancada recuada medindo DP, com cali disponível somente nesta modalidade.',
+  dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'FRIDA TD no chão ao lado do cubículo como fonte de tensão, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada medindo DP, com cali disponível somente nesta modalidade.',
     steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Executar a medição com PRPD didático e finalizar com descarga/aterramento e relatório.'],
     cables:['at','pd-hv','earth-frida','earth-pd','screen','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black','usb']}
 };
-var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,nbstand:nbStandG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
+var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
 var EQUIP_INITIAL={};
 Object.keys(EQUIP_ROOTS).forEach(function(k){
   var r=EQUIP_ROOTS[k];
@@ -2522,26 +2526,17 @@ Object.keys(EQUIP_ROOTS).forEach(function(k){
 });
 function layoutTransform(key,modality){
   var base=EQUIP_INITIAL[key],pos=base.pos.clone(),rotY=base.rotY;
-  /* frida sempre na área lateral leste do Q-03 (x=4,30), fora do arco
-     das portas; PD-TaD/Power Box/cali/notebook/malas ficam na bancada
-     recuada (posições iniciais) em todas as modalidades. */
-  if(modality==='vlf'){
-    if(key==='frida')pos.set(4.30,0,-0.28); /* no chão, fora do arco das portas */
-    if(key==='stand')pos.set(4.30,0,0.85); /* mesa auxiliar afastada */
-    if(key==='powerbox')pos.set(4.78,0,0.22); /* no chão, junto ao FRIDA TD */
-    /* PD-TaD na bancada; cali na posição inicial (só DP) */
-  }else if(modality==='td'){
-    if(key==='frida')pos.set(4.30,0,-0.28);
-    if(key==='stand')pos.set(4.30,0,0.85);
-    if(key==='powerbox')pos.set(4.78,0,0.22);
-    /* cali na posição inicial; só é usado no DP */
-  }else if(modality==='dp'){
-    if(key==='frida')pos.set(4.30,BENCH_Y,-0.28);
-    if(key==='powerbox')pos.set(4.78,0,0.22); /* no chão, junto ao FRIDA TD */
-    if(key==='cali')pos.set(2.92,BENCH_Y,1.38); /* ponta leste da bancada, perto do cubículo */
-  }
-  if(modality&&(key==='notebook'||key==='nbstand')){
-    pos.set(4.02,key==='notebook'?0.40:0,0.58); rotY=0; /* apoio baixo ao lado do FRIDA TD, tela p/ o operador */
+  /* Modalidades: FRIDA TD no chão ao lado leste do Q-03 (4,30, -0,28), fora
+     do arco das portas; a mesa única de apoio desliza para (4,30, 0,62) e
+     recebe notebook (4,06) e Power Box (4,60) sobre o tampo de 0,44 m,
+     frente voltada ao operador (sul) e vão livre entre mesa e FRIDA TD.
+     PD-TaD fica na bancada recuada; cali só se move no DP. */
+  if(modality){
+    if(key==='frida'){pos.set(4.30,0,-0.28);rotY=0;}
+    if(key==='stand'){pos.set(4.30,0,0.62);rotY=0;}
+    if(key==='notebook'){pos.set(4.06,BENCH_Y,0.60);rotY=0;}
+    if(key==='powerbox'){pos.set(4.60,BENCH_Y,0.58);rotY=0;}
+    if(modality==='dp'&&key==='cali')pos.set(2.92,BENCH_Y,1.38);
   }
   return {pos:pos,rotY:rotY};
 }
@@ -2578,17 +2573,37 @@ function animateEquipmentLayout(modality){
     var root=EQUIP_ROOTS[key],target=layoutTransform(key,modality);
     var start=root.position.clone(),startRot=root.rotation.y;
     if(start.distanceTo(target.pos)<0.002&&Math.abs(startRot-target.rotY)<0.002)return;
-    var clearance=Math.max(start.y,target.pos.y)+(key==='frida'?0.62:(key==='stand'?0.08:0.30));
+    var clearance=Math.max(start.y,target.pos.y)+(key==='frida'?0.62:(key==='stand'?0.02:0.30));
     var pts=[start.clone(),new THREE.Vector3(start.x,clearance,start.z)];
-    if(key==='frida'&&((modality==='td'||modality==='vlf')||start.z<-0.05||target.pos.z<-0.05)){
-      pts.push(new THREE.Vector3(target.pos.x,clearance,0.82));
+    if(key==='stand'&&!modality){
+      /* volta à apresentação contornando pelo leste, sem passar pelo FRIDA TD
+         no chão nem por baixo do notebook/Power Box que estão saindo */
+      pts.push(new THREE.Vector3(5.12,clearance,start.z));
+      pts.push(new THREE.Vector3(5.12,clearance,target.pos.z));
+    }else if(key==='frida'){
+      /* entra/sai pelo corredor oeste da mesa de apoio, sem sobrevoar o tampo */
+      pts.push(new THREE.Vector3(3.55,clearance,0.82));
+    }else if(key==='notebook'||key==='powerbox'){
+      /* bancada <-> mesa de apoio pela faixa sul, livre dos equipamentos */
+      pts.push(new THREE.Vector3(start.x,clearance,2.25));
+      pts.push(new THREE.Vector3(target.pos.x,clearance,2.25));
     }
     pts.push(new THREE.Vector3(target.pos.x,clearance,target.pos.z));
     pts.push(target.pos.clone());
     var lengths=[0],total=0;
     for(var i=1;i<pts.length;i++){total+=pts[i].distanceTo(pts[i-1]);lengths.push(total);}
+    /* sequência física: entrando na modalidade, a mesa desliza primeiro,
+       depois o FRIDA TD ocupa o chão e só então notebook/Power Box pousam
+       sobre ela; voltando, FRIDA TD e equipamentos saem antes de a mesa
+       retornar — nada atravessa nada nem pousa em mesa ausente */
     var delay=0;
-    if(key==='stand')delay=1.0; /* frida levanta primeiro; mesa sai/volta depois, rente ao piso */
+    if(modality){
+      if(key==='frida')delay=1.30;
+      else if(key==='notebook'||key==='powerbox'||key==='cali')delay=2.70;
+    }else{
+      if(key==='notebook'||key==='powerbox'||key==='cali')delay=0.35;
+      else if(key==='stand')delay=1.50;
+    }
     layoutAnims.push({root:root,pts:pts,lengths:lengths,total:Math.max(total,0.001),
       startRot:startRot,targetRot:target.rotY,t:0,delay:delay,
       duration:Math.max(1.15,Math.min(3.2,total/0.85))});
@@ -2624,11 +2639,13 @@ function updateTrainingLayout(dt){
   if(done){layoutAnims=[];layoutAnimating=false;renderTrainingUi();drawVrPanel();}
 }
 function trainingCollisionBoxes(){
-  var boxes=[[3.85,4.75,-0.63,0.07]]; /* mesa auxiliar / frida lateral */
-  if(selectedModality)boxes.push([4.62,4.94,0.06,0.38]); /* Power Box no chão junto ao FRIDA TD */
-  if(selectedModality)boxes.push([3.74,4.30,0.35,0.81]); /* notebook em apoio baixo junto ao FRIDA TD */
-  if(selectedModality==='td'||selectedModality==='vlf')boxes.push([3.85,4.75,0.50,1.20]); /* mesa afastada */
-  return boxes;
+  if(selectedModality){
+    /* FRIDA TD no chão + mesa única de apoio (notebook/Power Box sobre ela);
+       corredor oeste (x<3,74), faixa sul (z>0,98) e leste (x>4,86) livres,
+       arco das portas (x<=3,70, z<=-0,13) sem nenhum objeto */
+    return [[4.02,4.58,-0.45,-0.11],[3.74,4.86,0.26,0.98]];
+  }
+  return [[3.74,4.86,-0.64,0.08]]; /* mesa de apoio na apresentação */
 }
 function relevantCableIds(){
   if(trainingState!=='modality'||!selectedModality)return null;
@@ -2648,7 +2665,7 @@ function cableHomesFor(modality){
   var homes={};
   if(typeof CABLES==='undefined')return homes;
   var relevant=modality?MODALITY_INFO[modality].cables:null;
-  var storageIndex=0;
+  var storageIndex=0,openIndex=0;
   CABLES.forEach(function(c){
     c.ends.forEach(function(e){
       if(!e.initialHome)e.initialHome=e.home?e.home.clone():e.pos.clone();
@@ -2657,14 +2674,14 @@ function cableHomesFor(modality){
     if(!isRelevant){
       var cx=0.50+storageIndex*0.30;storageIndex++;
       homes[c.id]=[new THREE.Vector3(cx-0.06,0.205,1.84),new THREE.Vector3(cx+0.06,0.205,1.84)];
+    }else if(modality&&c.id!=='at'&&c.id.indexOf('cali-')!==0){
+      /* extremidades soltas em grade aberta no piso ao sul da mesa de apoio
+         (z=1,10/1,28), espaçadas para apontar sem pegar o cabo vizinho e
+         fora debaixo da mesa/bancada */
+      var gx=3.52+(openIndex%7)*0.20,gz=1.10+Math.floor(openIndex/7)*0.18;openIndex++;
+      homes[c.id]=[new THREE.Vector3(gx-0.035,0.03,gz),new THREE.Vector3(gx+0.035,0.03,gz)];
     }else{
       homes[c.id]=c.ends.map(function(e){return e.initialHome.clone();});
-      /* cabos soltos da modalidade ficam no piso, não flutuando na bancada */
-      if(modality&&c.id!=='at'&&c.id.indexOf('cali-')!==0){
-        var lane=0.72+((storageIndex++)%4)*0.09;
-        homes[c.id]=[new THREE.Vector3(3.55+((storageIndex*37)%10)*0.09,0.03,lane),
-                     new THREE.Vector3(3.69+((storageIndex*37)%10)*0.09,0.03,lane)];
-      }
     }
   });
   var fridaTarget=layoutTransform('frida',modality).pos;
@@ -2672,9 +2689,6 @@ function cableHomesFor(modality){
   if(modality==='dp'){
     homes['cali-red']=[new THREE.Vector3(2.76,0.455,1.64),new THREE.Vector3(2.88,0.455,1.64)];
     homes['cali-black']=[new THREE.Vector3(3.00,0.455,1.64),new THREE.Vector3(3.12,0.455,1.64)];
-  }
-  if((modality==='td'||modality==='vlf')&&homes['earth-frida']){
-    homes['earth-frida']=[new THREE.Vector3(3.95,0.02,0.18),new THREE.Vector3(4.09,0.02,0.18)];
   }
   return homes;
 }
@@ -3501,7 +3515,7 @@ var CABLES=[
   ends:[{label:'ponta fase',home:new THREE.Vector3(3.86,0.03,0.50)},{label:'ponta barra TERRA',home:new THREE.Vector3(4.00,0.03,0.50)}],
   pairs:pairsWith(ENSAIOS,['cub-terra'])},
  {id:'usb',name:'Cabo USB FRIDA TD ↔ notebook (software)',color:0x2456a6,radius:0.0038,
-  ends:[{label:'plugue USB do FRIDA TD',home:new THREE.Vector3(3.86,0.03,0.30)},{label:'plugue USB do notebook',home:new THREE.Vector3(4.00,0.03,0.30)}],
+  ends:[{label:'plugue USB do FRIDA TD',home:new THREE.Vector3(1.00,0.455,1.86)},{label:'plugue USB do notebook',home:new THREE.Vector3(1.12,0.455,1.86)}],
   pairs:[['frida-usb','nb-usb']]},
  {id:'cali-red',name:'Cabo vermelho do cali (garra)',color:0xc8102e,radius:0.0038,
   ends:[{label:'plugue ø4 mm',home:new THREE.Vector3(0.96,0.455,2.06)},{label:'garra vermelha',home:new THREE.Vector3(1.08,0.455,2.06)}],
@@ -3541,11 +3555,10 @@ cabosG.visible=false;caliCablesG.visible=false;
 if(parts['cabos-conexao'])parts['cabos-conexao'].desc='Os cabos de conexão agora são objetos independentes sobre a bancada baixa, cada um com extremidades identificadas: selecione uma extremidade e depois o terminal de destino no painel de conexões.';
 if(parts['cali-cabos'])parts['cali-cabos'].desc='Cabos vermelho e preto do cali como objetos conectáveis: plugue ø4 mm num borne do cali e garra no ponto de ensaio/terra, conforme a montagem de calibração.';
 
-/* Rotas dos cabos conectados com a bancada recuada: descem pela borda norte
-   da bancada, seguem pelo piso do corredor (faixa z=0,62, livre entre a
-   bancada z>=1,03 e o arco das portas z<=-0,13), contornam a mesa auxiliar
-   pelo oeste/sul e só entram no compartimento pela frente aberta do Q-03.
-   Cabos curtos entre equipamentos da bancada seguem diretos com folga. */
+/* Rotas dos cabos conectados: notebook/Power Box saem pela frente sul da
+   mesa única de apoio e descem ao piso; FRIDA TD/cubículo contornam pelo
+   oeste; bancada sai pela borda norte. Nenhuma rota passa por baixo da mesa
+   de apoio nem atravessa tampo/pernas; compartimento só pela frente do Q-03. */
 function routedCablePoints(c,a,b){
   var t0=c.ends[0].terminal,t1=c.ends[1].terminal;
   function V(x,y,z){return new THREE.Vector3(x,y,z);}
@@ -3554,32 +3567,55 @@ function routedCablePoints(c,a,b){
     return [a.clone(),a.clone().add(new THREE.Vector3(0,0.045,0.07)),jm,
       b.clone().add(new THREE.Vector3(0,0.045,0.07)),b.clone()];
   }
+  /* zonas físicas: mesa única de apoio (x 3,80–4,80, z 0,32–0,92, tampo
+     0,44), bancada recuada e área norte (FRIDA TD/cubículo) */
+  function zone(p){
+    if(p.x>3.75&&p.x<4.85&&p.z>0.27&&p.z<0.97&&p.y>0.35)return 'mesa';
+    if(p.x>0.2&&p.x<3.3&&p.z>1.0&&p.y>0.2)return 'bancada';
+    if(p.z>=1.0)return 'sul';
+    return 'norte';
+  }
+  var za=zone(a),zb=zone(b);
+  if(za==='mesa'&&zb==='mesa'){
+    /* notebook <-> Power Box sobre o mesmo tampo: pela faixa frontal livre */
+    return [a.clone(),V(a.x,0.47,0.86),V((a.x+b.x)/2,0.455,0.90),V(b.x,0.47,0.86),b.clone()];
+  }
+  if(za==='bancada'&&zb==='bancada'){
+    var bm=a.clone().lerp(b,0.5);bm.y=Math.max(0.455,bm.y-0.03);
+    return [a.clone(),bm,b.clone()];
+  }
   if(c.id==='mains'){
-    /* Power Box junto ao FRIDA TD -> piso do corredor -> contorna pelo oeste
+    /* Power Box sobre a mesa -> frente sul -> piso -> corredor oeste/norte
        até a tomada da parede de fundo, sempre rente ao piso */
-    var seqM=[a.clone(),V(a.x,0.03,0.55),V(3.70,0.03,0.58),V(0.10,0.03,0.60),
-      V(-0.95,0.03,0.60),V(-0.95,0.03,-2.55),V(0.62,0.03,-2.85),V(0.95,0.20,-3.10),b.clone()];
-    return t0==='wall'?seqM.reverse():seqM;
+    var pbPt=t0==='pb1'?a:b,wallPt=t0==='pb1'?b:a;
+    var seqM=[pbPt.clone(),V(pbPt.x,0.50,0.98),V(pbPt.x,0.20,1.04),V(pbPt.x,0.03,1.08),
+      V(3.55,0.03,1.08),V(3.55,0.03,0.97),V(3.55,0.03,0.86),V(2.00,0.03,0.86),V(0.50,0.03,0.86),V(-0.95,0.03,0.86),V(-0.95,0.03,-2.55),
+      V(0.62,0.03,-2.85),V(0.95,0.20,-3.10),wallPt.clone()];
+    return t0==='pb1'?seqM:seqM.reverse();
   }
-  /* rota geral rente ao piso: desce do terminal, corre pelo corredor
-     (faixa z=0,58..0,70, livre do arco das portas e da bancada) e só
-     sobe no trecho final até o outro terminal */
-  var lane=0.58+((c.id.length*7)%5)*0.03;
-  function drop(p){
-    var pts=[p.clone()];
-    if(p.z>1.0&&p.x>0.2&&p.x<3.3&&p.y>0.2){ /* sobre a bancada: sai pela borda norte */
-      pts.push(V(p.x,p.y,0.98));pts.push(V(p.x,0.03,0.82));
-    }else if(p.z<-0.55&&p.y>0.2){ /* dentro do compartimento: sai pela frente */
-      pts.push(V(p.x,Math.max(0.25,p.y-0.25),-0.55));pts.push(V(3.48,0.03,-0.30));
-    }else{
-      pts.push(V(p.x,0.03,Math.max(p.z,0.30)));
-    }
-    pts.push(V(pts[pts.length-1].x,0.03,lane));
-    return pts;
+  /* saída de cada ponta até o piso aberto, sem atravessar tampo nem pernas */
+  function exitPts(p,z){
+    if(z==='mesa')return [p.clone(),V(p.x,Math.max(0.47,p.y-0.02),0.98),V(p.x,0.20,1.04),V(p.x,0.03,1.08)];
+    if(z==='bancada')return [p.clone(),V(p.x,p.y,0.98),V(p.x,0.20,0.92),V(p.x,0.03,0.86)];
+    if(z==='sul')return [p.clone()];
+    if(p.z<-0.55&&p.y>0.2) /* dentro do compartimento: sai pela frente */
+      return [p.clone(),V(p.x,Math.max(0.25,p.y-0.25),-0.55),V(3.48,0.03,-0.30)];
+    if(p.x>3.7) /* FRIDA TD no chão: contorna pelo oeste, fora da mesa */
+      return [p.clone(),V(3.62,Math.max(0.03,p.y-0.18),p.z),V(3.55,0.03,0.18)];
+    return [p.clone(),V(p.x,0.03,0.70)];
   }
-  var da=drop(a),db=drop(b);
-  var seq=da.concat([V(db[db.length-1].x,0.03,lane)]).concat(db.reverse());
-  /* remove pontos duplicados consecutivos */
+  var ea=exitPts(a,za),eb=exitPts(b,zb);
+  var fa=ea[ea.length-1],fb=eb[eb.length-1],mid=[];
+  if(fa.z>=1.0&&fb.z>=1.0){
+    mid=[V(fa.x,0.03,1.08),V(fb.x,0.03,1.08)];
+  }else if(fa.z>=1.0||fb.z>=1.0){
+    var south=fa.z>=1.0?fa:fb,north=fa.z>=1.0?fb:fa;
+    var bridge=[V(south.x,0.03,1.08),V(3.55,0.03,1.08),V(3.55,0.03,north.z),north.clone()];
+    mid=fa.z>=1.0?bridge:bridge.reverse();
+  }else{
+    mid=[V(fa.x,0.03,0.70),V(fb.x,0.03,0.70)];
+  }
+  var seq=ea.concat(mid).concat(eb.reverse());
   return seq.filter(function(p,i){return i===0||p.distanceTo(seq[i-1])>0.02;});
 }
 function cableCurvePoints(c){
