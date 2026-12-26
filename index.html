@@ -71,7 +71,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <div class="trainBox" id="trainingBox">
       <h3 id="trainingTitle">Tela inicial — apresentação dos equipamentos</h3>
       <div class="flowSteps" id="flowSteps" aria-label="Etapas do treinamento">
-        <span data-flow="home">1 · Equipamentos</span><span data-flow="select">2 · Escolher ensaio</span><span data-flow="modality">3 · Organizar e conectar</span><span data-flow="verify">4 · Verificar</span><span data-flow="measure">5 · Medição</span>
+        <span data-flow="home">1 · Equipamentos</span><span data-flow="select">2 · Escolher ensaio</span><span data-flow="modality">3 · Organizar e conectar</span><span data-flow="verify">4 · Verificar</span><span data-flow="measure">5 · Medição</span><span data-flow="removal">6 · Remoção guiada</span>
       </div>
       <p class="muted" id="trainingIntro">Conheça os equipamentos BAUR na bancada. Selecione um item para ver função, aplicação, conectores e cuidados antes de iniciar.</p>
       <div class="equipBtns" id="equipmentPresentBtns" role="group" aria-label="Equipamentos apresentados"></div>
@@ -158,7 +158,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
         <label>Capacitância L3 (nF)<input id="vlfCap3" type="number" min="0" step="1" value="125"></label>
         <label>Frequência de ensaio (Hz)<input id="vlfFreq" type="number" min="0.01" step="0.01" value="0.10"></label>
         <label>Tensão de ensaio (kVrms)<input id="vlfVoltage" type="number" min="0" step="0.1" value="12"></label>
-        <label>Duração (min)<input id="vlfDuration" type="number" min="0.1" step="1" value="60"></label>
+        <label>Duração configurada (min) — patamar condensado p/ 10 s reais<input id="vlfDuration" type="number" min="0.1" step="1" value="60"></label>
         <label>Capacidade configurada do FRIDA TD (mA)<input id="vlfCapacity" type="number" min="0" step="0.1" value="20"></label>
         <label>Cenário didático<select id="vlfScenario">
           <option value="normal">Cabo em boas condições</option>
@@ -177,12 +177,12 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
         <div>Tensão aplicada<b id="vlfVoltOut">0,0 kVrms</b></div>
         <div>Frequência<b id="vlfFreqOut">—</b></div>
         <div>Corrente<b id="vlfCurrOut">0,00 mA</b></div>
-        <div>Tempo decorrido<b id="vlfTimeOut">0,0 min</b></div>
+        <div>Tempo do teste<b id="vlfTimeOut">Patamar 0,0/10,0 s</b></div>
         <div>Resultado<b id="vlfResultOut">—</b></div>
       </div>
       <canvas id="vlfGraph" width="960" height="540" aria-label="Tela BAUR Software do ensaio VLF com sequência, painel lateral e gráfico de tensão versus tempo"></canvas>
       <div class="flowActions">
-        <button type="button" id="vlfStartBtn" disabled>▶ Iniciar ensaio VLF</button>
+        <button type="button" id="vlfStartBtn" disabled>▶ Iniciar no notebook — VLF</button>
         <button type="button" id="vlfPauseBtn" disabled>Pausar ensaio</button>
         <button type="button" id="vlfStopBtn" disabled>Interromper com segurança (rampa até zero)</button>
       </div>
@@ -222,7 +222,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
         <label>Níveis de tensão (kVrms, separados por vírgula)<input id="tdLevels" type="text" value="2, 4, 6, 8"></label>
         <label>Frequência de medição (Hz)<input id="tdFreq" type="number" min="0.01" step="0.01" value="0.10"></label>
         <label>Capacitância da fase (nF)<input id="tdCap" type="number" min="0" step="1" value="125"></label>
-        <label>Tempo por nível (s simulados)<input id="tdHold" type="number" min="5" step="5" value="30"></label>
+        <label>Tempo configurado por nível (s) — execução condensada p/ 10 s reais<input id="tdHold" type="number" min="5" step="5" value="30"></label>
         <label>Cenário didático<select id="tdScenario">
           <option value="good">Isolação em boas condições</option>
           <option value="tipup">Degradação com tip-up</option>
@@ -244,7 +244,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <h4>Registro por fase e nível (dados simulados)</h4>
       <div id="tdResults" class="vlfReport">Nenhum nível registrado ainda. Execute L1, L2 e L3 para comparar as fases.</div>
       <div class="flowActions">
-        <button type="button" id="tdStartBtn" disabled>▶ Iniciar Tangente Delta</button>
+        <button type="button" id="tdStartBtn" disabled>▶ Iniciar no notebook — Tangente Delta</button>
         <button type="button" id="tdStopBtn" disabled>Encerrar (rampa até zero)</button>
       </div>
       <button type="button" id="tdEmergencyBtn" class="emergBtn">⛔ PARADA DE EMERGÊNCIA — cortar AT</button>
@@ -294,7 +294,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
         <label>Fase em medição<select id="dpPhase"><option>L1</option><option>L2</option><option>L3</option></select></label>
         <label>Tensão de ensaio (kVrms)<input id="dpVoltage" type="number" min="0" step="0.1" value="12"></label>
         <label>Frequência VLF (Hz)<input id="dpFreq" type="number" min="0.01" step="0.01" value="0.10"></label>
-        <label>Duração (min simulados)<input id="dpDuration" type="number" min="0.1" step="1" value="10"></label>
+        <label>Duração configurada (min) — aquisição condensada p/ 10 s reais<input id="dpDuration" type="number" min="0.1" step="1" value="10"></label>
         <label>Cenário didático<select id="dpScenario">
           <option value="none">Sem DP relevante</option>
           <option value="void">Vazio interno</option>
@@ -310,11 +310,11 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
         <div>Tensão aplicada<b id="dpVoltOut">0,0 kVrms</b></div>
         <div>q máx. aparente<b id="dpQOut">—</b></div>
         <div>Pulsos registrados<b id="dpCountOut">0</b></div>
-        <div>Tempo<b id="dpTimeOut">0,0 min</b></div>
+        <div>Aquisição<b id="dpTimeOut">0,0/10,0 s</b></div>
       </div>
       <canvas id="dpPrpd" class="opGraph" width="720" height="260" aria-label="Gráfico PRPD didático de descargas parciais"></canvas>
       <div class="flowActions">
-        <button type="button" id="dpStartBtn" disabled>▶ Iniciar medição de DP</button>
+        <button type="button" id="dpStartBtn" disabled>▶ Iniciar no notebook — DP</button>
         <button type="button" id="dpStopBtn" disabled>Encerrar (rampa até zero)</button>
       </div>
       <button type="button" id="dpEmergencyBtn" class="emergBtn">⛔ PARADA DE EMERGÊNCIA — cortar AT</button>
@@ -337,6 +337,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       </div>
       <h4>Relatório final</h4>
       <div class="vlfReport" id="dpReport">Relatório disponível após a finalização segura. Todos os resultados são dados simulados/didáticos.</div>
+    </div>
+    <div class="vlfBox hiddenFlow" id="removalPanel" aria-label="Remoção guiada após o relatório">
+      <h3>Remoção guiada — cabos e equipamentos</h3>
+      <p class="muted" id="removalIntro">Após o relatório, remova na ordem segura indicada. A troca de ensaio só libera quando todas as remoções estiverem marcadas.</p>
+      <div id="removalList" class="vlfCheck"></div>
+      <div class="flowActions">
+        <button type="button" id="removalActionBtn" class="primaryBtn">Remover item atual</button>
+        <button type="button" id="removalFinishBtn" disabled>Concluir remoção e voltar à seleção de ensaio</button>
+      </div>
     </div>
     <div class="partgrid" id="partGrid" aria-label="Partes identificadas separadas por equipamento"></div>
     <div id="infoBox"><b>Comece pela tampa</b><p class="muted">Abra e feche a tampa oca (o cabo vermelho da saída AT recolhe para dentro dela), ande em volta do equipamento e selecione cada ponto — repare na botoeira de emergência com chave, ao lado do conector do cabo. Nesta primeira parte não há ensaio — é reconhecimento do equipamento em escala real.</p></div>
@@ -1769,6 +1778,7 @@ registerPart('mala1','Mala 1 — transporte do PD-TaD 80','Mala de transporte 1,
 registerPart('mala2','Mala 2 — acessórios','Mala de transporte 2, de 627 × 497 × 303 mm, no chão do outro lado da bancada: guarda os acessórios — calibrador DP cali (nesta cena ele está sobre a bancada, perto do PD-TaD 80, com os cabos soltos), e conjunto de cabos de conexão, que está solto sobre a bancada.',mala2G,new THREE.Vector3(2.02,0.52,0.48));
 registerPart('cabos-conexao','Conjunto de cabos de conexão','Conjunto de cabos de conexão da mala de acessórios: bobinas de cabo preto e verde/amarelo com conectores, soltas sobre a bancada e sem nada plugado — são os cabos que você vai conectar (inclusive na Power Box) na etapa de ligação.',cabosG,new THREE.Vector3(-1.20,BENCH_Y+0.26,0.46));
 registerPart('pd-notebook','Notebook — Software 4 BAUR','Laptop com Windows e o Software 4 BAUR (acompanha bolsa no escopo): abas Teste e Diagnóstico, sequência do ensaio, gráfico PRPD das descargas parciais e localização das DP ao longo do cabo. Ainda sem cabo conectado nesta cena: na etapa de ligação ele se conecta à Power Box por Ethernet, com separação galvânica da unidade de DP.',nbG,new THREE.Vector3(-1.08,BENCH_Y+0.42,0.10));
+nbDisp.userData.notebookScreen=true;
 registerPart('cali-corpo','Calibrador cali — Corpo do aparelho','Calibrador de descargas parciais cali da BAUR, aparelho de mão de 78 × 135,5 × 37 mm e ~500 g: corpo prateado/metálico com proteções de borracha verde-limão nos cantos e bordas, painel frontal cinza escuro e bolsa de transporte embaixo, sobre a bancada perto do PD-TaD 80. Ele calibra o conjunto de medição de DP antes do ensaio, conforme a IEC 60270, injetando pulsos de carga conhecida — a sequência de calibração entra na etapa de testes, aqui é reconhecimento do equipamento.',caliBodyG,new THREE.Vector3(-0.60,BENCH_Y+0.13,0.34));
 registerPart('cali-display','Calibrador cali — Display','Display LCD grande no painel: mostra a carga selecionada — nesta cena “+ 100 pC” — com o sinal da polaridade, o ícone de bateria e a carga em 100%. As cargas selecionáveis vão de 100 pC a 50 nC (100/200/500 pC e 1/2/5/10/20/50 nC).',caliDisplayG,new THREE.Vector3(-0.64,BENCH_Y+0.12,0.30));
 registerPart('cali-botoes','Calibrador cali — Botões','Botões no painel cinza escuro, à direita/abaixo do display: seta para cima e seta para baixo selecionam a carga de calibração, e o botão liga/desliga com “+/-” comuta a polaridade dos pulsos. Pulsos a 50 Hz, com tempo de subida menor que 25 ns.',caliButtonsG,new THREE.Vector3(-0.56,BENCH_Y+0.12,0.40));
@@ -2591,6 +2601,7 @@ syncCubButtons();
    grupos existentes e os cabos relevantes. Nenhum equipamento é duplicado. */
 var trainingState='home'; /* home | select | modality */
 var selectedModality=null;
+var removalState={active:false,modality:null,steps:[],index:0,done:false,applyingShutdown:false};
 var selectedEquipment='frida';
 var pendingConfirm=null;
 var trainingMessage='';
@@ -2640,13 +2651,13 @@ var EQUIPMENT_INFO={
 };
 var MODALITY_INFO={
   vlf:{name:'ENSAIO VLF',layout:'FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada e cali na posição inicial. Cali não é usado no VLF.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Executar; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório didático.'],
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Iniciar pelo botão na tela do notebook; aguardar o patamar condensado de 10 s em tempo real (subida/redução curtas). Ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório didático.','Remoção guiada na ordem segura (AT, jumpers, terras, USB e alimentação); só então voltar à seleção para outro ensaio.'],
     cables:['at','jumper-l12','jumper-l23','earth-frida','rod-earth','mains','pb-frida','usb']},
   td:{name:'ENSAIO TANGENTE DELTA',layout:'FRIDA TD no chão próximo ao cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 sobre a bancada recuada e cali na posição inicial. Cali não é usado no Tangente Delta.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Executar os níveis, registrar tan δ/capacitância, comparar fases; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura e aplicar o aterramento de segurança.'],
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Iniciar pelo botão na tela do notebook; 10 s reais de patamar por nível/fase, registrar tan δ/capacitância e comparar fases. Ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.','Remoção guiada na ordem segura (AT, terras, USB e alimentação); só então voltar à seleção para outro ensaio.'],
     cables:['at','pd-hv','earth-frida','earth-pd','earth-phase-1','earth-phase-2','screen','rod-earth','mains','pb-frida','ethernet','vse','usb']},
   dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'FRIDA TD no chão ao lado do cubículo como fonte de tensão, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada medindo DP, com cali disponível somente nesta modalidade.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Executar a medição com PRPD didático; ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.'],
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Iniciar pelo botão na tela do notebook; aguardar 10 s reais de aquisição com PRPD didático. Ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.','Remoção guiada na ordem segura (AT, cali, terras, USB e alimentação); só então voltar à seleção para outro ensaio.'],
     cables:['at','pd-hv','earth-frida','earth-pd','screen','rod-earth','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black','usb']}
 };
 var EQUIP_ROOTS={frida:frida,pd:pd,powerbox:powerBoxG,cali:caliG,notebook:nbG,mala1:mala1G,mala2:mala2G,bench:benchG,stand:standG};
@@ -2905,6 +2916,7 @@ function renderTrainingUi(){
     var f=el.dataset.flow,on=false;
     if(trainingState==='home')on=f==='home';
     else if(trainingState==='select')on=f==='select';
+    else if(removalState.active)on=f==='removal';
     else on=readyNow?(f==='measure'):(f==='modality'||f==='verify');
     el.classList.toggle('on',on);
   });
@@ -2945,9 +2957,10 @@ function renderTrainingUi(){
   var sp=document.getElementById('startupPanel');if(sp)sp.classList.toggle('hiddenFlow',trainingState!=='modality');
   var tp=document.getElementById('tdPanel');if(tp)tp.classList.toggle('hiddenFlow',!(trainingState==='modality'&&selectedModality==='td'));
   var dpp=document.getElementById('dpPanel');if(dpp)dpp.classList.toggle('hiddenFlow',!(trainingState==='modality'&&selectedModality==='dp'));
-  start.disabled=layoutAnimating;
-  backHome.disabled=backHome.disabled||layoutAnimating;
-  backSelect.disabled=backSelect.disabled||layoutAnimating;
+  start.disabled=layoutAnimating||removalState.active;
+  backHome.disabled=backHome.disabled||layoutAnimating||removalState.active;
+  backSelect.disabled=backSelect.disabled||layoutAnimating||removalState.active;
+  if(typeof refreshRemovalUi==='function')refreshRemovalUi();
 }
 function applyFlowLayout(modality){
   /* painel de instruções acompanha o conjunto do ensaio: ao selecionar a
@@ -2968,6 +2981,7 @@ function startTraining(){
   applyFlowLayout(null);
 }
 function requestModality(id,source){
+  if(removalState.active){setConnMessage(removalBlockMessage(),false);beep(false);return;}
   if(typeof anyTestRunning==='function'&&anyTestRunning()){setConnMessage(operationBlockMessage(),false);beep(false);return;}
   if(layoutAnimating||!MODALITY_INFO[id])return;
   if(trainingState==='modality'&&selectedModality===id)return;
@@ -2980,6 +2994,7 @@ function requestModality(id,source){
   }
 }
 function backToSelect(source){
+  if(removalState.active){setConnMessage(removalBlockMessage(),false);beep(false);return;}
   if(typeof anyTestRunning==='function'&&anyTestRunning()){setConnMessage(operationBlockMessage(),false);beep(false);return;}
   if(layoutAnimating)return;
   if(!confirmFlowChange('back-select',source,'Trocar de ensaio'))return;
@@ -2987,6 +3002,7 @@ function backToSelect(source){
   applyFlowLayout(null);
 }
 function backToHome(source){
+  if(removalState.active){setConnMessage(removalBlockMessage(),false);beep(false);return;}
   if(typeof anyTestRunning==='function'&&anyTestRunning()){setConnMessage(operationBlockMessage(),false);beep(false);return;}
   if(layoutAnimating)return;
   if(!confirmFlowChange('back-home',source,'Voltar à apresentação'))return;
@@ -3093,8 +3109,16 @@ function drawTrainingVrPanel(g,w,h,addHit){
           drawVrPanel();
         },!!(r&&r.ready),layoutAnimating,false);
     }
-    addBtn('Trocar de ensaio',function(){backToSelect('vr');},false,layoutAnimating,false);
-    addBtn('Voltar à apresentação',function(){backToHome('vr');},false,layoutAnimating,false);
+    if(removalState.active){
+      addBtn('REMOÇÃO GUIADA — passo '+Math.min(removalState.index+1,removalState.steps.length)+'/'+removalState.steps.length,
+        function(){vrPanelMode=selectedModality;
+          if(selectedModality==='vlf')vlfVrPage='report';
+          if(selectedModality==='td')tdVrPage='report';
+          if(selectedModality==='dp')dpVrPage='report';
+          drawVrPanel();},true,false,true);
+    }
+    addBtn('Trocar de ensaio',function(){backToSelect('vr');},false,layoutAnimating||removalState.active,false);
+    addBtn('Voltar à apresentação',function(){backToHome('vr');},false,layoutAnimating||removalState.active,false);
   }
 }
 
@@ -3368,6 +3392,7 @@ var controllers=[];
     var hit=pickVr(ctrl);
     if(!hit||hit.blocker) return;
     if(hit.btn) hit.btn.action();
+    else if(hit.object&&typeof handleNotebookScreenPick==='function'&&handleNotebookScreenPick(hit.object,hit.uv)){}
     else if(hit.object&&typeof handleConnectionPick==='function'&&handleConnectionPick(hit.object)){}
     else if(handleFridaPanelPick(hit.partId,false)){}
     else if(hit.partId==='tampa'){selectPart('tampa');toggleLid();}
@@ -3413,7 +3438,7 @@ function pickVr(ctrl){
       return {blocker:true,object:o,point:hit.point,distance:hit.distance};
     if(o.userData.btn)
       return {btn:o.userData.btn,object:o,point:hit.point,distance:hit.distance};
-    return {partId:o.userData.partId,object:o,point:hit.point,distance:hit.distance};
+    return {partId:o.userData.partId,object:o,point:hit.point,distance:hit.distance,uv:hit.uv||null};
   }
   return null;
 }
@@ -3463,6 +3488,13 @@ function aimTargetInfo(hit){
       subtitle:(pending&&pending.id===cc.id)?
         'Extremidade selecionada — agora aponte o terminal de destino':
         'Gatilho seleciona uma extremidade livre',valid:true};
+  }
+  if(u.notebookScreen&&typeof notebookStartInfo==='function'){
+    var nbInfo=notebookStartInfo();
+    var inBtn=typeof notebookUvInStartButton==='function'&&notebookUvInStartButton(hit.uv);
+    return {key:'notebook-screen',kind:'part',title:inBtn?'Notebook · '+nbInfo.label:'Notebook — BAUR Software',
+      subtitle:inBtn?nbInfo.detail:'Aponte o botão no canto inferior direito da tela para iniciar pelo notebook',
+      valid:inBtn?nbInfo.enabled:true};
   }
   var special={
     'frida-key-power':['Botão POWER do FRIDA TD','Transferência p/ o PC: aperte após selecionar “Controle via software”'],
@@ -3836,7 +3868,8 @@ function endPointer(e){
       -((e.clientY-rect.top)/rect.height)*2+1);
     raycaster.setFromCamera(ndc,camera);
     var hits=raycaster.intersectObjects(pickables,false);
-    if(hits.length&&typeof handleConnectionPick==='function'&&handleConnectionPick(hits[0].object)){
+    if(hits.length&&typeof handleNotebookScreenPick==='function'&&handleNotebookScreenPick(hits[0].object,hits[0].uv)){
+    }else if(hits.length&&typeof handleConnectionPick==='function'&&handleConnectionPick(hits[0].object)){
     }else if(hits.length){
       var pid=hits[0].object.userData.partId;
       if(handleFridaPanelPick(pid,!!e.shiftKey)){}
@@ -4263,6 +4296,25 @@ function setConnMessage(msg,ok){
   chipSel.textContent=msg;
 }
 function selectCableEnd(cableId,endIndex){
+  if(removalState.active){
+    var step=removalCurrentStep();
+    if(!step||step.id!==cableId){
+      setConnMessage('Remoção fora de ordem bloqueada: '+(step?('agora remova “'+step.label+'”.'):'conclua a remoção guiada.'),false);
+      beep(false);refreshRemovalUi();drawVrPanel();return;
+    }
+    var re=cableById[cableId].ends[endIndex];
+    if(re.fixed){setConnMessage('Essa extremidade é fixa no equipamento; desconecte a outra extremidade do cabo atual.',false);beep(false);return;}
+    if(!re.terminal){
+      setConnMessage('Essa ponta já está solta. Desconecte a outra extremidade de '+cableById[cableId].name+' para concluir esta remoção.',false);
+      beep(false);return;
+    }
+    disconnectEnd(cableId,endIndex);
+    removalAdvance();refreshRemovalUi();updateConnectionUi();
+    var next=removalCurrentStep();
+    setConnMessage(removalState.done?'✓ Remoção guiada completa. Conclua para voltar à seleção.':
+      (removalCableDone(cableId)?'✓ Removido. Próximo: '+next.label+'.':'Ponta desconectada; falta a outra extremidade deste cabo.'),true);
+    drawVrPanel();return;
+  }
   if(typeof anyTestRunning==='function'&&anyTestRunning()&&!(cableId==='rod-earth'&&typeof rodInDischarge==='function'&&rodInDischarge())){
     setConnMessage(cableId==='rod-earth'?
       '⛔ Cabo da vara bloqueado com AT aplicada: ele deve estar ligado à barra TERRA antes do ensaio; na finalização (descarga) ele pode ser conectado.':
@@ -4289,6 +4341,10 @@ function disconnectEnd(cableId,endIndex){
   refreshTerminalMarkers();if(typeof syncStartup==='function')syncStartup();updateConnectionUi();
 }
 function tryConnectTerminal(terminalId){
+  if(removalState.active){
+    setConnMessage('Reconectar bloqueado durante a remoção guiada. '+removalBlockMessage(),false);
+    beep(false);refreshRemovalUi();drawVrPanel();return;
+  }
   if(typeof rodState!=='undefined'&&rodState.armed&&terminalId.indexOf('ensaio-')===0){
     applyRodToPhase(terminalId.slice(-2).toUpperCase());return;
   }
@@ -4669,13 +4725,13 @@ function updateConnectionUi(){
   if(start){
     if(connModality==='vlf'&&typeof vlfCanStart==='function'){
       start.disabled=!vlfCanStart();
-      start.textContent=vlfCanStart()?'▶ Iniciar ensaio VLF':'Iniciar VLF (bloqueado: inicialização/verificação/intertravamentos)';
+      start.textContent=vlfCanStart()?'▶ Iniciar no notebook — VLF':'Iniciar no notebook — VLF (bloqueado)';
     }else if(connModality==='td'&&typeof tdCanStart==='function'){
       start.disabled=!tdCanStart();
-      start.textContent=tdCanStart()?'▶ Iniciar Tangente Delta':'Iniciar Tangente Delta (bloqueado: inicialização/verificação/intertravamentos)';
+      start.textContent=tdCanStart()?'▶ Iniciar no notebook — Tangente Delta':'Iniciar no notebook — TD (bloqueado)';
     }else if(connModality==='dp'&&typeof dpCanStart==='function'){
       start.disabled=!dpCanStart();
-      start.textContent=dpCanStart()?'▶ Iniciar medição de DP':'Iniciar DP (bloqueado: inicialização/calibração/verificação)';
+      start.textContent=dpCanStart()?'▶ Iniciar no notebook — DP':'Iniciar no notebook — DP (bloqueado)';
     }else{
       start.disabled=!r.ready;
       start.textContent=r.ready?'Iniciar medição '+r.name:'Iniciar medição (bloqueado: faltam conexões/aterramentos)';
@@ -4721,6 +4777,7 @@ function updateConnectionUi(){
   if(typeof tdRefreshUi==='function')tdRefreshUi();
   if(typeof dpRefreshUi==='function')dpRefreshUi();
   if(typeof refreshRodUi==='function')refreshRodUi();
+  if(typeof refreshRemovalUi==='function')refreshRemovalUi();
   drawVrPanel();
 }
 document.querySelectorAll('[data-modality]').forEach(function(b){
@@ -4757,7 +4814,7 @@ function drawConnectionVrPanel(g,w,h,addHit){
   }
   ['vlf','td','dp'].forEach(function(m){
     addBtn('Modalidade: '+READINESS[m].name,(function(mm){return function(){
-      requestModality(mm,'vr');};})(m),connModality===m,false);
+      requestModality(mm,'vr');};})(m),connModality===m,removalState.active);
   });
   addBtn(startupReady()?'INICIALIZAÇÃO FRIDA TD — COMUNICAÇÃO ATIVA':'INICIALIZAÇÃO FRIDA TD — OBRIGATÓRIA',
     function(){vrPanelMode='startup';drawVrPanel();},startupReady(),false);
@@ -4798,8 +4855,8 @@ function drawConnectionVrPanel(g,w,h,addHit){
         (function(cc,ee){return function(){if(ee)selectCableEnd(cc.id,ee.index);};})(c,target),
         cableConnected(c),!target);
     });
-    addBtn('Trocar de ensaio',function(){backToSelect('vr');},false,false);
-    addBtn('Voltar à apresentação',function(){backToHome('vr');},false,false);
+    addBtn('Trocar de ensaio',function(){backToSelect('vr');},false,removalState.active);
+    addBtn('Voltar à apresentação',function(){backToHome('vr');},false,removalState.active);
     if(r.missing.length){
       g.fillStyle='#ffb3ab';g.font='600 20px system-ui,sans-serif';
       var miss='Falta: '+r.missing.join('; ');
@@ -4824,6 +4881,198 @@ updateConnectionUi();
 
 
 
+/* ---------- remoção guiada após relatório ----------
+   Ordem segura didática: AT -> jumpers/cali -> aterramento de segurança
+   -> terras/ligações de medição -> desligar software/equipamentos -> USB
+   -> comunicação -> alimentação (rede por último). A troca de ensaio só
+   libera com todas as etapas marcadas; concluir reorganiza a cena para a
+   seleção do próximo ensaio. */
+function removalCableDone(id){
+  if(typeof cableById==='undefined'||!cableById[id])return true;
+  return cableById[id].ends.every(function(e){return e.fixed||!e.terminal;});
+}
+function removalStepDone(step){
+  if(!step)return true;
+  if(step.id==='__safety-earth'){
+    return !(typeof vlfSafetyEarthMesh!=='undefined'&&vlfSafetyEarthMesh&&vlfSafetyEarthMesh.visible)&&
+      !(typeof opSafetyEarthMesh!=='undefined'&&opSafetyEarthMesh);
+  }
+  if(step.id==='__shutdown'){
+    return typeof bootState==='undefined'||(!bootState.softwareOpen&&!bootState.notebookPower&&!bootState.power);
+  }
+  return removalCableDone(step.id);
+}
+function removalCurrentStep(){
+  return removalState.active?removalState.steps[removalState.index]||null:null;
+}
+function removalAdvance(){
+  if(!removalState.active)return;
+  while(removalState.index<removalState.steps.length&&
+        removalStepDone(removalState.steps[removalState.index]))removalState.index++;
+  removalState.done=removalState.index>=removalState.steps.length;
+}
+function removalBlockMessage(){
+  var step=removalCurrentStep();
+  return 'Remoção guiada em andamento: conclua '+(step?('“'+step.label+'”'):'todas as remoções')+
+    ' antes de trocar de ensaio ou voltar à apresentação.';
+}
+function startRemoval(mod){
+  var defs=[
+    ['at','AT — desconectar o cabo AT vermelho do FRIDA TD'],
+    ['pd-hv','AT — desconectar o cabo AT do PD-TaD 80 da fase'],
+    ['jumper-l12','Jumpers — retirar o JUMPER L1–L2'],
+    ['jumper-l23','Jumpers — retirar o JUMPER L2–L3'],
+    ['cali-red','Cali — retirar o cabo vermelho do calibrador'],
+    ['cali-black','Cali — retirar o cabo preto do calibrador'],
+    ['__safety-earth','Retirar o aterramento de segurança aplicado'],
+    ['earth-phase-1','Terras — retirar o aterramento da fase não medida A'],
+    ['earth-phase-2','Terras — retirar o aterramento da fase não medida B'],
+    ['earth-frida','Terras — retirar o terra de proteção do FRIDA TD'],
+    ['earth-pd','Terras — retirar o terra do PD-TaD 80'],
+    ['screen','Terras/retorno — retirar o cabo Screen do PD-TaD 80'],
+    ['rod-earth','Terras — retirar o cabo VERDE da vara de manobra'],
+    ['pd-link','Medição — desconectar FRIDA TD PD Detector ↔ PD-TaD'],
+    ['vse','Medição — desconectar o cabo VSE'],
+    ['__shutdown','Encerrar o BAUR Software e desligar notebook e FRIDA TD'],
+    ['usb','USB — desconectar o cabo USB FRIDA TD ↔ notebook'],
+    ['ethernet','Comunicação — desconectar o Ethernet notebook ↔ Power Box'],
+    ['poe','Comunicação/alimentação — desconectar o PoE da Power Box ao PD-TaD'],
+    ['pb-frida','Alimentação — desconectar Power Box 5 → FRIDA TD'],
+    ['pb-nb','Alimentação — desconectar Power Box 5 → notebook'],
+    ['mains','Alimentação — desconectar a rede da Power Box por último']
+  ];
+  var relevant=(typeof MODALITY_INFO!=='undefined'&&MODALITY_INFO[mod])?MODALITY_INFO[mod].cables:[];
+  removalState={active:true,modality:mod,index:0,done:false,applyingShutdown:false,
+    steps:defs.filter(function(d){
+      if(d[0].indexOf('__')===0||relevant.indexOf(d[0])>=0)return true;
+      var c=(typeof cableById!=='undefined')?cableById[d[0]]:null;
+      return !!(c&&c.ends.some(function(e){return !e.fixed&&e.terminal;}));
+    })
+      .map(function(d){return {id:d[0],label:d[1]};})};
+  removalAdvance();
+  if(mod==='vlf'&&typeof vlfVrPage!=='undefined')vlfVrPage='report';
+  if(mod==='td'&&typeof tdVrPage!=='undefined')tdVrPage='report';
+  if(mod==='dp'&&typeof dpVrPage!=='undefined')dpVrPage='report';
+  vrPanelMode=mod;
+  refreshRemovalUi();
+}
+function refreshRemovalUi(){
+  var panel=document.getElementById('removalPanel');
+  if(!panel)return;
+  var show=removalState.active&&trainingState==='modality'&&selectedModality===removalState.modality;
+  panel.classList.toggle('hiddenFlow',!show);
+  if(!show)return;
+  removalAdvance();
+  var intro=document.getElementById('removalIntro'),list=document.getElementById('removalList');
+  var action=document.getElementById('removalActionBtn'),finish=document.getElementById('removalFinishBtn');
+  var step=removalCurrentStep();
+  if(intro)intro.textContent=removalState.done?
+    'Todas as remoções foram marcadas. Conclua para reorganizar os equipamentos e voltar à seleção do próximo ensaio.':
+    'Relatório gerado. Remova somente o item destacado, na cena, na lista de cabos, no painel VR ou pelo botão abaixo. Troca de ensaio bloqueada até concluir.';
+  if(list){
+    list.innerHTML='';
+    removalState.steps.forEach(function(st,i){
+      var div=document.createElement('div');
+      div.style.cssText='background:var(--panel);border:1px solid '+(i===removalState.index&&!removalState.done?'#e8a10c':'var(--line)')+';border-radius:9px;padding:8px;line-height:1.35';
+      var mark=i<removalState.index?'✓ removido':(i===removalState.index?'▶ remover agora':'○ aguardando');
+      div.appendChild(document.createTextNode((i+1)+'. '+st.label+' — '));
+      var b=document.createElement('b');b.className='vlfStatus '+(i<removalState.index?'st-ok':(i===removalState.index?'st-pend':'st-unv'));
+      b.textContent=mark;div.appendChild(b);list.appendChild(div);
+    });
+  }
+  if(action){
+    action.disabled=removalState.done;
+    action.textContent=removalState.done?'Remoção completa':('Remover agora: '+(step?step.label:''));
+  }
+  if(finish)finish.disabled=!removalState.done;
+}
+function performRemovalStep(){
+  if(!removalState.active)return;
+  removalAdvance();
+  var step=removalCurrentStep();
+  if(!step){refreshRemovalUi();updateConnectionUi();return;}
+  if(step.id==='__safety-earth'){
+    if(typeof vlfSafetyEarthMesh!=='undefined'&&vlfSafetyEarthMesh)vlfSafetyEarthMesh.visible=false;
+    if(typeof hideOpSafetyEarth==='function')hideOpSafetyEarth();
+  }else if(step.id==='__shutdown'){
+    removalState.applyingShutdown=true;
+    if(typeof bootState!=='undefined'&&bootState){
+      if(bootState.softwareOpen&&typeof bootAction==='function')bootAction('software');
+      if(bootState.notebookPower&&typeof bootAction==='function')bootAction('notebook');
+      if(bootState.power&&typeof bootAction==='function')bootAction('power');
+    }
+    removalState.applyingShutdown=false;
+  }else if(typeof cableById!=='undefined'&&cableById[step.id]){
+    var ends=cableById[step.id].ends.filter(function(e){return !e.fixed&&e.terminal;});
+    ends.forEach(function(e){disconnectEnd(step.id,e.index);});
+  }
+  removalAdvance();refreshRemovalUi();updateConnectionUi();
+  var next=removalCurrentStep();
+  setConnMessage(removalState.done?
+    '✓ Remoção guiada completa. Conclua para voltar à seleção e reorganizar a cena para o próximo ensaio.':
+    '✓ Removido: '+step.label+'. Próximo: '+next.label+'.',true);
+  beep(true);drawVrPanel();
+}
+function resetAfterRemoval(mod){
+  if(mod==='vlf'&&typeof vlfRun!=='undefined'){
+    vlfRun={phase:'idle',tSec:0,plateauT:0,stage:'idle',voltage:0,current:0,peakCurrent:0,peakVoltage:0,
+      result:'',events:[],graph:[],safeConfirmed:false,earthApplied:false,dischargeT:0,
+      scenario:'normal',eventDone:false,paused:false,report:''};
+    if(typeof vlfChecks!=='undefined')Object.keys(vlfChecks).forEach(function(k){vlfChecks[k]=false;});
+    if(typeof vlfSafety!=='undefined')Object.keys(vlfSafety).forEach(function(k){vlfSafety[k]=false;});
+    if(typeof vlfSafetyEarthMesh!=='undefined'&&vlfSafetyEarthMesh)vlfSafetyEarthMesh.visible=false;
+    var rep=document.getElementById('vlfReport');
+    if(rep)rep.textContent='Relatório disponível após a finalização segura. Todos os resultados são dados simulados/didáticos.';
+  }
+  if(mod==='td'&&typeof tdRun!=='undefined'){
+    tdRun={phase:'idle',currentPhase:'L1',levelIndex:0,levelT:0,levelStage:'idle',rampT:0,rampFrom:0,tSec:0,voltage:0,
+      tand:0,cap:0,result:'',events:[],results:{L1:[],L2:[],L3:[]},report:'',
+      safeConfirmed:false,earthApplied:false,scenario:'good',dischargeT:0,recorded:false};
+    if(typeof tdSafety!=='undefined')Object.keys(tdSafety).forEach(function(k){tdSafety[k]=false;});
+    var trep=document.getElementById('tdReport');
+    if(trep)trep.textContent='Relatório disponível após a finalização segura. Todos os resultados são dados simulados/didáticos.';
+  }
+  if(mod==='dp'&&typeof dpRun!=='undefined'){
+    dpRun={phase:'idle',calPhase:'idle',calT:0,calDone:false,calCharge:0,calFactor:1,
+      currentPhase:'L1',tSec:0,acqT:0,stage:'idle',voltage:0,qMax:0,points:[],result:'',events:[],report:'',
+      safeConfirmed:false,earthApplied:false,scenario:'none',dischargeT:0,seed:12345};
+    if(typeof dpSafety!=='undefined')Object.keys(dpSafety).forEach(function(k){dpSafety[k]=false;});
+    var drep=document.getElementById('dpReport');
+    if(drep)drep.textContent='Relatório disponível após a finalização segura. Todos os resultados são dados simulados/didáticos.';
+  }
+  if(typeof hideOpSafetyEarth==='function')hideOpSafetyEarth();
+  if(typeof rodReset==='function')rodReset();
+  if(typeof bootState!=='undefined'&&bootState){
+    bootState.power=false;bootState.booting=false;bootState.booted=false;bootState.remote=false;
+    bootState.transfer='idle';bootState.menuIndex=0;bootState.knobAngle=0;
+    bootState.notebookPower=false;bootState.softwareOpen=false;bootState.searching=false;
+    bootState.recognized=false;bootState.comm=false;
+    bootState.message='Remoção concluída. Selecione o próximo ensaio e repita a inicialização.';
+    if(typeof syncStartup==='function')syncStartup();
+  }
+}
+function finishRemoval(){
+  if(!removalState.active)return;
+  removalAdvance();
+  if(!removalState.done){
+    setConnMessage(removalBlockMessage(),false);beep(false);refreshRemovalUi();drawVrPanel();return;
+  }
+  var mod=removalState.modality;
+  removalState.active=false;removalState.done=false;removalState.steps=[];removalState.index=0;removalState.modality=null;
+  resetAfterRemoval(mod);
+  layoutAnimating=false;pendingConfirm=null;
+  backToSelect('page');
+  trainingMessage='Remoção concluída e equipamentos reorganizados. Escolha o próximo ensaio.';
+  renderTrainingUi();updateConnectionUi();
+  setConnMessage('Remoção concluída. Cena reorganizada para selecionar o próximo ensaio.',true);
+  beep(true);drawVrPanel();
+}
+(function(){
+  var a=document.getElementById('removalActionBtn'),f=document.getElementById('removalFinishBtn');
+  if(a)a.addEventListener('click',performRemovalStep);
+  if(f)f.addEventListener('click',finishRemoval);
+})();
+
 /* ---------- MÓDULO OPERACIONAL VLF (XLPE 13,8 kV, L1+L2+L3) ----------
    Cenário didático: jumpers entre condutores centrais, blindagens
    individuais aterradas, uma saída AT. Parâmetros editáveis (exemplos),
@@ -4839,9 +5088,10 @@ var vlfSafetyDefs=[
  ['connections','Conexões verificadas (jumpers, AT, terras)'],
  ['release','Liberação controlada do ensaio']
 ];
-var vlfRun={phase:'idle',tMin:0,voltage:0,current:0,peakCurrent:0,peakVoltage:0,
+var vlfRun={phase:'idle',tSec:0,plateauT:0,stage:'idle',voltage:0,current:0,peakCurrent:0,peakVoltage:0,
   result:'',events:[],graph:[],safeConfirmed:false,earthApplied:false,
-  dischargeT:0,scenario:'normal',speed:60,eventDone:false,paused:false};
+  dischargeT:0,scenario:'normal',eventDone:false,paused:false,report:''};
+var TRAINING_HOLD_SEC=10,TRAINING_RAMP_SEC=2;
 var vlfVrPage='verify';
 function vlfEl(id){return document.getElementById(id);}
 function vlfNum(id,fallback){var e=vlfEl(id);var v=e?parseFloat(String(e.value).replace(',','.')):NaN;return isFinite(v)?v:fallback;}
@@ -4890,7 +5140,7 @@ function vlfSafetyOk(){if(typeof vlfSafety==='undefined'||!vlfSafety)return fals
 function vlfVerifyOk(){return vlfVerifyItems().every(function(it){return it.state==='CORRETO';});}
 function vlfIsRunning(){if(typeof vlfRun==='undefined'||!vlfRun)return false;return vlfRun.phase==='running'||vlfRun.phase==='rampdown'||vlfRun.phase==='discharge';}
 function vlfCanStart(){
-  return trainingState==='modality'&&selectedModality==='vlf'&&!vlfIsRunning()&&
+  return trainingState==='modality'&&selectedModality==='vlf'&&!removalState.active&&!vlfIsRunning()&&
     (typeof startupReady!=='function'||startupReady())&&
     readiness().ready&&vlfVerifyOk()&&vlfSafetyOk();
 }
@@ -4949,7 +5199,7 @@ function vlfRefreshUi(){
       ' · I capacitiva simulada = 2πfCV ≈ '+vlfFmt(load.current,2)+' mA'+
       ' · capacidade configurada '+vlfFmt(cfg.capacity,1)+' mA'+
       (load.overCapacity?' · ⛔ CARGA ACIMA DA CAPACIDADE — execução bloqueada. Reduza f/V conforme procedimento, ensaie fases separadas ou use gerador compatível.':' · dentro da capacidade configurada.')+
-      ' Aceleração da simulação: '+vlfRun.speed+'×.';
+      ' Execução de treinamento condensada: subida de '+TRAINING_RAMP_SEC+' s, patamar de '+TRAINING_HOLD_SEC+' s em tempo real e redução curta.';
     info.style.color=load.overCapacity?'#c8102e':'';
   }
   var start=vlfEl('vlfStartBtn');if(start)start.disabled=!vlfCanStart();
@@ -4975,7 +5225,9 @@ function vlfDrawReadout(){
   set('vlfVoltOut',vlfFmt(vlfRun.voltage,1)+' kVrms');
   set('vlfFreqOut',vlfRun.phase==='idle'?'—':vlfFmt(cfg.freq,2)+' Hz · '+cfg.wave);
   set('vlfCurrOut',vlfFmt(vlfRun.current,2)+' mA');
-  set('vlfTimeOut',vlfFmt(vlfRun.tMin,1)+' min');
+  set('vlfTimeOut',vlfRun.phase==='running'&&vlfRun.stage==='rampup'?
+    'Subida '+vlfFmt(vlfRun.tSec,1)+'/'+vlfFmt(TRAINING_RAMP_SEC,1)+' s':
+    'Patamar '+vlfFmt(Math.min(vlfRun.plateauT,TRAINING_HOLD_SEC),1)+'/'+vlfFmt(TRAINING_HOLD_SEC,1)+' s');
   set('vlfResultOut',vlfRun.result||'—');
   vlfDrawGraph();
 }
@@ -5003,18 +5255,16 @@ function vlfScreenGate(){
     missing:items.filter(function(it){return !it.ok;}).map(function(it){return it.label;})};
 }
 function vlfSequenceSteps(){
-  var cfg=vlfConfig();
-  var ramp=Math.min(0.5,Math.max(0.05,cfg.duration*0.1));
-  var phase=vlfRun.phase,t=vlfRun.tMin;
+  var cfg=vlfConfig(),phase=vlfRun.phase;
   function st(done,current){return done?'done':(current?'current':'pending');}
   return [
     {label:'Preparação',detail:'circuito validado',
       state:st(phase!=='idle',phase==='idle')},
-    {label:'Subida',detail:'0 → '+vlfFmt(cfg.voltage,1)+' kVrms',
-      state:st(phase!=='idle'&&t>=ramp,phase==='running'&&t<ramp)},
-    {label:'Patamar VLF',detail:vlfFmt(cfg.voltage,1)+' kVrms · '+vlfFmt(cfg.duration,0)+' min',
+    {label:'Subida',detail:'0 → '+vlfFmt(cfg.voltage,1)+' kVrms · '+TRAINING_RAMP_SEC+' s',
+      state:st(phase!=='idle'&&vlfRun.stage!=='rampup',phase==='running'&&vlfRun.stage==='rampup')},
+    {label:'Patamar VLF',detail:vlfFmt(cfg.voltage,1)+' kVrms · '+TRAINING_HOLD_SEC+' s reais',
       state:st(phase==='rampdown'||phase==='discharge'||phase==='safe'||phase==='done',
-        phase==='running'&&t>=ramp)},
+        phase==='running'&&vlfRun.stage==='plateau')},
     {label:'Redução',detail:'rampa de descida',
       state:st(phase==='discharge'||phase==='safe'||phase==='done',phase==='rampdown')},
     {label:'Descarga/terra',detail:'vara em L1/L2/L3',
@@ -5076,7 +5326,7 @@ function drawBaurVlfScreen(g,x0,y0,w,h){
     var ly=116+i*26;
     T(ph,116,ly+12,13,'#405064',800);
     R(148,ly,560,16,'#cfd8e2');
-    var prog=cfg.duration>0?Math.min(1,vlfRun.tMin/cfg.duration):0;
+    var prog=Math.min(1,vlfRun.plateauT/TRAINING_HOLD_SEC);
     if(vlfRun.phase==='rampdown'||vlfRun.phase==='discharge'||vlfRun.phase==='safe'||vlfRun.phase==='done')prog=1;
     R(148,ly,560*prog,16,'#1b7fb8');
     /* perfil programado: rampa, patamar e descida */
@@ -5094,9 +5344,9 @@ function drawBaurVlfScreen(g,x0,y0,w,h){
       sx,174,10.5,step.state==='pending'?'#718093':'#24313f',700);
     sx+=sw+4;
   });
-  T('Progresso '+vlfFmt(cfg.duration>0?Math.min(100,100*vlfRun.tMin/cfg.duration):0,0)+'%',
+  T('Patamar '+vlfFmt(Math.min(100,100*vlfRun.plateauT/TRAINING_HOLD_SEC),0)+'%',
     944,128,15,'#24313f',800,'right');
-  T(vlfFmt(vlfRun.tMin,1)+' / '+vlfFmt(cfg.duration,0)+' min',944,150,13,'#5b6b7c',700,'right');
+  T(vlfFmt(Math.min(vlfRun.plateauT,TRAINING_HOLD_SEC),1)+' / '+vlfFmt(TRAINING_HOLD_SEC,1)+' s reais',944,150,13,'#5b6b7c',700,'right');
   /* painel lateral esquerdo escuro */
   R(0,192,176,322,'#20262d');
   T('DIAGNÓSTICO',14,220,13,'#ffffff',800);
@@ -5124,7 +5374,7 @@ function drawBaurVlfScreen(g,x0,y0,w,h){
   grad.addColorStop(0.62,'#04101f');grad.addColorStop(1,'#02060b');
   g.fillStyle=grad;g.fillRect(X(gx),Y(gy),gw*u,gh*u);
   var px=gx+58,py=gy+34,pw=gw-92,ph=gh-78;
-  var vmax=Math.max(cfg.voltage*1.18,1),tmax=Math.max(cfg.duration,1);
+  var vmax=Math.max(cfg.voltage*1.18,1),tmax=TRAINING_RAMP_SEC+TRAINING_HOLD_SEC+TRAINING_RAMP_SEC;
   function plotX(t){return X(px+pw*Math.min(1,Math.max(0,t/tmax)));}
   function plotY(v){return Y(py+ph-ph*Math.min(1,Math.max(0,v/vmax)));}
   g.strokeStyle='rgba(160,200,235,0.28)';g.lineWidth=1;
@@ -5137,7 +5387,7 @@ function drawBaurVlfScreen(g,x0,y0,w,h){
     T(vlfFmt(tmax*i/4,0),xx,py+ph+20,12,'#bcd2e8',600,'center');
   }
   T('Tensão (kVrms)',px,gy+22,14,'#ffffff',800);
-  T('Tempo (min)',px+pw,gy+gh-8,13,'#bcd2e8',700,'right');
+  T('Tempo (s reais)',px+pw,gy+gh-8,13,'#bcd2e8',700,'right');
   /* ajuste/patamar programado */
   g.strokeStyle='rgba(255,255,255,0.75)';g.lineWidth=Math.max(1,1.6*u);
   g.setLineDash([7*u,6*u]);g.beginPath();
@@ -5157,14 +5407,14 @@ function drawBaurVlfScreen(g,x0,y0,w,h){
     g.fillStyle='rgba(27,127,184,0.20)';g.fill();
   }
   /* marcador e leitura do ponto atual */
-  var cx=plotX(vlfRun.tMin),cy=plotY(vlfRun.voltage);
+  var cx=plotX(vlfRun.tSec),cy=plotY(vlfRun.voltage);
   g.strokeStyle='rgba(255,255,255,0.55)';g.lineWidth=1;
   g.beginPath();g.moveTo(cx,Y(py));g.lineTo(cx,Y(py+ph));g.stroke();
   g.fillStyle=vlfRun.paused?'#f2c230':'#ffffff';
   g.beginPath();g.arc(cx,cy,Math.max(3,5*u),0,7);g.fill();
-  var labelRight=(vlfRun.tMin/tmax)>0.72;
+  var labelRight=(vlfRun.tSec/tmax)>0.72;
   T(vlfFmt(vlfRun.voltage,1)+' kVrms',
-    px+pw*Math.min(1,vlfRun.tMin/tmax)+(labelRight?-10:10),
+    px+pw*Math.min(1,vlfRun.tSec/tmax)+(labelRight?-10:10),
     Math.max(gy+42,py+ph-ph*Math.min(1,vlfRun.voltage/vmax)-12),15,'#ffffff',800,
     labelRight?'right':'left');
   if(vlfRun.paused){
@@ -5183,14 +5433,14 @@ function drawBaurVlfScreen(g,x0,y0,w,h){
   /* rodapé de resultado/estado */
   R(0,514,960,26,'#eef1f4');
   T('Resultado: '+(vlfRun.result||'—'),16,531,13,'#24313f',700);
-  T('Dados simulados/didáticos · simulação '+vlfRun.speed+'×',944,531,12,'#5b6b7c',600,'right');
+  T('Dados simulados · patamar condensado: '+TRAINING_HOLD_SEC+' s reais',944,531,12,'#5b6b7c',600,'right');
   g.restore();
 }
 function vlfDrawGraph(){
   var cv=vlfEl('vlfGraph');if(!cv||!cv.getContext)return;
   drawBaurVlfScreen(cv.getContext('2d'),0,0,cv.width,cv.height);
 }
-function vlfEvent(msg){vlfRun.events.push(vlfFmt(vlfRun.tMin,1)+' min — '+msg);}
+function vlfEvent(msg){vlfRun.events.push(vlfFmt(vlfRun.tSec,1)+' s — '+msg);}
 function vlfStartTest(){
   if(!vlfCanStart()){
     var miss=[];
@@ -5202,28 +5452,28 @@ function vlfStartTest(){
     vlfRefreshUi();drawVrPanel();return;
   }
   var cfg=vlfConfig();
-  vlfRun={phase:'running',tMin:0,voltage:0,current:0,peakCurrent:0,peakVoltage:0,
+  vlfRun={phase:'running',tSec:0,plateauT:0,stage:'rampup',voltage:0,current:0,peakCurrent:0,peakVoltage:0,
     result:'Em execução',events:[],graph:[[0,0]],safeConfirmed:false,earthApplied:false,
-    dischargeT:0,scenario:cfg.scenario,speed:60,eventDone:false,paused:false};
+    dischargeT:0,scenario:cfg.scenario,eventDone:false,paused:false,report:'',rampFrom:0};
   vlfSafetyEarthMesh.visible=false;rodReset();
-  vlfEvent('Início da aplicação de tensão ('+cfg.wave+', '+vlfFmt(cfg.freq,2)+' Hz, ajuste '+vlfFmt(cfg.voltage,1)+' kVrms).');
-  setConnMessage('Ensaio VLF iniciado (simulação acelerada '+vlfRun.speed+'×). Não manipule cabos/jumpers com AT aplicada.',true);
+  vlfEvent('Início pelo notebook/BAUR Software: subida curta de '+TRAINING_RAMP_SEC+' s e patamar condensado de '+TRAINING_HOLD_SEC+' s em tempo real ('+cfg.wave+', '+vlfFmt(cfg.freq,2)+' Hz, ajuste '+vlfFmt(cfg.voltage,1)+' kVrms; duração configurada '+vlfFmt(cfg.duration,0)+' min).');
+  setConnMessage('Ensaio VLF iniciado pelo notebook: subida de '+TRAINING_RAMP_SEC+' s e patamar de '+TRAINING_HOLD_SEC+' s em tempo real. Não manipule cabos/jumpers com AT aplicada.',true);
   beep(true);updateConnectionUi();
 }
 function vlfBeginFinish(reason,result){
   if(vlfRun.phase!=='running')return;
-  vlfRun.phase='rampdown';vlfRun.paused=false;vlfRun.result=result||'Encerrando';
+  vlfRun.phase='rampdown';vlfRun.stage='rampdown';vlfRun.rampFrom=vlfRun.voltage;vlfRun.paused=false;vlfRun.result=result||'Encerrando';
   vlfEvent(reason);
   setConnMessage(reason+' Reduzindo a tensão até zero…',false);
   updateConnectionUi();
 }
 function vlfEmergency(){
   if(vlfRun.phase==='running'||vlfRun.phase==='rampdown'){
-    vlfRun.phase='discharge';vlfRun.dischargeT=0;vlfRun.paused=false;
+    vlfRun.phase='discharge';vlfRun.stage='discharge';vlfRun.dischargeT=0;vlfRun.paused=false;
     vlfRun.result='PARADA DE EMERGÊNCIA';
     vlfEvent('Parada de emergência acionada — AT cortada imediatamente.');
     vlfRun.voltage=0;vlfRun.current=0;
-    vlfRun.graph.push([vlfRun.tMin,0]);
+    vlfRun.graph.push([vlfRun.tSec,0]);
     setConnMessage('⛔ Parada de emergência: AT cortada. Descarregue L1, L2 e L3 com a vara aterrada e siga a finalização segura.',false);
     beep(false);updateConnectionUi();
   }else{
@@ -5258,45 +5508,53 @@ function vlfUpdate(dt){
   if(!vlfIsRunning())return;
   if(vlfRun.phase==='running'&&vlfRun.paused){vlfDrawReadout();return;}
   var cfg=vlfConfig(),load=vlfLoad(cfg);
-  var simMin=dt*vlfRun.speed/60;
   if(vlfRun.phase==='running'){
-    vlfRun.tMin+=simMin;
-    var rampMin=0.5; /* rampa didática de 30 s simulados */
-    var frac=Math.min(1,vlfRun.tMin/rampMin);
-    vlfRun.voltage=cfg.voltage*frac;
+    vlfRun.tSec+=dt;
+    if(vlfRun.stage==='rampup'){
+      var frac=Math.min(1,vlfRun.tSec/TRAINING_RAMP_SEC);
+      vlfRun.voltage=cfg.voltage*frac;
+      if(frac>=1){
+        vlfRun.stage='plateau';vlfRun.plateauT=0;vlfRun.voltage=cfg.voltage;
+        vlfEvent('Patamar atingido: aguardando '+TRAINING_HOLD_SEC+' s em tempo real testando o cabo.');
+      }
+    }else{
+      vlfRun.plateauT+=dt;vlfRun.voltage=cfg.voltage;
+    }
     var capFactor=vlfRun.scenario==='highcap'?1.8:1;
     var baseI=2*Math.PI*cfg.freq*(load.cTotal*capFactor*1e-9)*(vlfRun.voltage*1000)*1000;
     var extra=0;
     if(vlfRun.scenario==='highcurrent')extra=baseI*0.9+2;
-    if(vlfRun.scenario==='degraded')extra=baseI*1.6*Math.min(1,vlfRun.tMin/Math.max(cfg.duration,1));
+    if(vlfRun.scenario==='degraded')extra=baseI*1.6*Math.min(1,vlfRun.plateauT/TRAINING_HOLD_SEC);
     vlfRun.current=baseI+extra;
     vlfRun.peakVoltage=Math.max(vlfRun.peakVoltage,vlfRun.voltage);
     vlfRun.peakCurrent=Math.max(vlfRun.peakCurrent,vlfRun.current);
-    var progress=cfg.duration>0?vlfRun.tMin/cfg.duration:1;
-    if(!vlfRun.eventDone&&vlfRun.scenario==='failure'&&progress>=0.45){
+    var progress=Math.min(1,vlfRun.plateauT/TRAINING_HOLD_SEC);
+    if(!vlfRun.eventDone&&vlfRun.scenario==='failure'&&vlfRun.stage==='plateau'&&progress>=0.45){
       vlfRun.eventDone=true;vlfRun.current=Math.max(vlfRun.current,cfg.capacity*1.6);
       vlfRun.peakCurrent=Math.max(vlfRun.peakCurrent,vlfRun.current);
       vlfBeginFinish('Falha dielétrica simulada: colapso da tensão e desligamento do gerador.','FALHA DIELÉTRICA (simulada)');
-    }else if(!vlfRun.eventDone&&vlfRun.scenario==='interrupt'&&progress>=0.60){
+    }else if(!vlfRun.eventDone&&vlfRun.scenario==='interrupt'&&vlfRun.stage==='plateau'&&progress>=0.60){
       vlfRun.eventDone=true;
       vlfBeginFinish('Interrupção por condição anormal simulada (proteção atuou).','INTERROMPIDO (simulado)');
     }else if(!vlfRun.eventDone&&vlfRun.scenario==='highcap'&&vlfRun.current>cfg.capacity){
       vlfRun.eventDone=true;
       vlfBeginFinish('Capacitância elevada: corrente acima da capacidade configurada — gerador desligou.','SOBRECARGA CAPACITIVA (simulada)');
-    }else if(progress>=1){
-      vlfBeginFinish('Tempo de ensaio atingido.',
+    }else if(vlfRun.stage==='plateau'&&vlfRun.plateauT>=TRAINING_HOLD_SEC){
+      vlfRun.plateauT=TRAINING_HOLD_SEC;
+      vlfBeginFinish('Patamar de '+TRAINING_HOLD_SEC+' s em tempo real concluído.',
         vlfRun.scenario==='degraded'?'CONCLUÍDO COM DEGRADAÇÃO INDICADA (simulado)':
         (vlfRun.scenario==='highcurrent'?'CONCLUÍDO COM CORRENTE ELEVADA (simulado)':'CONCLUÍDO SEM OCORRÊNCIA (simulado)'));
     }
-    vlfRun.graph.push([vlfRun.tMin,vlfRun.voltage]);
+    vlfRun.graph.push([vlfRun.tSec,vlfRun.voltage]);
     if(vlfRun.graph.length>900)vlfRun.graph.splice(1,1);
   }else if(vlfRun.phase==='rampdown'){
-    vlfRun.tMin+=simMin;
-    vlfRun.voltage=Math.max(0,vlfRun.voltage-cfg.voltage*simMin/0.5); /* rampa de 30 s simulados */
+    vlfRun.tSec+=dt;
+    var startV=vlfRun.rampFrom||cfg.voltage;
+    vlfRun.voltage=Math.max(0,vlfRun.voltage-startV*dt/TRAINING_RAMP_SEC);
     vlfRun.current=load.current*(cfg.voltage>0?vlfRun.voltage/cfg.voltage:0);
-    vlfRun.graph.push([vlfRun.tMin,vlfRun.voltage]);
+    vlfRun.graph.push([vlfRun.tSec,vlfRun.voltage]);
     if(vlfRun.voltage<=0){
-      vlfRun.phase='discharge';vlfRun.dischargeT=0;vlfRun.current=0;
+      vlfRun.phase='discharge';vlfRun.stage='discharge';vlfRun.dischargeT=0;vlfRun.current=0;
       rodEnterDischarge('vlf',vlfEvent);
     }
   }else if(vlfRun.phase==='discharge'){
@@ -5317,8 +5575,8 @@ function vlfApplyEarth(){
   vlfRun.earthApplied=true;vlfRun.phase='done';
   vlfSafetyEarthMesh.visible=true;
   vlfEvent('Aterramento de segurança aplicado ao conjunto L1+L2+L3.');
-  vlfWriteReport();
-  setConnMessage('Aterramento de segurança aplicado. Relatório didático gerado abaixo.',true);beep(true);
+  vlfWriteReport();startRemoval('vlf');
+  setConnMessage('Aterramento de segurança aplicado e relatório gerado. Agora faça a remoção guiada na ordem segura.',true);beep(true);
   updateConnectionUi();
 }
 function vlfWriteReport(){
@@ -5332,7 +5590,7 @@ function vlfWriteReport(){
    'Capacitância total: '+vlfFmt(load.cTotal,0)+' nF · Capacidade configurada: '+vlfFmt(cfg.capacity,1)+' mA\n'+
    'Frequência: '+vlfFmt(cfg.freq,2)+' Hz · Forma de onda: '+cfg.wave+'\n'+
    'Tensão ajustada/aplicada (pico da simulação): '+vlfFmt(cfg.voltage,1)+' / '+vlfFmt(vlfRun.peakVoltage,1)+' kVrms\n'+
-   'Duração configurada/decorrida: '+vlfFmt(cfg.duration,0)+' / '+vlfFmt(vlfRun.tMin,1)+' min (simulação acelerada '+vlfRun.speed+'×)\n'+
+   'Duração configurada: '+vlfFmt(cfg.duration,0)+' min · Execução de treinamento condensada: subida de '+TRAINING_RAMP_SEC+' s + patamar de '+TRAINING_HOLD_SEC+' s em tempo real + redução curta (tempo total decorrido '+vlfFmt(vlfRun.tSec,1)+' s; patamar registrado '+vlfFmt(Math.min(vlfRun.plateauT,TRAINING_HOLD_SEC),1)+' s)\n'+
    'Corrente capacitiva calculada: '+vlfFmt(load.current,2)+' mA · Corrente máxima registrada: '+vlfFmt(vlfRun.peakCurrent,2)+' mA\n'+
    'Cenário didático: '+vlfRun.scenario+'\n'+
    'Resultado simulado: '+vlfRun.result+'\n'+
@@ -5432,9 +5690,9 @@ function drawVlfVrPanel(g,w,h,addHit){
     drawBaurVlfScreen(g,28,y+8,w-56,(w-56)*9/16);
     y+=8+(w-56)*9/16+12;
     line('Estado: '+vlfPhaseLabel()+' · '+vlfFmt(vlfRun.voltage,1)+' kVrms · '+
-      vlfFmt(vlfRun.current,2)+' mA · '+vlfFmt(vlfRun.tMin,1)+' / '+vlfFmt(cfg.duration,0)+' min',
+      vlfFmt(vlfRun.current,2)+' mA · patamar '+vlfFmt(Math.min(vlfRun.plateauT,TRAINING_HOLD_SEC),1)+' / '+vlfFmt(TRAINING_HOLD_SEC,1)+' s',
       vlfRun.paused?'#f2c230':'#eef4fa',20);
-    addBtn(vlfCanStart()?'▶ INICIAR ENSAIO VLF':'⛔ INICIAR — verificação pendente',
+    addBtn(vlfCanStart()?'▶ INICIAR NO NOTEBOOK — VLF':'⛔ INICIAR NO NOTEBOOK — verificação pendente',
       function(){vlfStartTest();vlfVrPage='run';drawVrPanel();},vlfCanStart(),false,true);
     addBtn(vlfRun.paused?'Retomar ensaio':'Pausar ensaio',
       function(){vlfTogglePause();drawVrPanel();},
@@ -5460,7 +5718,9 @@ function drawVlfVrPanel(g,w,h,addHit){
     }
   }else{
     line('RELATÓRIO — DADOS SIMULADOS/DIDÁTICOS','#f2c230',22);
-    if(vlfRun.report){
+    if(drawRemovalVr(line,addBtn)){
+      if(vlfRun.report)line('Relatório gerado acima na página; remoção guiada em andamento.','#9db0c2',18);
+    }else if(vlfRun.report){
       vlfRun.report.split('\n').forEach(function(ln){if(y<h-150)line(ln,'#eef4fa',18);});
     }else line('Relatório após finalização segura (rampa, descarga L1/L2/L3 com a vara, confirmação e aterramento).','#ffb3ab',20);
   }
@@ -5585,6 +5845,10 @@ function syncStartup(){
 }
 function bootAction(action){
   if(typeof bootState==='undefined'||!bootState)return;
+  if(removalState.active&&!removalState.applyingShutdown){
+    bootState.message='Remoção guiada em andamento: siga a ordem indicada até concluir.';
+    setConnMessage(bootState.message,false);beep(false);refreshStartupUi();refreshRemovalUi();drawVrPanel();return;
+  }
   function deny(msg){bootState.message=msg;setConnMessage(msg,false);beep(false);refreshStartupUi();}
   if(action==='power'){
     if(bootState.power){
@@ -5742,6 +6006,7 @@ function anyTestRunning(){
   return false;
 }
 function operationBlockMessage(){
+  if(removalState.active)return removalBlockMessage();
   if(typeof vlfIsRunning==='function'&&vlfIsRunning())return 'Ensaio VLF em execução: finalize com segurança antes de trocar/manipular.';
   if(typeof tdRun!=='undefined'&&tdRun&&tdRun.phase!=='idle'&&tdRun.phase!=='done'&&tdRun.phase!=='safe')return 'Medição Tangente Delta em execução: finalize com segurança antes de trocar/manipular.';
   if(typeof dpRun!=='undefined'&&dpRun&&((dpRun.phase!=='idle'&&dpRun.phase!=='done'&&dpRun.phase!=='safe')||dpRun.calPhase==='calibrating'))return 'Medição/calibração de DP em execução: finalize com segurança antes de trocar/manipular.';
@@ -5787,7 +6052,7 @@ function renderVerifyList(listId,items){
 }
 
 /* ---------- Tangente Delta (FRIDA TD, uma fase por vez) ---------- */
-var tdRun={phase:'idle',currentPhase:'L1',levelIndex:0,levelT:0,tSec:0,voltage:0,
+var tdRun={phase:'idle',currentPhase:'L1',levelIndex:0,levelT:0,levelStage:'idle',rampT:0,rampFrom:0,tSec:0,voltage:0,
   tand:0,cap:0,result:'',events:[],results:{L1:[],L2:[],L3:[]},report:'',
   safeConfirmed:false,earthApplied:false,scenario:'good',dischargeT:0,recorded:false};
 var tdVrPage='verify';
@@ -5853,7 +6118,7 @@ function tdVerifyItems(){
 function tdSafetyOk(){return opSafetyDefs.every(function(d){return tdSafety[d[0]];});}
 function tdIsRunning(){return typeof tdRun!=='undefined'&&!!tdRun&&(tdRun.phase==='running'||tdRun.phase==='rampdown'||tdRun.phase==='discharge');}
 function tdCanStart(){
-  return trainingState==='modality'&&selectedModality==='td'&&!tdIsRunning()&&startupReady()&&
+  return trainingState==='modality'&&selectedModality==='td'&&!removalState.active&&!tdIsRunning()&&startupReady()&&
     tdVerifyItems().every(function(it){return it.state==='CORRETO';})&&tdSafetyOk();
 }
 function tdTandValue(cfg,phase,voltage){
@@ -5884,7 +6149,7 @@ function tdRefreshUi(){
   if(info){
     info.textContent='Fase '+cfg.phase+' em medição; '+tdOtherPhases(cfg.phase).join(' e ')+' aterradas. Níveis: '+
       (cfg.levels.length?cfg.levels.map(function(v){return opFmt(v,1);}).join(' → ')+' kVrms':'—')+
-      ' · tan δ até 20 kV · frequência 0,10 Hz.'+(issues.length?' ⛔ '+issues.join('; ')+'.':'');
+      ' · tan δ até 20 kV · frequência 0,10 Hz · execução condensada: '+TRAINING_HOLD_SEC+' s reais de patamar por nível/fase.'+(issues.length?' ⛔ '+issues.join('; ')+'.':'');
     info.style.color=issues.length?'#c8102e':'';
   }
   function set(id,txt){var e=opEl(id);if(e)e.textContent=txt;}
@@ -5893,7 +6158,10 @@ function tdRefreshUi(){
   set('tdVoltOut',opFmt(tdRun.voltage,1)+' kVrms');
   set('tdTandOut',tdRun.phase==='idle'?'—':opFmt(tdRun.tand*1000,2)+' ×10⁻³');
   set('tdCapOut',tdRun.phase==='idle'?'—':opFmt(tdRun.cap,1)+' nF');
-  set('tdTimeOut',opFmt(tdRun.tSec,0)+' s');
+  set('tdTimeOut',tdRun.phase==='running'?(tdRun.levelStage==='ramp'?
+    'Subida '+opFmt(tdRun.rampT,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s':
+    'Patamar '+opFmt(Math.min(tdRun.levelT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s'):
+    opFmt(tdRun.tSec,1)+' s');
   var res=opEl('tdResults');
   if(res){
     var lines=[];
@@ -5962,23 +6230,23 @@ function tdStart(){
     setConnMessage('Tangente Delta bloqueado: '+miss.join(' · '),false);beep(false);tdRefreshUi();drawVrPanel();return;
   }
   var cfg=tdConfig(),keep=tdRun.results;
-  tdRun={phase:'running',currentPhase:cfg.phase,levelIndex:0,levelT:0,tSec:0,voltage:0,
+  tdRun={phase:'running',currentPhase:cfg.phase,levelIndex:0,levelT:0,levelStage:'ramp',rampT:0,rampFrom:0,tSec:0,voltage:0,
     tand:0,cap:0,result:'Em medição',events:[],results:keep,report:tdRun.report||'',
     safeConfirmed:false,earthApplied:false,scenario:cfg.scenario,dischargeT:0,recorded:false};
   tdRun.results[cfg.phase]=[];
   hideOpSafetyEarth();rodReset();
-  tdEvent('Início da medição tan δ da fase '+cfg.phase+' com FRIDA TD / BAUR Software.');
-  setConnMessage('Tangente Delta iniciado (simulação): fase '+cfg.phase+', níveis em sequência. Não manipule cabos com AT aplicada.',true);
+  tdEvent('Início pelo notebook/BAUR Software: medição tan δ da fase '+cfg.phase+', com '+TRAINING_HOLD_SEC+' s reais de patamar por nível (tempo configurado '+opFmt(cfg.hold,0)+' s/nível condensado para treinamento).');
+  setConnMessage('Tangente Delta iniciado pelo notebook: fase '+cfg.phase+', '+TRAINING_HOLD_SEC+' s reais por nível. Não manipule cabos com AT aplicada.',true);
   beep(true);updateConnectionUi();
 }
 function tdBeginFinish(reason,result){
   if(tdRun.phase!=='running')return;
-  tdRun.phase='rampdown';tdRun.result=result||'Encerrando';tdEvent(reason);
+  tdRun.phase='rampdown';tdRun.levelStage='rampdown';tdRun.rampFrom=tdRun.voltage;tdRun.result=result||'Encerrando';tdEvent(reason);
   setConnMessage(reason+' Reduzindo a tensão até zero…',false);updateConnectionUi();
 }
 function tdEmergency(){
   if(tdRun.phase==='running'||tdRun.phase==='rampdown'){
-    tdRun.phase='discharge';tdRun.dischargeT=0;tdRun.result='PARADA DE EMERGÊNCIA';
+    tdRun.phase='discharge';tdRun.levelStage='discharge';tdRun.dischargeT=0;tdRun.result='PARADA DE EMERGÊNCIA';
     tdRun.voltage=0;tdEvent('Parada de emergência acionada — AT cortada imediatamente.');
     setConnMessage('⛔ Parada de emergência: AT cortada. Descarregue L1, L2 e L3 com a vara aterrada e siga a finalização segura.',false);
     beep(false);updateConnectionUi();
@@ -5986,19 +6254,29 @@ function tdEmergency(){
 }
 function tdUpdate(dt){
   if(typeof tdRun==='undefined'||!tdRun||!tdIsRunning())return;
-  var cfg=tdConfig(),speed=6; /* aceleração didática declarada no relatório */
+  var cfg=tdConfig();
   if(tdRun.phase==='running'){
     var target=cfg.levels[Math.min(tdRun.levelIndex,cfg.levels.length-1)]||0;
-    tdRun.tSec+=dt*speed;tdRun.levelT+=dt*speed;
-    var rampRate=target/5; /* sobe ao nível em ~5 s simulados */
-    if(tdRun.voltage<target)tdRun.voltage=Math.min(target,tdRun.voltage+rampRate*dt*speed);
+    tdRun.tSec+=dt;
+    if(tdRun.levelStage==='ramp'){
+      tdRun.rampT+=dt;
+      var frac=Math.min(1,tdRun.rampT/TRAINING_RAMP_SEC);
+      tdRun.voltage=tdRun.rampFrom+(target-tdRun.rampFrom)*frac;
+      if(frac>=1){
+        tdRun.voltage=target;tdRun.levelStage='hold';tdRun.levelT=0;
+        tdEvent('Nível '+opFmt(target,1)+' kVrms atingido na fase '+tdRun.currentPhase+': aguardando '+TRAINING_HOLD_SEC+' s em tempo real.');
+      }
+    }else{
+      tdRun.voltage=target;tdRun.levelT+=dt;
+    }
     tdRun.tand=tdTandValue(cfg,tdRun.currentPhase,tdRun.voltage);
     tdRun.cap=tdCapValue(cfg,tdRun.currentPhase,tdRun.voltage);
-    if(tdRun.levelT>=cfg.hold){
+    if(tdRun.levelStage==='hold'&&tdRun.levelT>=TRAINING_HOLD_SEC){
+      tdRun.levelT=TRAINING_HOLD_SEC;
       tdRun.results[tdRun.currentPhase].push({voltage:target,tand:tdTandValue(cfg,tdRun.currentPhase,target),
         cap:tdCapValue(cfg,tdRun.currentPhase,target)});
       tdEvent('Nível '+opFmt(target,1)+' kVrms registrado na fase '+tdRun.currentPhase+
-        ': tan δ '+opFmt(tdTandValue(cfg,tdRun.currentPhase,target)*1000,2)+'×10⁻³.');
+        ' após '+TRAINING_HOLD_SEC+' s reais: tan δ '+opFmt(tdTandValue(cfg,tdRun.currentPhase,target)*1000,2)+'×10⁻³.');
       tdRun.levelIndex++;tdRun.levelT=0;
       if(tdRun.levelIndex>=cfg.levels.length){
         var last=tdRun.results[tdRun.currentPhase][tdRun.results[tdRun.currentPhase].length-1];
@@ -6008,14 +6286,17 @@ function tdUpdate(dt){
           cfg.scenario==='good'?'CONCLUÍDO — curva estável (simulado)':
           (cfg.scenario==='tipup'?'CONCLUÍDO — tip-up de '+opFmt(tip,2)+'×10⁻³ indicado (simulado)':
            'CONCLUÍDO — tan δ elevado indicado (simulado)'));
+      }else{
+        tdRun.levelStage='ramp';tdRun.rampT=0;tdRun.rampFrom=target;
       }
     }
   }else if(tdRun.phase==='rampdown'){
-    tdRun.tSec+=dt*speed;
-    tdRun.voltage=Math.max(0,tdRun.voltage-2*dt*speed);
+    tdRun.tSec+=dt;
+    var startV=tdRun.rampFrom||tdRun.voltage||1;
+    tdRun.voltage=Math.max(0,tdRun.voltage-startV*dt/TRAINING_RAMP_SEC);
     tdRun.tand=tdTandValue(cfg,tdRun.currentPhase,tdRun.voltage);
     if(tdRun.voltage<=0){
-      tdRun.phase='discharge';tdRun.dischargeT=0;
+      tdRun.phase='discharge';tdRun.levelStage='discharge';tdRun.dischargeT=0;
       rodEnterDischarge('td',tdEvent);
     }
   }else if(tdRun.phase==='discharge'){
@@ -6035,8 +6316,8 @@ function tdApplyEarth(){
   tdRun.earthApplied=true;tdRun.phase='done';
   showOpSafetyEarth(tdRun.currentPhase);
   tdEvent('Aterramento de segurança aplicado à fase '+tdRun.currentPhase+'.');
-  tdWriteReport();
-  setConnMessage('Aterramento aplicado. Relatório didático gerado; para outra fase, reorganize AT/aterramentos e repita a verificação.',true);
+  tdWriteReport();startRemoval('td');
+  setConnMessage('Aterramento aplicado e relatório gerado. Agora faça a remoção guiada na ordem segura.',true);
   beep(true);updateConnectionUi();
 }
 function tdWriteReport(){
@@ -6057,7 +6338,8 @@ function tdWriteReport(){
   });
   lines.push('Resultado simulado: '+tdRun.result);
   lines.push('Ocorrências:\n- '+tdRun.events.join('\n- '));
-  lines.push('Finalização: rampa até zero e desligamento; descarga fase a fase com a vara de manobra aterrada na barra TERRA ('+rodOrderText()+'); condição segura confirmada e aterramento de segurança aplicado (a vara não o substitui). Simulação acelerada 6×.');
+  lines.push('Tempo configurado por nível: '+opFmt(cfg.hold,0)+' s · Execução de treinamento condensada: '+TRAINING_HOLD_SEC+' s em tempo real de patamar por nível/fase, com subidas/redução curtas (tempo total decorrido '+opFmt(tdRun.tSec,1)+' s).');
+  lines.push('Finalização: rampa até zero e desligamento; descarga fase a fase com a vara de manobra aterrada na barra TERRA ('+rodOrderText()+'); condição segura confirmada e aterramento de segurança aplicado (a vara não o substitui).');
   var txt=lines.join('\n');
   var rep=opEl('tdReport');if(rep)rep.textContent=txt;
   tdRun.report=txt;
@@ -6065,7 +6347,7 @@ function tdWriteReport(){
 
 /* ---------- Descargas Parciais (FRIDA TD fonte + PD-TaD 80) ---------- */
 var dpRun={phase:'idle',calPhase:'idle',calT:0,calDone:false,calCharge:0,calFactor:1,
-  currentPhase:'L1',tMin:0,voltage:0,qMax:0,points:[],result:'',events:[],report:'',
+  currentPhase:'L1',tSec:0,acqT:0,stage:'idle',voltage:0,qMax:0,points:[],result:'',events:[],report:'',
   safeConfirmed:false,earthApplied:false,scenario:'none',dischargeT:0,seed:12345};
 var dpVrPage='verify';
 function dpConfig(){
@@ -6125,7 +6407,7 @@ function dpVerifyItems(){
    {label:'10. Calibração IEC 60270 concluída antes da medição',state:dpRun.calDone?'CORRETO':'PENDENTE',
      detail:dpRun.calDone?dpRun.calCharge+' pC · fator simulado '+opFmt(dpRun.calFactor,3):'execute a calibração'},
    {label:'11. Configuração de tensão/frequência/duração',state:issues.length?'INCORRETO':'CORRETO',
-     detail:issues.length?issues.join('; '):opFmt(cfg.voltage,1)+' kVrms · '+opFmt(cfg.freq,2)+' Hz · '+opFmt(cfg.duration,0)+' min'}
+     detail:issues.length?issues.join('; '):opFmt(cfg.voltage,1)+' kVrms · '+opFmt(cfg.freq,2)+' Hz · '+opFmt(cfg.duration,0)+' min configurados · aquisição condensada '+TRAINING_HOLD_SEC+' s reais'}
   ];
 }
 function dpSafetyOk(){return opSafetyDefs.every(function(d){return dpSafety[d[0]];});}
@@ -6135,7 +6417,7 @@ function dpCanCalibrate(){
     startupReady()&&connDone('poe')&&connDone('pd-link')&&connDone('ethernet')&&dpCaliConnected();
 }
 function dpCanStart(){
-  return trainingState==='modality'&&selectedModality==='dp'&&!dpIsRunning()&&startupReady()&&
+  return trainingState==='modality'&&selectedModality==='dp'&&!removalState.active&&!dpIsRunning()&&startupReady()&&
     dpVerifyItems().every(function(it){return it.state==='CORRETO';})&&dpSafetyOk();
 }
 function dpPhaseLabel(){
@@ -6166,7 +6448,7 @@ function dpRefreshUi(){
   var cfg=dpConfig(),issues=dpConfigIssues(cfg),info=opEl('dpConfigInfo');
   if(info){
     info.textContent='Fase '+cfg.phase+' · FRIDA TD como fonte até 24 kVrms · PD-TaD 80 medindo.'+
-      (issues.length?' ⛔ '+issues.join('; ')+'.':'')+' Simulação acelerada 60×.';
+      (issues.length?' ⛔ '+issues.join('; ')+'.':'')+' Execução condensada: subida curta + '+TRAINING_HOLD_SEC+' s reais de aquisição.';
     info.style.color=issues.length?'#c8102e':'';
   }
   var calStatus=opEl('dpCalStatus');
@@ -6177,7 +6459,9 @@ function dpRefreshUi(){
   set('dpVoltOut',opFmt(dpRun.voltage,1)+' kVrms');
   set('dpQOut',dpRun.phase==='idle'?'—':opFmt(dpRun.qMax,0)+' pC');
   set('dpCountOut',String(dpRun.points.length));
-  set('dpTimeOut',opFmt(dpRun.tMin,1)+' min');
+  set('dpTimeOut',dpRun.phase==='running'&&dpRun.stage==='rampup'?
+    'Subida '+opFmt(dpRun.tSec,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s':
+    opFmt(Math.min(dpRun.acqT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s');
   var calBtn=opEl('dpCalBtn');if(calBtn)calBtn.disabled=!dpCanCalibrate();
   var start=opEl('dpStartBtn');if(start)start.disabled=!dpCanStart();
   var stop=opEl('dpStopBtn');if(stop)stop.disabled=dpRun.phase!=='running';
@@ -6215,7 +6499,7 @@ function dpDrawPrpd(){
     g.fillRect(px-2,py-2,4,4);
   });
 }
-function dpEvent(msg){dpRun.events.push(opFmt(dpRun.tMin,1)+' min — '+msg);}
+function dpEvent(msg){dpRun.events.push(opFmt(dpRun.tSec,1)+' s — '+msg);}
 function dpCalibrate(){
   if(!dpCanCalibrate()){
     setConnMessage('Calibração bloqueada: complete inicialização/comunicação, PoE, ligação PD Detector, Ethernet e ligação do cali na fase selecionada.',false);
@@ -6235,21 +6519,21 @@ function dpStart(){
   }
   var cfg=dpConfig(),cal={done:dpRun.calDone,charge:dpRun.calCharge,factor:dpRun.calFactor};
   dpRun={phase:'running',calPhase:'idle',calT:0,calDone:cal.done,calCharge:cal.charge,calFactor:cal.factor,
-    currentPhase:cfg.phase,tMin:0,voltage:0,qMax:0,points:[],result:'Em medição',events:[],report:'',
+    currentPhase:cfg.phase,tSec:0,acqT:0,stage:'rampup',voltage:0,qMax:0,points:[],result:'Em medição',events:[],report:'',rampFrom:0,
     safeConfirmed:false,earthApplied:false,scenario:cfg.scenario,dischargeT:0,seed:12345};
   hideOpSafetyEarth();rodReset();
-  dpEvent('Início da medição de DP da fase '+cfg.phase+': FRIDA TD como fonte, PD-TaD 80 medindo, calibração IEC 60270 de '+cal.charge+' pC aplicada.');
-  setConnMessage('Medição de DP iniciada (simulação acelerada 60×). Não manipule cabos com AT aplicada.',true);
+  dpEvent('Início pelo notebook/BAUR Software: medição de DP da fase '+cfg.phase+', FRIDA TD como fonte, PD-TaD 80 medindo, calibração IEC 60270 de '+cal.charge+' pC; aquisição condensada de '+TRAINING_HOLD_SEC+' s em tempo real (duração configurada '+opFmt(cfg.duration,0)+' min).');
+  setConnMessage('Medição de DP iniciada pelo notebook: subida curta e '+TRAINING_HOLD_SEC+' s reais de aquisição. Não manipule cabos com AT aplicada.',true);
   beep(true);updateConnectionUi();
 }
 function dpBeginFinish(reason,result){
   if(dpRun.phase!=='running')return;
-  dpRun.phase='rampdown';dpRun.result=result||'Encerrando';dpEvent(reason);
+  dpRun.phase='rampdown';dpRun.stage='rampdown';dpRun.rampFrom=dpRun.voltage;dpRun.result=result||'Encerrando';dpEvent(reason);
   setConnMessage(reason+' Reduzindo a tensão até zero…',false);updateConnectionUi();
 }
 function dpEmergency(){
   if(dpRun.phase==='running'||dpRun.phase==='rampdown'){
-    dpRun.phase='discharge';dpRun.dischargeT=0;dpRun.result='PARADA DE EMERGÊNCIA';dpRun.voltage=0;
+    dpRun.phase='discharge';dpRun.stage='discharge';dpRun.dischargeT=0;dpRun.result='PARADA DE EMERGÊNCIA';dpRun.voltage=0;
     dpEvent('Parada de emergência acionada — AT cortada imediatamente.');
     setConnMessage('⛔ Parada de emergência: AT cortada. Descarregue L1, L2 e L3 com a vara aterrada e siga a finalização segura.',false);
     beep(false);updateConnectionUi();
@@ -6289,24 +6573,34 @@ function dpUpdate(dt){
     return;
   }
   if(!dpIsRunning())return;
-  var cfg=dpConfig(),simMin=dt*60/60;
+  var cfg=dpConfig();
   if(dpRun.phase==='running'){
-    dpRun.tMin+=simMin;
-    var frac=Math.min(1,dpRun.tMin/0.5);
-    dpRun.voltage=cfg.voltage*frac;
+    dpRun.tSec+=dt;
+    if(dpRun.stage==='rampup'){
+      var frac=Math.min(1,dpRun.tSec/TRAINING_RAMP_SEC);
+      dpRun.voltage=cfg.voltage*frac;
+      if(frac>=1){
+        dpRun.voltage=cfg.voltage;dpRun.stage='acquisition';dpRun.acqT=0;
+        dpEvent('Tensão de ensaio atingida: adquirindo DP por '+TRAINING_HOLD_SEC+' s em tempo real.');
+      }
+    }else{
+      dpRun.voltage=cfg.voltage;dpRun.acqT+=dt;
+    }
     dpAddPoints(cfg,dt);
-    if(cfg.duration>0&&dpRun.tMin>=cfg.duration){
-      dpBeginFinish('Tempo de medição atingido.',
+    if(dpRun.stage==='acquisition'&&dpRun.acqT>=TRAINING_HOLD_SEC){
+      dpRun.acqT=TRAINING_HOLD_SEC;
+      dpBeginFinish('Aquisição de '+TRAINING_HOLD_SEC+' s em tempo real concluída.',
         cfg.scenario==='none'?'CONCLUÍDO — sem DP relevante no cenário (simulado)':
         (cfg.scenario==='void'?'CONCLUÍDO — padrão compatível com vazio interno no cenário (simulado)':
         (cfg.scenario==='surface'?'CONCLUÍDO — padrão superficial indicado no cenário (simulado)':
          'CONCLUÍDO — padrão de corona/ruído indicado no cenário (simulado)')));
     }
   }else if(dpRun.phase==='rampdown'){
-    dpRun.tMin+=simMin;
-    dpRun.voltage=Math.max(0,dpRun.voltage-cfg.voltage*simMin/0.5);
+    dpRun.tSec+=dt;
+    var startV=dpRun.rampFrom||cfg.voltage||1;
+    dpRun.voltage=Math.max(0,dpRun.voltage-startV*dt/TRAINING_RAMP_SEC);
     if(dpRun.voltage<=0){
-      dpRun.phase='discharge';dpRun.dischargeT=0;
+      dpRun.phase='discharge';dpRun.stage='discharge';dpRun.dischargeT=0;
       rodEnterDischarge('dp',dpEvent);
     }
   }else if(dpRun.phase==='discharge'){
@@ -6326,8 +6620,8 @@ function dpApplyEarth(){
   dpRun.earthApplied=true;dpRun.phase='done';
   showOpSafetyEarth(dpRun.currentPhase);
   dpEvent('Aterramento de segurança aplicado à fase '+dpRun.currentPhase+'.');
-  dpWriteReport();
-  setConnMessage('Aterramento aplicado. Relatório didático de DP gerado abaixo.',true);beep(true);
+  dpWriteReport();startRemoval('dp');
+  setConnMessage('Aterramento aplicado e relatório de DP gerado. Agora faça a remoção guiada na ordem segura.',true);beep(true);
   updateConnectionUi();
 }
 function dpWriteReport(){
@@ -6336,7 +6630,7 @@ function dpWriteReport(){
    'Equipamentos: BAUR FRIDA TD como fonte de tensão · PD-TaD 80 medindo DP · Power Box · cali · notebook/BAUR Software (representação didática)',
    'Circuito/cabo: '+cfg.cableId+' · Fase: '+dpRun.currentPhase+' · Sistema: 13,8 kV',
    'Calibração IEC 60270: '+dpRun.calCharge+' pC · fator simulado '+opFmt(dpRun.calFactor,3),
-   'Tensão ajustada: '+opFmt(cfg.voltage,1)+' kVrms · Frequência VLF: '+opFmt(cfg.freq,2)+' Hz · Duração: '+opFmt(cfg.duration,0)+' min (simulação acelerada 60×)',
+   'Tensão ajustada: '+opFmt(cfg.voltage,1)+' kVrms · Frequência VLF: '+opFmt(cfg.freq,2)+' Hz · Duração configurada: '+opFmt(cfg.duration,0)+' min · Execução de treinamento condensada: subida curta + aquisição de '+TRAINING_HOLD_SEC+' s em tempo real + redução curta (total decorrido '+opFmt(dpRun.tSec,1)+' s; aquisição registrada '+opFmt(Math.min(dpRun.acqT,TRAINING_HOLD_SEC),1)+' s)',
    'Cenário didático: '+cfg.scenario+' · Pulsos no PRPD: '+dpRun.points.length+' · q máx. aparente: '+opFmt(dpRun.qMax,0)+' pC',
    'Resultado simulado: '+dpRun.result,
    'Ocorrências:\n- '+dpRun.events.join('\n- '),
@@ -6396,6 +6690,86 @@ function refreshFridaDisplay(){
   }
   dispTex.needsUpdate=true;
 }
+/* botão de início na própria tela do notebook da cena (canto inferior
+   direito): o operador inicia pelo BAUR Software, não só pelo painel */
+var NOTEBOOK_START_UV={x0:0.65,x1:0.9625,y0:0.038,y1:0.131};
+function notebookUvInStartButton(uv){
+  return !!uv&&uv.x>=NOTEBOOK_START_UV.x0&&uv.x<=NOTEBOOK_START_UV.x1&&
+    uv.y>=NOTEBOOK_START_UV.y0&&uv.y<=NOTEBOOK_START_UV.y1;
+}
+function notebookStartInfo(){
+  if(removalState.active){
+    var step=removalCurrentStep();
+    return {label:removalState.done?'CONCLUIR REMOÇÃO':'REMOÇÃO GUIADA',
+      detail:removalState.done?'Gatilho/clique para voltar à seleção de ensaio':
+        ('Passo '+Math.min(removalState.index+1,removalState.steps.length)+'/'+removalState.steps.length+': '+(step?step.label:'')),
+      enabled:removalState.done,action:'removal'};
+  }
+  if(trainingState!=='modality'||!selectedModality){
+    return {label:'INICIAR NO NOTEBOOK',detail:'Selecione um ensaio e complete a montagem/verificação',enabled:false,action:'none'};
+  }
+  if(selectedModality==='vlf'&&typeof vlfRun!=='undefined'){
+    if(vlfRun.phase==='running')return {label:vlfRun.paused?'PAUSADO':'TESTANDO O CABO',
+      detail:vlfRun.stage==='rampup'?('Subida '+vlfFmt(vlfRun.tSec,1)+'/'+vlfFmt(TRAINING_RAMP_SEC,1)+' s'):
+        ('Patamar '+vlfFmt(Math.min(vlfRun.plateauT,TRAINING_HOLD_SEC),1)+'/'+vlfFmt(TRAINING_HOLD_SEC,1)+' s reais'),
+      enabled:false,action:'running'};
+    return {label:'▶ INICIAR VLF',detail:vlfCanStart()?'Gatilho/clique para iniciar pelo notebook':'Montagem/verificação ainda pendente',
+      enabled:vlfCanStart(),action:'start'};
+  }
+  if(selectedModality==='td'&&typeof tdRun!=='undefined'){
+    if(tdRun.phase==='running')return {label:'MEDINDO tan δ',
+      detail:tdRun.levelStage==='ramp'?('Subida ao nível '+opFmt(tdRun.rampT,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s'):
+        ('Nível '+(tdRun.levelIndex+1)+' · patamar '+opFmt(Math.min(tdRun.levelT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s'),
+      enabled:false,action:'running'};
+    return {label:'▶ INICIAR TANGENTE DELTA',detail:tdCanStart()?'Gatilho/clique para iniciar pelo notebook':'Montagem/verificação ainda pendente',
+      enabled:tdCanStart(),action:'start'};
+  }
+  if(selectedModality==='dp'&&typeof dpRun!=='undefined'){
+    if(dpRun.phase==='running')return {label:'ADQUIRINDO DP',
+      detail:dpRun.stage==='rampup'?('Subida '+opFmt(dpRun.tSec,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s'):
+        ('Aquisição '+opFmt(Math.min(dpRun.acqT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s reais'),
+      enabled:false,action:'running'};
+    return {label:'▶ INICIAR DP',detail:dpCanStart()?'Gatilho/clique para iniciar pelo notebook':'Calibração/verificação ainda pendente',
+      enabled:dpCanStart(),action:'start'};
+  }
+  return {label:'INICIAR NO NOTEBOOK',detail:'Aguardando montagem/verificação',enabled:false,action:'none'};
+}
+function startCurrentTestFromNotebook(){
+  selectPart('pd-notebook');
+  if(removalState.active){
+    if(removalState.done)finishRemoval();
+    else{setConnMessage(removalBlockMessage(),false);beep(false);refreshRemovalUi();drawVrPanel();}
+    return;
+  }
+  if(selectedModality==='vlf'&&typeof vlfStartTest==='function')vlfStartTest();
+  else if(selectedModality==='td'&&typeof tdStart==='function')tdStart();
+  else if(selectedModality==='dp'&&typeof dpStart==='function')dpStart();
+  else{setConnMessage('Selecione um ensaio, complete a montagem e a verificação; depois inicie pelo botão na tela do notebook.',false);beep(false);}
+  refreshEquipmentScreens();drawVrPanel();
+}
+function handleNotebookScreenPick(obj,uv){
+  if(!obj||!obj.userData||!obj.userData.notebookScreen)return false;
+  if(!notebookUvInStartButton(uv))return false;
+  startCurrentTestFromNotebook();
+  return true;
+}
+function drawNotebookStartOverlay(g,w,h){
+  var info=notebookStartInfo();
+  var x=w*NOTEBOOK_START_UV.x0,y=h*(1-NOTEBOOK_START_UV.y1);
+  var bw=w*(NOTEBOOK_START_UV.x1-NOTEBOOK_START_UV.x0),bh=h*(NOTEBOOK_START_UV.y1-NOTEBOOK_START_UV.y0);
+  g.fillStyle=info.enabled?'#137333':(info.action==='running'?'#e8a10c':'rgba(70,82,95,0.94)');
+  g.beginPath();g.roundRect(x,y,bw,bh,10);g.fill();
+  g.strokeStyle='#ffffff';g.lineWidth=2;g.stroke();
+  g.fillStyle=info.action==='running'?'#17242f':'#ffffff';g.textAlign='center';
+  g.font='800 20px system-ui,sans-serif';
+  g.fillText(info.label,x+bw/2,y+25);
+  g.font='600 14px system-ui,sans-serif';
+  var detail=info.detail;
+  while(g.measureText(detail).width>bw-14&&detail.length>8)detail=detail.slice(0,-2);
+  if(detail!==info.detail)detail=detail.slice(0,-1)+'…';
+  g.fillText(detail,x+bw/2,y+43);
+  g.textAlign='left';
+}
 function refreshNotebookScreen(){
   if(typeof nbTex==='undefined'||!nbTex.image||typeof bootState==='undefined')return;
   var c=nbTex.image,g=c.getContext('2d'),w=c.width,h=c.height;
@@ -6417,7 +6791,7 @@ function refreshNotebookScreen(){
     nbTex.needsUpdate=true;return;
   }
   if(selectedModality==='vlf'&&typeof drawBaurVlfScreen==='function'){
-    drawBaurVlfScreen(g,0,0,w,h);nbTex.needsUpdate=true;return;
+    drawBaurVlfScreen(g,0,0,w,h);drawNotebookStartOverlay(g,w,h);nbTex.needsUpdate=true;return;
   }
   g.fillStyle='#eef1f4';g.fillRect(0,0,w,h);
   g.fillStyle='#2c4a6b';g.fillRect(0,0,w,50);
@@ -6445,16 +6819,19 @@ function refreshNotebookScreen(){
     lines=['Fase '+tdRun.currentPhase+' · nível '+(tdRun.levelIndex+1)+'/'+Math.max(1,cfg.levels.length),
       'Tensão: '+opFmt(tdRun.voltage,1)+' kVrms · 0,10 Hz',
       'tan δ: '+(tdRun.phase==='idle'?'—':opFmt(tdRun.tand*1000,2)+' ×10⁻³')+' · C: '+(tdRun.phase==='idle'?'—':opFmt(tdRun.cap,1)+' nF'),
-      'Estado: '+tdPhaseLabel()];
+      tdRun.phase==='running'?(tdRun.levelStage==='ramp'?'Subida: '+opFmt(tdRun.rampT,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s':
+        'Patamar: '+opFmt(Math.min(tdRun.levelT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s reais'):'Estado: '+tdPhaseLabel()];
   }else if(selectedModality==='dp'&&typeof dpRun!=='undefined'){
     lines=['Fase '+dpRun.currentPhase+' · calibração IEC 60270: '+(dpRun.calDone?dpRun.calCharge+' pC':'pendente'),
       'Tensão: '+opFmt(dpRun.voltage,1)+' kVrms · q máx.: '+(dpRun.phase==='idle'?'—':opFmt(dpRun.qMax,0)+' pC'),
-      'Pulsos PRPD: '+dpRun.points.length+' · Estado: '+dpPhaseLabel()];
+      'Pulsos PRPD: '+dpRun.points.length,
+      dpRun.phase==='running'?(dpRun.stage==='rampup'?'Subida: '+opFmt(dpRun.tSec,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s':
+        'Aquisição: '+opFmt(Math.min(dpRun.acqT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s reais'):'Estado: '+dpPhaseLabel()];
   }else if(typeof vlfRun!=='undefined'){
     var vcfg=vlfConfig();
     lines=['Conjunto L1+L2+L3 · '+vcfg.wave+' · '+opFmt(vcfg.freq,2)+' Hz',
       'Tensão: '+opFmt(vlfRun.voltage,1)+' kVrms · Corrente: '+opFmt(vlfRun.current,2)+' mA',
-      'Tempo: '+opFmt(vlfRun.tMin,1)+' min · Estado: '+vlfPhaseLabel()];
+      'Patamar: '+opFmt(Math.min(vlfRun.plateauT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s · Estado: '+vlfPhaseLabel()];
   }
   lines.forEach(function(ln,i){g.fillText(ln,18,182+i*34);});
   /* mini gráfico espelhando a modalidade */
@@ -6480,13 +6857,14 @@ function refreshNotebookScreen(){
   }else if(typeof vlfRun!=='undefined'&&vlfRun.graph.length>1){
     g.strokeStyle='#c8102e';g.lineWidth=3;g.beginPath();
     vlfRun.graph.forEach(function(p,idx){
-      var px=gx+gw*Math.min(1,p[0]/Math.max(1,vlfConfig().duration));
+      var px=gx+gw*Math.min(1,p[0]/(TRAINING_RAMP_SEC+TRAINING_HOLD_SEC+TRAINING_RAMP_SEC));
       var py=gy+gh-gh*Math.min(1,p[1]/Math.max(1,vlfConfig().voltage*1.15));
       if(idx===0)g.moveTo(px,py);else g.lineTo(px,py);
     });g.stroke();
   }
   g.fillStyle='#6b7682';g.font='italic 600 19px system-ui,sans-serif';
   g.fillText('Tela inspirada no BAUR Software — representação didática, sem manual de operação.',18,h-18);
+  drawNotebookStartOverlay(g,w,h);
   nbTex.needsUpdate=true;
 }
 function refreshEquipmentScreens(){refreshFridaDisplay();refreshNotebookScreen();}
@@ -6526,6 +6904,25 @@ function opVrBtnFactory(g,w,addHit,startY){
       y+=bh+5;
     }
   };
+}
+
+function drawRemovalVr(line,btn){
+  if(!removalState.active)return false;
+  removalAdvance();
+  line('REMOÇÃO GUIADA — ordem segura','#f2c230',22);
+  line(removalState.done?'Todas as remoções marcadas. Conclua para voltar à seleção.':
+    'Remova somente o item destacado. Troca de ensaio bloqueada até concluir.','#ffb3ab',20);
+  removalState.steps.forEach(function(st,i){
+    var mark=i<removalState.index?'✓':(i===removalState.index?'▶':'○');
+    line(mark+' '+(i+1)+'. '+st.label,
+      i<removalState.index?'#7ee2a0':(i===removalState.index?'#f2c230':'#9db0c2'),18);
+  });
+  var step=removalCurrentStep();
+  btn(removalState.done?'Remoção completa':('Remover agora: '+(step?step.label:'')),
+    function(){performRemovalStep();drawVrPanel();},!removalState.done,removalState.done,true);
+  btn('Concluir remoção e voltar à seleção',
+    function(){finishRemoval();drawVrPanel();},removalState.done,!removalState.done,true);
+  return true;
 }
 function drawStartupVrPanel(g,w,h,addHit){
   var ui=opVrBtnFactory(g,w,addHit,196);
@@ -6590,6 +6987,10 @@ function drawTdVrPanel(g,w,h,addHit){
     ui.line('Fase '+tdRun.currentPhase+' · tensão '+opFmt(tdRun.voltage,1)+' kVrms');
     ui.line('tan δ '+(tdRun.phase==='idle'?'—':opFmt(tdRun.tand*1000,2)+' ×10⁻³')+
       ' · C '+(tdRun.phase==='idle'?'—':opFmt(tdRun.cap,1)+' nF'));
+    ui.line(tdRun.phase==='running'?(tdRun.levelStage==='ramp'?
+      'Subida ao nível: '+opFmt(tdRun.rampT,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s':
+      'Patamar do nível: '+opFmt(Math.min(tdRun.levelT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s reais'):
+      'Patamar condensado: '+TRAINING_HOLD_SEC+' s reais por nível/fase','#f2c230',20);
     var gx=40,gy=ui.getY()+12,gw=w-80,gh=200;
     g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=2;g.strokeRect(gx,gy,gw,gh);
     g.fillStyle='#9db0c2';g.font='600 17px system-ui,sans-serif';g.textAlign='left';
@@ -6604,7 +7005,7 @@ function drawTdVrPanel(g,w,h,addHit){
       });g.stroke();
     });
     ui.setY(gy+gh+14);
-    ui.btn(tdCanStart()?'▶ INICIAR TANGENTE DELTA':'⛔ INICIAR — verificação pendente',
+    ui.btn(tdCanStart()?'▶ INICIAR NO NOTEBOOK — TD':'⛔ INICIAR NO NOTEBOOK — verificação pendente',
       function(){tdStart();tdVrPage='run';drawVrPanel();},tdCanStart(),false,true);
     ui.btn('Encerrar (rampa até zero)',function(){
       tdBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');drawVrPanel();
@@ -6626,7 +7027,9 @@ function drawTdVrPanel(g,w,h,addHit){
     }
   }else{
     ui.line('RELATÓRIO — DADOS SIMULADOS/DIDÁTICOS','#f2c230',22);
-    if(tdRun.report)tdRun.report.split('\n').forEach(function(ln){if(ui.getY()<h-150)ui.line(ln,'#eef4fa',18);});
+    if(drawRemovalVr(ui.line,ui.btn)){
+      if(tdRun.report)ui.line('Relatório gerado na página; remoção guiada em andamento.','#9db0c2',18);
+    }else if(tdRun.report)tdRun.report.split('\n').forEach(function(ln){if(ui.getY()<h-150)ui.line(ln,'#eef4fa',18);});
     else ui.line('Relatório após finalização segura.','#ffb3ab',20);
   }
   ui.btn('Preparar conexões',function(){vrPanelMode='connections';drawVrPanel();},false,false,false);
@@ -6671,6 +7074,9 @@ function drawDpVrPanel(g,w,h,addHit){
     ui.line('Estado: '+dpPhaseLabel(),'#f2c230',22);
     ui.line('Fase '+dpRun.currentPhase+' · tensão '+opFmt(dpRun.voltage,1)+' kVrms');
     ui.line('q máx. '+(dpRun.phase==='idle'?'—':opFmt(dpRun.qMax,0)+' pC')+' · pulsos '+dpRun.points.length);
+    ui.line(dpRun.phase==='running'&&dpRun.stage==='rampup'?
+      'Subida: '+opFmt(dpRun.tSec,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s':
+      'Aquisição: '+opFmt(Math.min(dpRun.acqT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s reais','#f2c230',20);
     var gx=40,gy=ui.getY()+12,gw=w-80,gh=210;
     g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=2;g.strokeRect(gx,gy,gw,gh);
     g.fillStyle='#9db0c2';g.font='600 17px system-ui,sans-serif';g.textAlign='left';
@@ -6680,7 +7086,7 @@ function drawDpVrPanel(g,w,h,addHit){
       g.fillStyle='rgba(255,82,82,0.85)';g.fillRect(px-2,py-2,4,4);
     });
     ui.setY(gy+gh+14);
-    ui.btn(dpCanStart()?'▶ INICIAR MEDIÇÃO DE DP':'⛔ INICIAR — verificação/calibração pendente',
+    ui.btn(dpCanStart()?'▶ INICIAR NO NOTEBOOK — DP':'⛔ INICIAR NO NOTEBOOK — verificação/calibração pendente',
       function(){dpStart();dpVrPage='run';drawVrPanel();},dpCanStart(),false,true);
     ui.btn('Encerrar (rampa até zero)',function(){
       dpBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');drawVrPanel();
@@ -6702,7 +7108,9 @@ function drawDpVrPanel(g,w,h,addHit){
     }
   }else{
     ui.line('RELATÓRIO — DADOS SIMULADOS/DIDÁTICOS','#f2c230',22);
-    if(dpRun.report)dpRun.report.split('\n').forEach(function(ln){if(ui.getY()<h-150)ui.line(ln,'#eef4fa',18);});
+    if(drawRemovalVr(ui.line,ui.btn)){
+      if(dpRun.report)ui.line('Relatório gerado na página; remoção guiada em andamento.','#9db0c2',18);
+    }else if(dpRun.report)dpRun.report.split('\n').forEach(function(ln){if(ui.getY()<h-150)ui.line(ln,'#eef4fa',18);});
     else ui.line('Relatório após finalização segura.','#ffb3ab',20);
   }
   ui.btn('Preparar conexões',function(){vrPanelMode='connections';drawVrPanel();},false,false,false);
