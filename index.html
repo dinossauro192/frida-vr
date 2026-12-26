@@ -346,7 +346,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <ol>
       <li>Abra o endereço desta página direto no navegador do Quest e toque em <b>Entrar em VR</b>.</li>
       <li><b>Alavanca esquerda</b> anda pela cena; <b>alavanca direita</b> vira em passos de 30°.</li>
-      <li>Aponte o controle e aperte o <b>gatilho</b> na tampa para abrir/fechar, ou numa parte para destacar.</li>
+      <li>Aponte o controle: o anel e a etiqueta mostram exatamente o alvo. <b>Verde</b> = selecionável; <b>laranja</b> = extremidade de cabo aguardando o terminal de destino. Aperte o <b>gatilho</b> para selecionar.</li>
       <li>Durante o ensaio, o painel de instruções fica ancorado <b>à direita do notebook</b>, junto à mesa única, sem cobrir cubículo, FRIDA TD nem cabos. <b>X/A</b> mostra/oculta o painel (se estiver longe, traz para a frente); os botões no topo do painel permitem <b>recentralizar na frente</b>, voltar <b>ao lado do PC</b>, <b>afastar</b> ou <b>ocultar</b>. <b>Y/B</b> volta ao ponto inicial. Comece pela aba <b>TREINO</b>, escolha um ensaio e depois use <b>CONEXÕES</b>.</li>
     </ol>
     <h3>Fora do VR</h3>
@@ -3032,7 +3032,7 @@ function drawTrainingVrPanel(g,w,h,addHit){
     while(g.measureText(text).width>w-92&&text.length>8)text=text.slice(0,-2);
     if(text!==label)text=text.slice(0,-1)+'…';
     g.fillText(text,w/2,y+bh/2+8);
-    if(!disabled)addHit(28,y,w-56,bh,action);
+    if(!disabled)addHit(28,y,w-56,bh,action,label);
     y+=bh+6;
   }
   g.textAlign='left';g.fillStyle='#9db0c2';g.font='500 22px system-ui,sans-serif';
@@ -3114,6 +3114,7 @@ panelFrame.position.z=-0.006; vrPanel.add(panelFrame);
 var panelMesh=new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W,PANEL_H),
   new THREE.MeshBasicMaterial({map:panelTexture,transparent:true}));
 vrPanel.add(panelMesh);
+panelMesh.userData.panelBlocker=true; panelFrame.userData.panelBlocker=true;
 /* posição do painel: 'notebook' = ancorado à direita do notebook na mesa
    única durante a modalidade; 'front' = recentralizado na frente do
    operador; 'away' = afastado para o lado leste; 'hidden' = oculto (X/A) */
@@ -3126,14 +3127,14 @@ function drawVrPanel(){
   g.fillStyle='#eef4fa'; g.font='700 38px system-ui,sans-serif'; g.textAlign='center';
   g.fillText(vrPanelMode==='startup'?'Inicialização — FRIDA TD':(vrPanelMode==='td'?'Tangente Delta — FRIDA TD':(vrPanelMode==='dp'?'Descargas Parciais — PD-TaD 80':(vrPanelMode==='vlf'?'Ensaio VLF — FRIDA TD':(vrPanelMode==='training'?'Treinamento — ensaios MT':(vrPanelMode==='connections'?'Conexões do ensaio':'Partes por equipamento'))))),w/2,54);
   g.font='500 24px system-ui,sans-serif'; g.fillStyle='#9db0c2';
-  g.fillText('Aponte com o gatilho · X/A mostra/oculta o painel',w/2,90);
+  g.fillText('Verde: alvo · Laranja: destino · X/A: painel',w/2,90);
   vrButtons.forEach(function(b){vrPanel.remove(b.mesh);});
   vrButtons=[];
-  function addHit(x,y,bw,bh,action){
+  function addHit(x,y,bw,bh,action,label){
     var mesh=new THREE.Mesh(new THREE.PlaneGeometry(PANEL_W*bw/w,PANEL_H*bh/h),
       new THREE.MeshBasicMaterial({visible:false}));
     mesh.position.set(PANEL_W*((x+bw/2)/w-0.5),PANEL_H/2-PANEL_H*(y+bh/2)/h,0.012);
-    mesh.userData.btn={action:action}; vrPanel.add(mesh);
+    mesh.userData.btn={action:action,label:label||'Botão do painel'}; vrPanel.add(mesh);
     vrButtons.push({mesh:mesh,action:action});
   }
   /* abas: um equipamento por vez, sem misturar numerações */
@@ -3144,7 +3145,7 @@ function drawVrPanel(){
     g.beginPath();g.roundRect(28,tabY,tabW,tabH,14);g.fill();
     g.fillStyle='#eef4fa';g.font='700 15px system-ui,sans-serif';g.textAlign='center';
     g.fillText('TREINO',28+tabW/2,tabY+35);
-    addHit(28,tabY,tabW,tabH,function(){vrPanelMode='training';drawVrPanel();});
+    addHit(28,tabY,tabW,tabH,function(){vrPanelMode='training';drawVrPanel();},'Aba Treino');
   })();
   PART_GROUPS.forEach(function(gr,gi){
     var x=28+(gi+1)*(tabW+6),active=(vrPanelMode==='parts'&&gi===vrGroupIndex);
@@ -3153,7 +3154,7 @@ function drawVrPanel(){
     g.fillStyle=active?'#14202e':'#eef4fa';
     g.font='700 '+(((gr.tab||gr.title).length>6)?14:17)+'px system-ui,sans-serif'; g.textAlign='center';
     g.fillText(gr.tab||gr.title,x+tabW/2,tabY+35);
-    addHit(x,tabY,tabW,tabH,(function(idx){return function(){vrGroupIndex=idx;vrPanelMode='parts';drawVrPanel();};})(gi));
+    addHit(x,tabY,tabW,tabH,(function(idx){return function(){vrGroupIndex=idx;vrPanelMode='parts';drawVrPanel();};})(gi),'Aba '+(gr.tab||gr.title));
   });
   (function(){
     var x=28+(PART_GROUPS.length+1)*(tabW+6),active=(vrPanelMode==='connections');
@@ -3166,7 +3167,7 @@ function drawVrPanel(){
         trainingMessage='Selecione primeiro um ensaio para organizar os equipamentos e liberar as conexões.';renderTrainingUi();}
       else vrPanelMode='connections';
       drawVrPanel();
-    });
+    },'Aba Conexões');
   })();
   /* posição do painel: recentralizar na frente, ancorar à direita do
      notebook, afastar para o leste ou ocultar — sem andar até o menu */
@@ -3183,7 +3184,7 @@ function drawVrPanel(){
       g.fillText(d[0],x+bw/2,164+19);
       addHit(x,164,bw,28,(function(kind){return function(){
         setPanelDock(kind);drawVrPanel();
-      };})(d[1]));
+      };})(d[1]),'Posição do painel: '+d[0]);
     });
   })();
   if(vrPanelMode==='training'){
@@ -3220,7 +3221,7 @@ function drawVrPanel(){
     while(g.measureText(text).width>w-92&&text.length>8) text=text.slice(0,-2);
     if(text!==label) text=text.slice(0,-1)+'…';
     g.fillText(text,44,y+bh-5);
-    addHit(28,y,w-56,bh,action);
+    addHit(28,y,w-56,bh,action,label);
     y+=bh+(bh<30?2:3);
   }
   if(vrGroupIndex===0) addBtn(lidTarget>0.5?'Fechar a tampa do FRIDA TD':'Abrir a tampa do FRIDA TD',toggleLid,false);
@@ -3250,20 +3251,120 @@ function drawVrPanel(){
 drawVrPanel();
 vrPanel.position.set(0.55,1.45,2.60); vrPanel.rotation.y=0.5; vrPanel.visible=false;
 
+
+/* ---------- mira VR precisa (um conjunto por controle) ----------
+   O raio termina no alvo; anel + ponto marcam o ponto exato, uma caixa
+   translúcida contorna o objeto e uma etiqueta nomeia o que está sob a
+   mira. Cores: cinza-azulado = sem alvo; verde = selecionável; laranja =
+   extremidade de cabo selecionada aguardando destino; vermelho no anel =
+   destino incompatível/ocupado. */
+var AIM_COLORS={none:0x8fa3b8,select:0x2ee6a8,pending:0xff8c1a,invalid:0xff4d4d};
+function aimClamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+function aimWrapLines(g,text,maxW,maxLines){
+  var words=String(text||'').split(/\s+/).filter(Boolean),lines=[],line='';
+  words.forEach(function(word){
+    var test=line?line+' '+word:word;
+    if(g.measureText(test).width>maxW&&line){lines.push(line);line=word;}
+    else line=test;
+  });
+  if(line)lines.push(line);
+  if(lines.length>maxLines){
+    lines=lines.slice(0,maxLines);
+    var last=lines[maxLines-1];
+    while(last.length>4&&g.measureText(last+'…').width>maxW)last=last.slice(0,-1);
+    lines[maxLines-1]=last+'…';
+  }
+  return lines;
+}
+function createAimLabel(){
+  var canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256;
+  var texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  var sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+  sprite.renderOrder=42;sprite.visible=false;scene.add(sprite);
+  return {canvas:canvas,texture:texture,sprite:sprite,key:''};
+}
+function drawAimLabel(aim,title,subtitle,color){
+  var key=title+'|'+subtitle+'|'+color;
+  if(aim.label.key===key)return;
+  aim.label.key=key;
+  var g=aim.label.canvas.getContext('2d'),w=1024,h=256;
+  var css='#'+color.toString(16).padStart(6,'0');
+  g.clearRect(0,0,w,h);
+  g.fillStyle='rgba(7,15,24,0.93)';
+  g.beginPath();g.roundRect(8,8,w-16,h-16,34);g.fill();
+  g.strokeStyle=css;g.lineWidth=8;g.stroke();
+  g.fillStyle=css;g.beginPath();g.arc(52,52,17,0,Math.PI*2);g.fill();
+  g.textAlign='center';g.textBaseline='alphabetic';
+  var titleSize=title.length<=34?52:(title.length<=54?46:42);
+  g.font='700 '+titleSize+'px system-ui,sans-serif';g.fillStyle='#f4f8fc';
+  var titleLines=aimWrapLines(g,title,w-150,2);
+  var subSize=subtitle.length<=48?39:35;
+  g.font='600 '+subSize+'px system-ui,sans-serif';
+  var subLines=aimWrapLines(g,subtitle,w-110,2);
+  var totalH=titleLines.length*(titleSize+8)+14+subLines.length*(subSize+7);
+  var y=(h-totalH)/2+titleSize;
+  g.font='700 '+titleSize+'px system-ui,sans-serif';g.fillStyle='#f4f8fc';
+  titleLines.forEach(function(ln){g.fillText(ln,w/2+18,y);y+=titleSize+8;});
+  y+=14;
+  g.font='600 '+subSize+'px system-ui,sans-serif';g.fillStyle='#cfe0ef';
+  subLines.forEach(function(ln){g.fillText(ln,w/2,y);y+=subSize+7;});
+  aim.label.texture.needsUpdate=true;
+}
+function createControllerAim(index){
+  var rayGeo=new THREE.CylinderGeometry(1,1,1,10,1,true);
+  rayGeo.rotateX(-Math.PI/2);rayGeo.translate(0,0,-0.5);
+  var ray=new THREE.Mesh(rayGeo,new THREE.MeshBasicMaterial({
+    color:AIM_COLORS.none,transparent:true,opacity:0.5}));
+  ray.renderOrder=35;ray.visible=false;ray.frustumCulled=false;
+  var markerMat=new THREE.MeshBasicMaterial({
+    color:AIM_COLORS.none,transparent:true,opacity:0.6,depthTest:false});
+  var marker=new THREE.Group();marker.renderOrder=40;marker.visible=false;
+  var dot=new THREE.Mesh(new THREE.SphereGeometry(0.34,18,12),markerMat);
+  dot.renderOrder=41;marker.add(dot);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.075,10,40),markerMat);
+  ring.renderOrder=41;marker.add(ring);
+  [[0,1.32,0],[0,-1.32,0],[1.32,0,Math.PI/2],[-1.32,0,Math.PI/2]].forEach(function(t){
+    var tick=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.46,0.05),markerMat);
+    tick.position.set(t[0],t[1],0);tick.rotation.z=t[2];tick.renderOrder=41;marker.add(tick);
+  });
+  scene.add(marker);
+  var boxFillMat=new THREE.MeshBasicMaterial({
+    color:AIM_COLORS.select,transparent:true,opacity:0.09,depthTest:false});
+  var boxEdgeMat=new THREE.LineBasicMaterial({
+    color:AIM_COLORS.select,transparent:true,opacity:0.95,depthTest:false});
+  var boxGroup=new THREE.Group();boxGroup.visible=false;boxGroup.renderOrder=38;
+  var boxFill=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),boxFillMat);
+  boxFill.renderOrder=38;boxGroup.add(boxFill);
+  var boxEdges=new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),boxEdgeMat);
+  boxEdges.renderOrder=39;boxGroup.add(boxEdges);scene.add(boxGroup);
+  return {index:index,ray:ray,marker:marker,markerMat:markerMat,
+    boxGroup:boxGroup,boxFillMat:boxFillMat,boxEdgeMat:boxEdgeMat,
+    label:createAimLabel(),lastBoxKey:'',lastBoxAt:0,boxSize:null};
+}
+function hideControllerAim(aim){
+  if(!aim)return;
+  aim.ray.visible=false;aim.marker.visible=false;
+  aim.boxGroup.visible=false;aim.label.sprite.visible=false;
+  aim.lastBoxKey='';aim.boxSize=null;
+}
+
 /* ---------- controles VR + locomoção (mesmo padrão do simulador de falhas) ---------- */
 var controllers=[];
 [0,1].forEach(function(i){
   var ctrl=renderer.xr.getController(i);
-  var ray=new THREE.Line(new THREE.BufferGeometry().setFromPoints(
-    [new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-4)]),
-    new THREE.LineBasicMaterial({color:0xf2c230,transparent:true,opacity:0.85}));
-  ctrl.add(ray); rig.add(ctrl); controllers.push(ctrl);
+  var aim=createControllerAim(i);
+  ctrl.add(aim.ray); rig.add(ctrl); controllers.push(ctrl);
+  ctrl.userData.aim=aim; ctrl.userData.aimDisconnected=false;
   ctrl.userData.prevButtons=[];
-  ctrl.addEventListener('connected',function(e){ctrl.userData.inputSource=e.data;});
-  ctrl.addEventListener('disconnected',function(){ctrl.userData.inputSource=null;});
+  ctrl.addEventListener('connected',function(e){
+    ctrl.userData.inputSource=e.data;ctrl.userData.aimDisconnected=false;});
+  ctrl.addEventListener('disconnected',function(){
+    ctrl.userData.inputSource=null;ctrl.userData.aimDisconnected=true;
+    hideControllerAim(ctrl.userData.aim);});
   ctrl.addEventListener('selectstart',function(){
     var hit=pickVr(ctrl);
-    if(!hit) return;
+    if(!hit||hit.blocker) return;
     if(hit.btn) hit.btn.action();
     else if(hit.object&&typeof handleConnectionPick==='function'&&handleConnectionPick(hit.object)){}
     else if(handleFridaPanelPick(hit.partId,false)){}
@@ -3286,16 +3387,223 @@ function handleFridaPanelPick(partId,press){
   return false;
 }
 var raycaster=new THREE.Raycaster(), tmpMat=new THREE.Matrix4();
+raycaster.far=9;
+var aimTargetCache=null,aimTargetCacheKey='';
+function aimObjectVisible(obj){
+  for(var o=obj;o;o=o.parent)if(o.visible===false)return false;
+  return true;
+}
 function pickVr(ctrl){
   tmpMat.identity().extractRotation(ctrl.matrixWorld);
   raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
   raycaster.ray.direction.set(0,0,-1).applyMatrix4(tmpMat);
-  var targets=vrButtons.map(function(b){return b.mesh;}).concat(pickables);
-  var hits=raycaster.intersectObjects(targets,false);
-  if(!hits.length) return null;
-  var o=hits[0].object;
-  if(o.userData.btn) return {btn:o.userData.btn};
-  return {partId:o.userData.partId,object:o};
+  var cacheKey=vrButtons.length+':'+(vrButtons[0]?vrButtons[0].mesh.uuid:'')+':'+pickables.length;
+  if(!aimTargetCache||aimTargetCacheKey!==cacheKey){
+    aimTargetCache=vrButtons.map(function(b){return b.mesh;})
+      .concat([panelMesh,panelFrame],pickables);
+    aimTargetCacheKey=cacheKey;
+  }
+  var hits=raycaster.intersectObjects(aimTargetCache,false);
+  for(var i=0;i<hits.length;i++){
+    var hit=hits[i],o=hit.object;
+    if(!aimObjectVisible(o))continue;
+    if(o.userData.panelBlocker)
+      return {blocker:true,object:o,point:hit.point,distance:hit.distance};
+    if(o.userData.btn)
+      return {btn:o.userData.btn,object:o,point:hit.point,distance:hit.distance};
+    return {partId:o.userData.partId,object:o,point:hit.point,distance:hit.distance};
+  }
+  return null;
+}
+function aimPendingCable(){
+  if(typeof pendingEnd==='undefined'||!pendingEnd||typeof cableById==='undefined')return null;
+  return cableById[pendingEnd.cableId]||null;
+}
+function aimTargetInfo(hit){
+  if(!hit||hit.blocker)return null;
+  var pending=aimPendingCable();
+  if(hit.btn)return {key:'panel:'+hit.object.uuid,kind:'panel',
+    title:'Painel · '+(hit.btn.label||'Botão'),
+    subtitle:pending?'Extremidade aguardando destino · gatilho para acionar':'Gatilho para acionar',
+    valid:true};
+  var o=hit.object,u=o.userData||{};
+  if(u.terminalId&&typeof TERMINALS!=='undefined'&&TERMINALS[u.terminalId]){
+    var term=TERMINALS[u.terminalId],subtitle,valid=true;
+    if(pending){
+      var occupied=typeof terminalOccupancy==='function'&&terminalOccupancy(u.terminalId)>=term.capacity;
+      var compatible=!occupied&&typeof endCanUse==='function'&&
+        endCanUse(pending,pendingEnd.endIndex,u.terminalId);
+      valid=compatible;
+      subtitle=compatible?'Destino compatível — gatilho para conectar':
+        (occupied?'Destino ocupado — escolha outro terminal':
+          'Destino não compatível com a extremidade selecionada');
+    }else if(typeof rodState!=='undefined'&&rodState.armed&&u.terminalId.indexOf('ensaio-')===0){
+      subtitle='Vara selecionada — gatilho para descarregar esta fase';
+    }else{
+      subtitle='Terminal de conexão — selecione antes uma extremidade de cabo';
+    }
+    return {key:'terminal:'+u.terminalId,kind:'terminal',
+      title:'Terminal · '+term.name,subtitle:subtitle,valid:valid};
+  }
+  if(u.connEnd&&typeof cableById!=='undefined'&&cableById[u.connEnd.cableId]){
+    var c=cableById[u.connEnd.cableId],e=c.ends[u.connEnd.endIndex];
+    var samePending=pending&&pendingEnd.cableId===c.id&&pendingEnd.endIndex===e.index;
+    return {key:'connEnd:'+c.id+':'+e.index,kind:'connEnd',
+      title:'Extremidade · '+c.name,
+      subtitle:e.label+(samePending?' — selecionada; agora aponte o terminal de destino':
+        (e.terminal?' — ligada em '+TERMINALS[e.terminal].name+'; gatilho desconecta':
+          (pending?' — gatilho troca a extremidade selecionada':' — gatilho para selecionar'))),
+      valid:true};
+  }
+  if(u.connCable&&typeof cableById!=='undefined'&&cableById[u.connCable]){
+    var cc=cableById[u.connCable];
+    return {key:'connCable:'+cc.id,kind:'connCable',title:'Cabo · '+cc.name,
+      subtitle:(pending&&pending.id===cc.id)?
+        'Extremidade selecionada — agora aponte o terminal de destino':
+        'Gatilho seleciona uma extremidade livre',valid:true};
+  }
+  var special={
+    'frida-key-power':['Botão POWER do FRIDA TD','Transferência p/ o PC: aperte após selecionar “Controle via software”'],
+    'frida-key-i':['Botão “I” do FRIDA TD','Logo abaixo do POWER — aperte em seguida para passar ao PC'],
+    'frida-key-circle':['Botão círculo do FRIDA TD','Botão inferior do painel, com LED amarelo']
+  };
+  if(u.partId&&special[u.partId])return {key:'part:'+u.partId,kind:'part',
+    title:special[u.partId][0],subtitle:special[u.partId][1],valid:true};
+  if(u.partId&&parts[u.partId]){
+    var sub='Gatilho para identificar';
+    if(u.partId==='botao')sub='Gatilho gira o menu · grip pressiona/confirma';
+    else if(u.partId==='tampa')sub='Gatilho para abrir/fechar a tampa';
+    else if(typeof CUB_DOOR_PARTS!=='undefined'&&CUB_DOOR_PARTS[u.partId])sub='Gatilho para abrir/fechar a porta';
+    else if(u.partId==='acessorio-vara')sub=(typeof rodState!=='undefined'&&rodState.armed)?
+      'Vara selecionada — toque em L1, L2 e L3 para descarregar':
+      'Vara de manobra — usada na descarga ao finalizar';
+    else if(pending)sub='Extremidade aguardando destino · gatilho para identificar';
+    return {key:'part:'+u.partId,kind:'part',title:parts[u.partId].name,
+      subtitle:sub,valid:true};
+  }
+  return {key:'object:'+o.uuid,kind:'object',title:'Objeto selecionável',
+    subtitle:'Gatilho para selecionar',valid:true};
+}
+function aimBoxRoot(hit,info){
+  var u=hit.object.userData||{};
+  if(info.kind==='panel'||u.terminalId)return hit.object;
+  if(u.connEnd)return hit.object.parent||hit.object;
+  if(u.connCable)return null; /* cabo longo: anel no ponto + etiqueta */
+  if(u.partId&&parts[u.partId]&&parts[u.partId].group)return parts[u.partId].group;
+  return hit.object;
+}
+function updateAimBox(aim,hit,info,color,now){
+  var root=aimBoxRoot(hit,info);
+  if(!root){aim.boxGroup.visible=false;aim.boxSize=null;aim.lastBoxKey='';return;}
+  if(aim.lastBoxKey!==info.key||now-aim.lastBoxAt>180){
+    aim.lastBoxKey=info.key;aim.lastBoxAt=now;
+    var box=new THREE.Box3().setFromObject(root);
+    if(box.isEmpty()){aim.boxGroup.visible=false;aim.boxSize=null;return;}
+    var size=box.getSize(new THREE.Vector3());
+    var center=box.getCenter(new THREE.Vector3());
+    var maxDim=Math.max(size.x,size.y,size.z);
+    if(maxDim>1.18||size.length()>1.5){
+      aim.boxGroup.visible=false;aim.boxSize=null;return;
+    }
+    var pad=0.014+Math.min(0.02,hit.distance*0.004);
+    aim.boxGroup.position.copy(center);
+    aim.boxGroup.scale.set(Math.max(size.x,0.025)+pad*2,
+      Math.max(size.y,0.025)+pad*2,Math.max(size.z,0.025)+pad*2);
+    aim.boxSize=size;
+  }
+  if(aim.boxSize){
+    aim.boxGroup.visible=true;
+    aim.boxFillMat.color.set(color);aim.boxEdgeMat.color.set(color);
+    aim.boxFillMat.opacity=0.085+0.025*Math.sin(elapsed*6+aim.index*1.7);
+  }
+}
+var aimTmpHead=new THREE.Vector3(),aimTmpRight=new THREE.Vector3(),
+    aimTmpUp=new THREE.Vector3(),aimTmpQuat=new THREE.Quaternion();
+function updateControllerAim(ctrl,index,now){
+  var aim=ctrl.userData.aim;
+  if(!aim)return null;
+  if(!renderer.xr.isPresenting||ctrl.userData.aimDisconnected){
+    hideControllerAim(aim);return null;
+  }
+  var hit=pickVr(ctrl),info=aimTargetInfo(hit),pending=aimPendingCable();
+  var origin=raycaster.ray.origin.clone(),dir=raycaster.ray.direction.clone();
+  var dist=hit?hit.distance:2.4;
+  var end=hit?hit.point.clone().addScaledVector(dir,-0.008)
+             :origin.clone().addScaledVector(dir,dist);
+  var state=pending?'pending':(!info?'none':'select');
+  var rayColor=AIM_COLORS[state];
+  var markerColor=(info&&info.valid===false)?AIM_COLORS.invalid:
+    ((pending&&info&&info.kind==='terminal')?AIM_COLORS.select:rayColor);
+  aim.ray.visible=true;
+  aim.ray.material.color.set(rayColor);
+  aim.ray.material.opacity=info?0.95:0.45;
+  var rayRadius=aimClamp(dist*0.0017,0.0013,0.0045);
+  aim.ray.scale.set(rayRadius,rayRadius,Math.max(0.05,dist-0.012));
+  camera.getWorldPosition(aimTmpHead);
+  aim.marker.visible=true;
+  aim.marker.position.copy(end);
+  aim.marker.lookAt(aimTmpHead);
+  var ringR=aimClamp(dist*0.023,0.018,0.078)*(info?1:0.55)*
+    (1+0.07*Math.sin(elapsed*6+index*1.7));
+  aim.marker.scale.set(ringR,ringR,ringR);
+  aim.markerMat.color.set(markerColor);
+  aim.markerMat.opacity=info?0.98:0.55;
+  aimTmpRight.setFromMatrixColumn(camera.matrixWorld,0).normalize();
+  aimTmpUp.setFromMatrixColumn(camera.matrixWorld,1).normalize();
+  if(info){
+    updateAimBox(aim,hit,info,markerColor,now);
+    drawAimLabel(aim,info.title,info.subtitle,markerColor);
+    var labelW=info.kind==='panel'?aimClamp(0.34+dist*0.10,0.38,0.58)
+                                  :aimClamp(dist*0.42,0.36,0.95);
+    var labelH=labelW*0.25;
+    aim.label.sprite.scale.set(labelW,labelH,1);
+    var labelPos;
+    if(info.kind==='panel'){
+      /* etiqueta ao lado do painel, sem cobrir o texto dos botões */
+      var local=vrPanel.worldToLocal(hit.point.clone());
+      var side=local.x>=0?1:-1;
+      var panelRight=new THREE.Vector3(1,0,0)
+        .applyQuaternion(vrPanel.getWorldQuaternion(aimTmpQuat));
+      labelPos=hit.point.clone()
+        .addScaledVector(panelRight,side*(PANEL_W/2-Math.abs(local.x)+labelW/2+0.04))
+        .addScaledVector(aimTmpUp,0.02+index*labelH*0.55).addScaledVector(dir,-0.02);
+    }else{
+      labelPos=end.clone()
+        .addScaledVector(aimTmpUp,labelH*0.72+0.035+dist*0.012)
+        .addScaledVector(aimTmpRight,(index?0.035:-0.035)*Math.min(1,dist))
+        .addScaledVector(dir,-0.02);
+    }
+    aim.label.sprite.position.copy(labelPos);
+    aim.label.sprite.visible=true;
+  }else{
+    aim.boxGroup.visible=false;aim.boxSize=null;aim.lastBoxKey='';
+    if(pending&&!(hit&&hit.blocker)){
+      drawAimLabel(aim,'Escolha o terminal de destino',
+        pending.name+' — '+pending.ends[pendingEnd.endIndex].label,AIM_COLORS.pending);
+      var pw=aimClamp(dist*0.42,0.36,0.95),ph=pw*0.25;
+      aim.label.sprite.scale.set(pw,ph,1);
+      aim.label.sprite.position.copy(end.clone()
+        .addScaledVector(aimTmpUp,ph*0.72+0.05).addScaledVector(dir,-0.02));
+      aim.label.sprite.visible=true;
+    }else{
+      aim.label.sprite.visible=false;
+    }
+  }
+  return {hit:hit,info:info};
+}
+function updateVrAim(){
+  if(!renderer.xr.isPresenting){
+    controllers.forEach(function(ctrl){hideControllerAim(ctrl.userData.aim);});
+    if(typeof setHover==='function')setHover(null);
+    return;
+  }
+  var ensaioFound=null,now=performance.now();
+  controllers.forEach(function(ctrl,i){
+    var r=updateControllerAim(ctrl,i,now);
+    if(!ensaioFound&&r&&r.hit&&r.hit.partId&&r.hit.partId.indexOf('cub-ensaio-')===0)
+      ensaioFound=r.hit.partId;
+  });
+  if(typeof setHover==='function')setHover(ensaioFound);
 }
 var SPAWN={x:0.55,z:3.35,rot:0};
 var snapReady=true;
@@ -4442,7 +4750,7 @@ function drawConnectionVrPanel(g,w,h,addHit){
     while(g.measureText(text).width>w-92&&text.length>8)text=text.slice(0,-2);
     if(text!==label)text=text.slice(0,-1)+'…';
     g.fillText(text,44,y+btnH-11);
-    if(!disabled)addHit(28,y,w-56,btnH,action);
+    if(!disabled)addHit(28,y,w-56,btnH,action,label);
     y+=btnH+3;
   }
   ['vlf','td','dp'].forEach(function(m){
@@ -4867,7 +5175,7 @@ function drawVlfVrPanel(g,w,h,addHit){
     while(g.measureText(text).width>w-92&&text.length>8)text=text.slice(0,-2);
     if(text!==label)text=text.slice(0,-1)+'…';
     g.fillText(text,w/2,y+bh/2+7);
-    if(!disabled)addHit(28,y,w-56,bh,action);
+    if(!disabled)addHit(28,y,w-56,bh,action,label);
     y+=bh+5;
   }
   function line(txt,color,size){
@@ -4881,7 +5189,7 @@ function drawVlfVrPanel(g,w,h,addHit){
     g.beginPath();g.roundRect(x,y,bw,42,11);g.fill();
     g.fillStyle=vlfVrPage===pg?'#14202e':'#eef4fa';g.font='700 17px system-ui,sans-serif';g.textAlign='center';
     g.fillText({verify:'VERIFICAR',config:'CONFIG',run:'EXECUTAR',report:'RELATÓRIO'}[pg],x+bw/2,y+28);
-    addHit(x,y,bw,42,(function(p){return function(){vlfVrPage=p;drawVrPanel();};})(pg));
+    addHit(x,y,bw,42,(function(p){return function(){vlfVrPage=p;drawVrPanel();};})(pg),'Página '+({verify:'VERIFICAR',config:'CONFIG',run:'EXECUTAR',report:'RELATÓRIO'}[pg]));
   });
   y+=52;
   if(vlfVrPage==='verify'){
@@ -6001,7 +6309,7 @@ function opVrChrome(g,w,h,addHit,page,setPage){
     g.beginPath();g.roundRect(x,y,bw,42,11);g.fill();
     g.fillStyle=page===pg?'#14202e':'#eef4fa';g.font='700 17px system-ui,sans-serif';g.textAlign='center';
     g.fillText({verify:'VERIFICAR',config:'CONFIG',run:'EXECUTAR',report:'RELATÓRIO'}[pg],x+bw/2,y+28);
-    addHit(x,y,bw,42,(function(p){return function(){setPage(p);drawVrPanel();};})(pg));
+    addHit(x,y,bw,42,(function(p){return function(){setPage(p);drawVrPanel();};})(pg),'Página '+({verify:'VERIFICAR',config:'CONFIG',run:'EXECUTAR',report:'RELATÓRIO'}[pg]));
   });
   return y+52;
 }
@@ -6023,7 +6331,7 @@ function opVrBtnFactory(g,w,addHit,startY){
       while(g.measureText(text).width>w-92&&text.length>8)text=text.slice(0,-2);
       if(text!==label)text=text.slice(0,-1)+'…';
       g.fillText(text,w/2,y+bh/2+7);
-      if(!disabled)addHit(28,y,w-56,bh,action);
+      if(!disabled)addHit(28,y,w-56,bh,action,label);
       y+=bh+5;
     }
   };
@@ -6276,26 +6584,6 @@ stage.addEventListener('pointermove',function(e){
   setHover(hits.length?hits[0].object.userData.partId:null);
 });
 stage.addEventListener('pointerleave',function(){setHover(null);});
-function updateVrHover(){
-  if(!renderer.xr.isPresenting){return;}
-  var found=null;
-  controllers.forEach(function(ctrl){
-    if(found) return;
-    tmpMat.identity().extractRotation(ctrl.matrixWorld);
-    raycaster.ray.origin.setFromMatrixPosition(ctrl.matrixWorld);
-    raycaster.ray.direction.set(0,0,-1).applyMatrix4(tmpMat);
-    var chits=typeof connHoverMeshes!=='undefined'?raycaster.intersectObjects(connHoverMeshes,false):[];
-    if(chits.length){
-      var co=chits[0].object;
-      if(co.userData.terminalId)chipSel.textContent='Terminal: '+TERMINALS[co.userData.terminalId].name;
-      else if(co.userData.connEnd)chipSel.textContent='Cabo: '+cableById[co.userData.connEnd.cableId].name;
-      else if(co.userData.connCable)chipSel.textContent='Cabo: '+cableById[co.userData.connCable].name;
-    }
-    var hits=raycaster.intersectObjects(ensaioHoverMeshes,false);
-    if(hits.length) found=hits[0].object.userData.partId;
-  });
-  setHover(found);
-}
 
 /* ---------- loop ---------- */
 function resize(){
@@ -6331,12 +6619,15 @@ renderer.setAnimationLoop(function(){
   if(highlight.visible){
     var s=1+0.18*Math.sin(elapsed*5);
     highlight.scale.set(s,s,s);
-    if(hoverRing.visible){hoverRing.scale.set(s,s,s);hoverRing.lookAt(camera.position);}
+  }
+  if(hoverRing.visible){
+    var hs=1+0.18*Math.sin(elapsed*5);
+    hoverRing.scale.set(hs,hs,hs);hoverRing.lookAt(camera.position);
   }
   ledG2.material.emissiveIntensity=(typeof bootState!=='undefined'&&bootState&&bootState.power)?(0.9+0.5*Math.sin(elapsed*2.4)):0.05;
   updatePanelDock(dt);
+  updateVrAim();
   if(renderer.xr.isPresenting){
-    updateVrHover();
     updateVrLocomotion(dt);
   }else{
     var strafe=(moveKeys.d||moveKeys.arrowright?1:0)-(moveKeys.a||moveKeys.arrowleft?1:0);
