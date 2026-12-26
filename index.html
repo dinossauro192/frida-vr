@@ -811,11 +811,15 @@ var disp=new THREE.Mesh(new THREE.PlaneGeometry(0.095,0.06),
   new THREE.MeshBasicMaterial({map:dispTex}));
 disp.rotation.x=-Math.PI/2; disp.position.set(0,0.019,-0.045); displayG.add(disp);
 
-/* botão giratório */
-var knobG=new THREE.Group(); panelG.add(knobG);
-var knob=cyl(0.033,0.036,0.026,M.black,0,0.02,0.052,knobG,36);
-cyl(0.03,0.03,0.006,M.white,0,0.035,0.052,knobG,36);
-box(0.005,0.004,0.02,M.red,0,0.039,0.037,knobG);
+/* botão giratório: o grupo fica CENTRADO no eixo do botão (0, 0, 0.052)
+   e os meshes são locais a esse centro. Assim, knobG.rotation.y gira o
+   botão no próprio eixo, perpendicular ao painel, sem deslocar o centro
+   nem invadir a área do display (que fica em z=-0.045). */
+var knobG=new THREE.Group(); knobG.position.set(0,0,0.052); panelG.add(knobG);
+var knob=cyl(0.033,0.036,0.026,M.black,0,0.02,0,knobG,36);
+cyl(0.03,0.03,0.006,M.white,0,0.035,0,knobG,36);
+/* marcador radial vermelho na tampa: torna o giro visível */
+box(0.006,0.004,0.02,M.red,0,0.039,-0.015,knobG);
 
 /* três botões à esquerda do display, como na foto do painel real:
    POWER (símbolo liga/desliga) em cima, "I" no meio e círculo embaixo
