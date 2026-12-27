@@ -101,7 +101,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
       <button class="primaryBtn" id="startTrainingBtn" type="button">INICIAR TREINAMENTO</button>
       <div class="modalityGrid hiddenFlow" id="modalitySelect" role="group" aria-label="Selecionar um ensaio">
         <button type="button" data-select-modality="vlf"><b>ENSAIO VLF</b><small>FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; jumpers L1+L2+L3, blindagens aterradas e uma saída AT. PD-TaD 80 na bancada; notebook e Power Box sobre uma única mesa de apoio ao lado do FRIDA TD; cali na posição inicial.</small></button>
-        <button type="button" data-select-modality="td"><b>ENSAIO TANGENTE DELTA</b><small>FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; PD-TaD 80 na bancada recuada.</small></button>
+        <button type="button" data-select-modality="td"><b>ENSAIO TANGENTE DELTA</b><small>Sem PD-TaD: FRIDA TD no chão, Power Box e notebook ao lado; uma fase por vez, outras duas com jumper ligadas ao terra.</small></button>
         <button type="button" data-select-modality="dp"><b>ENSAIO DE DESCARGAS PARCIAIS</b><small>FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele; PD-TaD e cali na bancada recuada.</small></button>
       </div>
       <div class="hiddenFlow" id="modalitySummary">
@@ -231,7 +231,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     </div>
     <div class="vlfBox hiddenFlow" id="tdPanel" aria-label="Módulo operacional de Tangente Delta com FRIDA TD">
       <h3>Módulo operacional Tangente Delta — BAUR FRIDA TD</h3>
-      <p class="muted">O <b>FRIDA TD</b> fica no chão próximo ao cubículo e o <b>PD-TaD 80</b> na bancada. Mede-se <b>uma fase por vez</b>: a fase selecionada recebe a AT e as outras duas ficam aterradas. Jumpers L1+L2+L3 <b>não</b> são usados nesta configuração e o calibrador cali também não. A sequência de inicialização e a comunicação com o BAUR Software precisam estar completas.</p>
+      <p class="muted">Parecido com o VLF e <b>sem PD-TaD</b> (ele fica na bancada, sem cabos nesta modalidade): <b>FRIDA TD</b> no chão, Power Box e notebook/software ao lado. Mede-se <b>uma fase por vez</b>: AT somente na fase em ensaio; as <b>outras duas fases são interligadas por jumper</b> e esse conjunto é ligado à <b>barra TERRA</b>. Ao trocar de fase, <b>descarregue antes os cabos com a vara aterrada</b> — sem descarga, a troca fica bloqueada. Calibrador cali também não é usado.</p>
       <h4>VERIFICAÇÃO DO CIRCUITO — TANGENTE DELTA</h4>
       <div id="tdVerifyList" class="vlfCheck"></div>
       <h4>Intertravamentos de segurança (confirmar um a um)</h4>
@@ -283,6 +283,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
           </div>
         </div>
         <div class="flowActions">
+          <button type="button" id="tdNextPhaseBtn" class="hiddenFlow">Trocar para a próxima fase (após descarga)</button>
           <button type="button" id="tdSafeBtn" disabled>Confirmar condição segura</button>
           <button type="button" id="tdEarthBtn" disabled>Aplicar aterramento de segurança</button>
         </div>
@@ -387,7 +388,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <h3>O equipamento</h3>
     <p>O <b>BAUR FRIDA TD</b> é o equipamento portátil de ensaio VLF e diagnóstico para cabos de média tensão: maleta de alumínio de aproximadamente 438 × 456 × 220 mm e 22 kg, tensão de ensaio de até 24 kV<sub>rms</sub> / 34 kV de pico em VLF truesinus® e medição integrada de fator de dissipação (tan δ) até 20 kV. Com o PD-TaD 80, é a fonte de tensão para a medição de descargas parciais.</p>
     <p>O <b>PD-TaD 80</b> mede e localiza descargas parciais durante o ensaio VLF do FRIDA TD (Full MWT): tensão de entrada de até 57 kV<sub>rms</sub> / 80 kV de pico, capacitor de acoplamento de 8 nF, sensibilidade ≤ 1 pC, faixa de 1 pC a 100 nC, localização de 10 a 12.800 m, calibração conforme a IEC 60270 e proteção IP54. Mede 410 × 593 × 369 mm (798 mm de altura com o filtro HF) e pesa ~21 kg (21,5 kg com o filtro). Na cena ele está sem o filtro HF, na altura de 593 mm, na configuração ao sair da maleta: flange amarela larga com dois terminais prateados no topo, ponte vermelha entre eles e cabo vermelho descendo até o borne de terra frontal.</p>
-    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, e conjunto de cabos de conexão solto sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com buchas de passagem, terminais olhal desconectados, muflas, malhas de blindagem ligadas à barra TERRA e pontos de ensaio nos olhais, identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Módulos operacionais didáticos com um único FRIDA TD: inicialização/comunicação obrigatória; VLF trifásico interligado; Tangente Delta fase a fase com as outras fases aterradas, gráfico tan δ × tensão e comparação; DP com FRIDA TD como fonte, PD-TaD 80 medindo, calibração IEC 60270 com cali (só no DP), PRPD e relatórios simulados. A tela do notebook é representação didática do BAUR Software. Parâmetros são editáveis e devem vir do procedimento aprovado.</p>
+    <p>Escopo do datasheet: <b>mala 1</b> (800 × 581 × 482 mm) com acoplamento AT, unidade de medição integrada, filtro HF, cantoneiras de fixação e Power Box; <b>mala 2</b> de acessórios (627 × 497 × 303 mm) com calibrador DP cali — o aparelho verde-limão sobre a bolsa, na bancada perto do PD-TaD 80, com os cabos vermelho e preto de 1,5 m soltos ao lado, e conjunto de cabos de conexão solto sobre a bancada; laptop Windows com o Software 4 BAUR. As duas malas estão no chão, ao lado da bancada.</p><p>A cena é uma <b>sala de subestação industrial</b>: fileira de cubículos Metal-Clad de 13,8 kV encostada na parede, corredor de circulação demarcado em amarelo e área de montagem do ensaio com a bancada dos equipamentos BAUR. O cubículo interativo, no centro da fileira, está em tamanho real: barramentos L1/L2/L3 independentes, disjuntor tripolar a vácuo extraível (DESCONECTADO / TESTE / SERVIÇO, com obturadores), compartimento de cabos com buchas de passagem, terminais olhal desconectados, muflas, malhas de blindagem ligadas à barra TERRA e pontos de ensaio nos olhais, identificados por fase, e compartimento de baixa tensão com relé, sinaleiros e comandos. Abra cada porta individualmente.</p><p class="muted">Módulos operacionais didáticos com um único FRIDA TD: inicialização/comunicação obrigatória; VLF trifásico interligado; Tangente Delta sem PD-TaD, uma fase por vez com as outras duas interligadas por jumper ao terra, descarga com a vara a cada troca de fase, gráfico tan δ × tensão e comparação; DP com FRIDA TD como fonte, PD-TaD 80 medindo, calibração IEC 60270 com cali (só no DP), PRPD e relatórios simulados. A tela do notebook é representação didática do BAUR Software. Parâmetros são editáveis e devem vir do procedimento aprovado.</p>
   </section>
 </main>
 <footer>Modelo didático construído a partir de fotos do equipamento. Posições e nomes dos pontos de ligação devem ser conferidos no equipamento real e no manual antes de qualquer uso em campo.</footer>
@@ -2675,9 +2676,9 @@ var MODALITY_INFO={
   vlf:{name:'ENSAIO VLF',layout:'FRIDA TD no chão ao lado do cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada e cali na posição inicial. Cali não é usado no VLF.',
     steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Identificar o cabo XLPE 13,8 kV e confirmar blindagem individual das fases.','Instalar os jumpers de AT L1–L2 e L2–L3 entre os terminais olhal (nunca pela blindagem).','Confirmar blindagens L1/L2/L3 aterradas individualmente na barra TERRA.','Conectar rede, alimentação, USB FRIDA TD↔notebook, terra de proteção da carcaça do FRIDA TD e o jacaré AT num terminal do conjunto interligado.','Completar VERIFICAÇÃO DO CIRCUITO VLF, intertravamentos e configuração do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Iniciar pelo botão na tela do notebook; aguardar o patamar condensado de 10 s em tempo real (subida/redução curtas). Ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório didático.','Remoção guiada na ordem segura (AT, jumpers, terras, USB e alimentação); só então voltar à seleção para outro ensaio.'],
     cables:['at','jumper-l12','jumper-l23','earth-frida','rod-earth','mains','pb-frida','usb']},
-  td:{name:'ENSAIO TANGENTE DELTA',layout:'FRIDA TD no chão próximo ao cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 sobre a bancada recuada e cali na posição inicial. Cali não é usado no Tangente Delta.',
-    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Selecionar uma fase por vez; ligar a AT somente nela e aterrar as outras duas fases.','Não usar jumpers L1+L2+L3 nem o calibrador cali nesta configuração.','Conectar alimentação, terras, VSE, Ethernet e USB.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Iniciar pelo botão na tela do notebook; 10 s reais de patamar por nível/fase, registrar tan δ/capacitância e comparar fases. Ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.','Remoção guiada na ordem segura (AT, terras, USB e alimentação); só então voltar à seleção para outro ensaio.'],
-    cables:['at','pd-hv','earth-frida','earth-pd','earth-phase-1','earth-phase-2','screen','rod-earth','mains','pb-frida','ethernet','vse','usb']},
+  td:{name:'ENSAIO TANGENTE DELTA',layout:'Sem PD-TaD nesta modalidade (fica na bancada, sem cabos): FRIDA TD no chão próximo ao cubículo, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; cali na posição inicial e fora do circuito.',
+    steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software (USB).','Montar uma fase por vez: AT somente na fase em ensaio.','Interligar as outras duas fases com o jumper correspondente e ligar esse conjunto à barra TERRA.','Conectar rede/Power Box, terra de proteção do FRIDA TD, USB e o cabo VERDE da vara à barra TERRA. PD-TaD e cali fora do circuito.','Verificar o circuito, intertravamentos e níveis do procedimento aprovado.','Iniciar pelo botão na tela do notebook; 10 s reais de patamar por nível.','Ao terminar a fase: rampa até zero e descarregar L1, L2 e L3 com a vara aterrada ANTES de trocar de fase — sem descarga, não reconfigurar.','Reconfigurar AT/jumper/terra para a próxima fase e repetir até L1, L2 e L3; comparar no gráfico tan δ × tensão.','Descarga final com a vara, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.','Remoção guiada na ordem segura (AT, jumper, terras, USB e alimentação); só então voltar à seleção para outro ensaio.'],
+    cables:['at','jumper-l12','jumper-l23','jumper-l13','earth-phase-1','earth-frida','rod-earth','mains','pb-frida','usb']},
   dp:{name:'ENSAIO DE DESCARGAS PARCIAIS',layout:'FRIDA TD no chão ao lado do cubículo como fonte de tensão, fora da trajetória das portas; notebook e Power Box sobre uma única mesa de apoio ao lado dele, com a frente livre para os cabos; PD-TaD 80 na bancada recuada medindo DP, com cali disponível somente nesta modalidade.',
     steps:['Completar a sequência de inicialização e a comunicação FRIDA TD ↔ BAUR Software.','Conectar Power Box, Ethernet, PoE, FRIDA TD PD Detector e aterramentos.','Ligar a AT do FRIDA TD ao PD-TaD e o PD-TaD à fase selecionada.','Conectar o cali e executar a calibração IEC 60270 antes da medição.','Verificar estados dos equipamentos, circuito e intertravamentos.','Conectar o cabo VERDE da vara de manobra entre a vara e a barra TERRA.','Iniciar pelo botão na tela do notebook; aguardar 10 s reais de aquisição com PRPD didático. Ao finalizar, rampa até zero, descarregar L1, L2 e L3 com a vara aterrada, confirmar condição segura, aplicar o aterramento de segurança e ler o relatório.','Remoção guiada na ordem segura (AT, cali, terras, USB e alimentação); só então voltar à seleção para outro ensaio.'],
     cables:['at','pd-hv','earth-frida','earth-pd','screen','rod-earth','mains','pb-frida','pb-nb','ethernet','poe','pd-link','vse','cali-red','cali-black','usb']}
@@ -4165,10 +4166,13 @@ var CABLES=[
  {id:'jumper-l23',name:'JUMPER L2–L3 (isolado p/ AT)',color:0xf2c230,radius:0.008,
   ends:[{label:'terminal L2',home:new THREE.Vector3(2.42,0.455,1.42)},{label:'terminal L3',home:new THREE.Vector3(2.58,0.455,1.42)}],
   pairs:[['ensaio-l2','ensaio-l3']]},
- {id:'earth-phase-1',name:'Aterramento de fase não medida A (verde/amarelo)',color:0x1c8a4d,radius:0.005,
-  ends:[{label:'ponta fase',home:new THREE.Vector3(3.86,0.03,0.42)},{label:'ponta barra TERRA',home:new THREE.Vector3(4.00,0.03,0.42)}],
+ {id:'jumper-l13',name:'JUMPER L1–L3 (isolado p/ AT)',color:0x7b4bb7,radius:0.008,
+  ends:[{label:'terminal L1',home:new THREE.Vector3(2.42,0.455,1.54)},{label:'terminal L3',home:new THREE.Vector3(2.58,0.455,1.54)}],
+  pairs:[['ensaio-l1','ensaio-l3']]},
+ {id:'earth-phase-1',name:'Aterramento do conjunto das fases não ensaiadas (verde/amarelo)',color:0x1c8a4d,radius:0.005,
+  ends:[{label:'ponta conjunto (fase não ensaiada)',home:new THREE.Vector3(3.86,0.03,0.42)},{label:'ponta barra TERRA',home:new THREE.Vector3(4.00,0.03,0.42)}],
   pairs:pairsWith(ENSAIOS,['cub-terra'])},
- {id:'earth-phase-2',name:'Aterramento de fase não medida B (verde/amarelo)',color:0x2e9e5b,radius:0.005,
+ {id:'earth-phase-2',name:'Aterramento auxiliar de fase (verde/amarelo)',color:0x2e9e5b,radius:0.005,
   ends:[{label:'ponta fase',home:new THREE.Vector3(3.86,0.03,0.50)},{label:'ponta barra TERRA',home:new THREE.Vector3(4.00,0.03,0.50)}],
   pairs:pairsWith(ENSAIOS,['cub-terra'])},
  {id:'usb',name:'Cabo USB FRIDA TD ↔ notebook (software)',color:0x2456a6,radius:0.0038,
@@ -4396,9 +4400,11 @@ function selectCableEnd(cableId,endIndex){
     drawVrPanel();return;
   }
   if(typeof anyTestRunning==='function'&&anyTestRunning()&&!(cableId==='rod-earth'&&typeof rodInDischarge==='function'&&rodInDischarge())){
-    setConnMessage(cableId==='rod-earth'?
+    setConnMessage(selectedModality==='td'&&typeof tdRun!=='undefined'&&tdRun.phase==='discharge'?
+      '⛔ Troca de fase bloqueada: descarregue primeiro L1, L2 e L3 com a vara de manobra aterrada. Só depois da descarga reconfigurar AT, jumper e terra para a próxima fase — para não sofrer descarga.':
+      (cableId==='rod-earth'?
       '⛔ Cabo da vara bloqueado com AT aplicada: ele deve estar ligado à barra TERRA antes do ensaio; na finalização (descarga) ele pode ser conectado.':
-      'AT aplicada/calibração em andamento (simulação): não manipule cabos. Encerre com rampa ou parada de emergência.',false);
+      'AT aplicada/calibração em andamento (simulação): não manipule cabos. Encerre com rampa ou parada de emergência.'),false);
     beep(false);return;}
   if(trainingState!=='modality'){
     setConnMessage('Primeiro inicie o treinamento e selecione um ensaio. As conexões são liberadas depois da organização dos equipamentos.',false);
@@ -4451,14 +4457,15 @@ function tryConnectTerminal(terminalId){
     refuse('o calibrador cali só é usado no ensaio de descargas parciais.');return;
   }
   if(selectedModality==='td'&&typeof tdConfig==='function'){
-    var tdCfg=tdConfig();
-    if(c.id.indexOf('jumper-')===0){refuse('jumpers L1+L2+L3 são da configuração VLF trifásica; no Tangente Delta mede-se uma fase por vez, com as outras aterradas.');return;}
-    if(c.id==='at'&&terminalId.indexOf('ensaio-')===0&&terminalId!==tdPhaseTerminal(tdCfg.phase)){
-      refuse('no Tangente Delta a AT vai somente na fase selecionada ('+tdCfg.phase+'); as outras fases ficam aterradas.');return;}
-    if(c.id==='pd-hv'&&terminalId.indexOf('ensaio-')===0&&terminalId!==tdPhaseTerminal(tdCfg.phase)){
-      refuse('no Tangente Delta o PD-TaD só pode ligar na fase selecionada ('+tdCfg.phase+').');return;}
-    if(c.id.indexOf('earth-phase-')===0&&terminalId===tdPhaseTerminal(tdCfg.phase)){
-      refuse('a fase em medição ('+tdCfg.phase+') não recebe o aterramento de fase não medida; aterre as outras duas.');return;}
+    var tdCfg=tdConfig(),tdOthers=tdOtherPhases(tdCfg.phase);
+    if(['pd-hv','earth-pd','screen','vse','pd-link','poe','ethernet','earth-phase-2'].indexOf(c.id)>=0){
+      refuse('no Tangente Delta não se usa o PD-TaD: é FRIDA TD + Power Box + notebook/software, parecido com o VLF. Esse cabo fica fora do circuito.');return;}
+    if(c.id.indexOf('jumper-')===0&&c.id!==tdJumperIdForPhase(tdCfg.phase)){
+      refuse('com a fase '+tdCfg.phase+' em ensaio, o jumper interliga somente as outras duas ('+tdOthers.join('–')+'): use o '+cableById[tdJumperIdForPhase(tdCfg.phase)].name+'. Não interligue a fase em ensaio.');return;}
+    if(c.id==='at'&&terminalId!==tdPhaseTerminal(tdCfg.phase)){
+      refuse('no Tangente Delta a AT vai direto e somente na fase em ensaio ('+tdCfg.phase+'), sem PD-TaD; as outras duas ('+tdOthers.join(' e ')+') ficam interligadas por jumper ao terra.');return;}
+    if(c.id==='earth-phase-1'&&terminalId===tdPhaseTerminal(tdCfg.phase)){
+      refuse('a fase em ensaio ('+tdCfg.phase+') não recebe o aterramento do conjunto; ligue à barra TERRA uma das fases não ensaiadas ('+tdOthers.join(' ou ')+'), já interligadas pelo jumper.');return;}
   }
   if(selectedModality==='dp'&&typeof dpConfig==='function'){
     var dpCfg=dpConfig();
@@ -4646,6 +4653,10 @@ function applyRodToPhase(phase){
   var missing=rodMissingPhases();
   if(missing.length){
     setConnMessage('⚡ Fase '+phase+' descarregada com a vara. Falta descarregar: '+missing.join(', ')+'. Toque no próximo terminal olhal.',true);
+  }else if(a.mod==='td'&&typeof tdAfterDischarge==='function'){
+    rodState.armed=false;
+    tdAfterDischarge();
+    refreshRodUi();updateConnectionUi();return;
   }else{
     rodState.armed=false;
     a.run.phase='safe';
@@ -4761,12 +4772,11 @@ var READINESS={
   td:{name:'Tan Delta',items:[
     ['Rede ligada na Power Box 1',function(){return connDone('mains');}],
     ['Power Box 5 alimentando o FRIDA TD',function(){return connDone('pb-frida');}],
-    ['Aterramento do FRIDA TD na barra TERRA',function(){return connDone('earth-frida');}],
-    ['AT somente na fase selecionada',function(){return typeof tdAtToSelected==='function'&&tdAtToSelected();}],
-    ['Duas fases não medidas aterradas',function(){return typeof tdOtherPhases==='function'&&tdOtherPhases(tdConfig().phase).every(tdPhaseEarthed);}],
-    ['Jumpers e cali fora do circuito TD',function(){return typeof tdJumpersOff==='function'&&tdJumpersOff()&&tdCaliOff();}],
-    ['Cabo VSE FRIDA TD ↔ PD-TaD',function(){return connDone('vse');}],
-    ['Ethernet notebook ↔ Power Box 3',function(){return connDone('ethernet');}],
+    ['Terra de proteção do FRIDA TD na barra TERRA',function(){return connDone('earth-frida');}],
+    ['AT direta somente na fase em ensaio',function(){return typeof tdAtToSelected==='function'&&tdAtToSelected();}],
+    ['Jumper interligando as duas fases não ensaiadas',function(){return typeof tdJumperInstalled==='function'&&tdJumperInstalled();}],
+    ['Conjunto das fases não ensaiadas ligado à barra TERRA',function(){return typeof tdEarthSetInstalled==='function'&&tdEarthSetInstalled();}],
+    ['PD-TaD e cali fora do circuito (sem cabos)',function(){return typeof tdPdOff==='function'&&tdPdOff()&&tdCaliOff();}],
     ['USB FRIDA TD ↔ notebook (software)',function(){return connDone('usb');}],
     ['Cabo VERDE da vara ligado entre a vara e a barra TERRA',function(){return connDone('rod-earth');}]
   ]},
@@ -5002,11 +5012,12 @@ function startRemoval(mod){
     ['pd-hv','AT — desconectar o cabo AT do PD-TaD 80 da fase'],
     ['jumper-l12','Jumpers — retirar o JUMPER L1–L2'],
     ['jumper-l23','Jumpers — retirar o JUMPER L2–L3'],
+    ['jumper-l13','Jumpers — retirar o JUMPER L1–L3'],
     ['cali-red','Cali — retirar o cabo vermelho do calibrador'],
     ['cali-black','Cali — retirar o cabo preto do calibrador'],
     ['__safety-earth','Retirar o aterramento de segurança aplicado'],
-    ['earth-phase-1','Terras — retirar o aterramento da fase não medida A'],
-    ['earth-phase-2','Terras — retirar o aterramento da fase não medida B'],
+    ['earth-phase-1','Terras — retirar o aterramento do conjunto das fases não ensaiadas'],
+    ['earth-phase-2','Terras — retirar aterramento auxiliar de fase'],
     ['earth-frida','Terras — retirar o terra de proteção do FRIDA TD'],
     ['earth-pd','Terras — retirar o terra do PD-TaD 80'],
     ['screen','Terras/retorno — retirar o cabo Screen do PD-TaD 80'],
@@ -5024,6 +5035,9 @@ function startRemoval(mod){
   var relevant=(typeof MODALITY_INFO!=='undefined'&&MODALITY_INFO[mod])?MODALITY_INFO[mod].cables:[];
   removalState={active:true,modality:mod,index:0,done:false,applyingShutdown:false,
     steps:defs.filter(function(d){
+      /* no TD só entra na remoção o jumper efetivamente usado na última fase */
+      if(mod==='td'&&d[0].indexOf('jumper-')===0)
+        return !!(cableById[d[0]]&&cableById[d[0]].ends.some(function(e){return !e.fixed&&e.terminal;}));
       if(d[0].indexOf('__')===0||relevant.indexOf(d[0])>=0)return true;
       var c=(typeof cableById!=='undefined')?cableById[d[0]]:null;
       return !!(c&&c.ends.some(function(e){return !e.fixed&&e.terminal;}));
@@ -5107,7 +5121,8 @@ function resetAfterRemoval(mod){
   if(mod==='td'&&typeof tdRun!=='undefined'){
     tdRun={phase:'idle',currentPhase:'L1',levelIndex:0,levelT:0,levelStage:'idle',rampT:0,rampFrom:0,tSec:0,voltage:0,
       tand:0,cap:0,result:'',events:[],results:{L1:[],L2:[],L3:[]},report:'',
-      safeConfirmed:false,earthApplied:false,scenario:'good',dischargeT:0,recorded:false};
+      safeConfirmed:false,earthApplied:false,scenario:'good',dischargeT:0,recorded:false,
+      completedPhases:[],nextPhase:null,interrupted:false,dischargeOrders:[]};
     if(typeof tdSafety!=='undefined')Object.keys(tdSafety).forEach(function(k){tdSafety[k]=false;});
     var trep=document.getElementById('tdReport');
     if(trep)trep.textContent='Relatório disponível após a finalização segura. Todos os resultados são dados simulados/didáticos.';
@@ -5853,7 +5868,7 @@ var opSafetyDefs=[
  ['isolate','Circuito isolado da rede (terminais desconectados das buchas)'],
  ['lock','Bloqueio e identificação aplicados'],
  ['noVoltage','Ausência de tensão verificada'],
- ['earthPrep','Aterramento preparado (blindagens, fases não medidas e proteção)'],
+ ['earthPrep','Aterramento preparado (blindagens/conjunto das fases não ensaiadas e proteção)'],
  ['delimit','Área de ensaio delimitada'],
  ['connections','Conexões verificadas'],
  ['release','Liberação controlada do ensaio']
@@ -6134,7 +6149,8 @@ function renderVerifyList(listId,items){
 /* ---------- Tangente Delta (FRIDA TD, uma fase por vez) ---------- */
 var tdRun={phase:'idle',currentPhase:'L1',levelIndex:0,levelT:0,levelStage:'idle',rampT:0,rampFrom:0,tSec:0,voltage:0,
   tand:0,cap:0,result:'',events:[],results:{L1:[],L2:[],L3:[]},report:'',
-  safeConfirmed:false,earthApplied:false,scenario:'good',dischargeT:0,recorded:false};
+  safeConfirmed:false,earthApplied:false,scenario:'good',dischargeT:0,recorded:false,
+  completedPhases:[],nextPhase:null,interrupted:false,dischargeOrders:[]};
 var tdVrPage='verify';
 function tdConfig(){
   var levelsRaw=(opEl('tdLevels')?opEl('tdLevels').value:'')||'';
@@ -6149,19 +6165,107 @@ function tdPhaseTerminal(phase){return 'ensaio-'+String(phase).toLowerCase();}
 function tdOtherPhases(phase){return ['L1','L2','L3'].filter(function(p){return p!==phase;});}
 function tdAtToSelected(cfg){
   cfg=cfg||tdConfig();
-  var direct=cableById.at.ends[1].terminal===tdPhaseTerminal(cfg.phase);
-  var viaPd=cableById.at.ends[1].terminal==='pd-top-a'&&connDone('pd-hv')&&
-    cableById['pd-hv'].ends.some(function(e){return e.terminal===tdPhaseTerminal(cfg.phase);});
-  return direct||viaPd;
+  /* AT direta do FRIDA TD na fase em ensaio — sem PD-TaD no TD */
+  return cableById.at.ends[1].terminal===tdPhaseTerminal(cfg.phase);
 }
-function tdPhaseEarthed(phase){
-  return ['earth-phase-1','earth-phase-2'].some(function(id){
-    var c=cableById[id];if(!c||!cableConnected(c))return false;
-    var terms=c.ends.map(function(e){return e.terminal;});
-    return terms.indexOf(tdPhaseTerminal(phase))>=0&&terms.indexOf('cub-terra')>=0;
+function tdJumperIdForPhase(phase){
+  return {L1:'jumper-l23',L2:'jumper-l13',L3:'jumper-l12'}[phase]||'jumper-l23';
+}
+function tdJumperInstalled(cfg){
+  cfg=cfg||tdConfig();
+  var others=tdOtherPhases(cfg.phase),c=cableById[tdJumperIdForPhase(cfg.phase)];
+  if(!c||!cableConnected(c))return false;
+  var terms=c.ends.map(function(e){return e.terminal;});
+  return terms.indexOf(tdPhaseTerminal(others[0]))>=0&&terms.indexOf(tdPhaseTerminal(others[1]))>=0;
+}
+function tdWrongJumperConnected(cfg){
+  cfg=cfg||tdConfig();
+  return ['jumper-l12','jumper-l23','jumper-l13'].some(function(id){
+    return id!==tdJumperIdForPhase(cfg.phase)&&cableConnected(cableById[id]);
   });
 }
-function tdJumpersOff(){return !cableConnected(cableById['jumper-l12'])&&!cableConnected(cableById['jumper-l23']);}
+function tdEarthSetInstalled(cfg){
+  cfg=cfg||tdConfig();
+  var others=tdOtherPhases(cfg.phase),c=cableById['earth-phase-1'];
+  if(!c||!cableConnected(c))return false;
+  var terms=c.ends.map(function(e){return e.terminal;});
+  return terms.indexOf('cub-terra')>=0&&
+    others.some(function(ph){return terms.indexOf(tdPhaseTerminal(ph))>=0;});
+}
+function tdPhaseEarthed(phase,cfg){
+  cfg=cfg||tdConfig();
+  /* fase não ensaiada aterrada pelo conjunto: jumper entre as duas + terra */
+  return tdOtherPhases(cfg.phase).indexOf(phase)>=0&&tdJumperInstalled(cfg)&&tdEarthSetInstalled(cfg);
+}
+function tdPdOff(){
+  return ['pd-hv','earth-pd','screen','vse','pd-link','poe','earth-phase-2'].every(function(id){
+    return !cableById[id]||!cableConnected(cableById[id]);
+  });
+}
+function tdRemainingPhases(){
+  var done=(typeof tdRun!=='undefined'&&tdRun&&tdRun.completedPhases)||[];
+  return ['L1','L2','L3'].filter(function(ph){return done.indexOf(ph)<0;});
+}
+function tdNextRemainingPhase(){
+  var rem=tdRemainingPhases();if(!rem.length)return null;
+  var order=['L1','L2','L3'],start=order.indexOf(tdRun.currentPhase);
+  for(var i=1;i<=3;i++){var ph=order[(start+i)%3];if(rem.indexOf(ph)>=0)return ph;}
+  return rem[0];
+}
+/* troca de fase só depois da descarga com a vara (ou antes de começar) */
+function tdRequestPhaseChange(newPhase){
+  newPhase=String(newPhase||'').toUpperCase();
+  if(['L1','L2','L3'].indexOf(newPhase)<0)return false;
+  if(typeof tdRun!=='undefined'&&tdRun&&
+     (tdRun.phase==='running'||tdRun.phase==='rampdown'||tdRun.phase==='discharge')){
+    setConnMessage('⛔ Troca de fase bloqueada: termine a fase '+tdRun.currentPhase+
+      ', reduza a tensão até zero e descarregue L1, L2 e L3 com a vara de manobra aterrada antes de trocar para '+newPhase+
+      ' — para não sofrer descarga.',false);
+    beep(false);
+    var sel0=opEl('tdPhase');if(sel0)sel0.value=tdRun.currentPhase;
+    updateConnectionUi();return false;
+  }
+  if(typeof tdRun!=='undefined'&&tdRun&&tdRun.completedPhases.indexOf(newPhase)>=0&&tdRun.phase==='phasechange'){
+    setConnMessage('A fase '+newPhase+' já foi medida nesta sessão. Próxima fase: '+(tdRun.nextPhase||tdNextRemainingPhase()||'—')+'.',false);
+    beep(false);
+    var sel1=opEl('tdPhase');if(sel1&&tdRun.nextPhase)sel1.value=tdRun.nextPhase;
+    updateConnectionUi();return false;
+  }
+  var sel=opEl('tdPhase');if(sel)sel.value=newPhase;
+  if(typeof tdRun!=='undefined'&&tdRun){
+    tdRun.currentPhase=newPhase;
+    if(tdRun.phase==='phasechange')tdRun.nextPhase=newPhase;
+  }
+  updateConnectionUi();return true;
+}
+/* após descarregar as três fases com a vara: troca de fase ou finalização */
+function tdAfterDischarge(){
+  tdRun.dischargeOrders.push(rodOrderText());
+  var remaining=tdRemainingPhases();
+  if(!tdRun.interrupted&&remaining.length){
+    tdRun.phase='phasechange';
+    tdRun.nextPhase=tdNextRemainingPhase();
+    tdRun.safeConfirmed=false;tdRun.earthApplied=false;
+    if(typeof tdSafety!=='undefined'){tdSafety.connections=false;tdSafety.release=false;}
+    tdEvent('Descarga com a vara concluída após a fase '+tdRun.currentPhase+
+      ' ('+rodOrderText()+'). Troca de fase liberada: reconfigurar para '+tdRun.nextPhase+
+      ' (AT nela; jumper entre as outras duas; conjunto à barra TERRA).');
+    var ft=opEl('tdFinishText');
+    if(ft)ft.innerHTML='Fase <b>'+tdRun.currentPhase+'</b> medida e cabos descarregados com a vara. '+
+      'Agora troque para <b>'+tdRun.nextPhase+'</b>: AT nela, jumper entre as outras duas fases e conjunto ligado à barra TERRA. '+
+      'Sem PD-TaD. Só inicie depois de reverificar conexões e liberação.';
+    setConnMessage('⚡ Descarga feita. Troca liberada para a fase '+tdRun.nextPhase+
+      ': selecione a fase, reconfigure AT/jumper/terra e reverifique antes de iniciar no notebook.',true);
+  }else{
+    tdRun.phase='safe';tdRun.nextPhase=null;
+    tdEvent('Descarga final com a vara concluída ('+rodOrderText()+
+      '). Confirmar condição segura e aplicar o aterramento de segurança.');
+    var ft2=opEl('tdFinishText');
+    if(ft2)ft2.innerHTML='Descarga final concluída em L1, L2 e L3 com a vara aterrada. Confirme a condição segura e aplique o <b>aterramento de segurança</b> — a vara não o substitui.';
+    setConnMessage('⚡ L1, L2 e L3 descarregadas com a vara. Confirme a condição segura e aplique o aterramento de segurança para encerrar.',true);
+  }
+  refreshRodUi();updateConnectionUi();
+}
 function tdCaliOff(){return !cableConnected(cableById['cali-red'])&&!cableConnected(cableById['cali-black']);}
 function tdConfigIssues(cfg){
   cfg=cfg||tdConfig();var issues=[];
@@ -6182,15 +6286,18 @@ function tdVerifyItems(){
      detail:startupReady()?'comunicação ativa':'complete a sequência de inicialização'},
    {label:'2. Alimentação (rede → Power Box → FRIDA TD)',state:st(connDone('mains')&&connDone('pb-frida'))},
    {label:'3. Terra de proteção da carcaça do FRIDA TD',state:st(connDone('earth-frida'))},
-   {label:'4. Fase em medição selecionada: '+cfg.phase,state:'CORRETO',detail:'uma fase por vez'},
-   {label:'5. AT ligada somente na fase '+cfg.phase,state:st(tdAtToSelected(cfg))},
-   {label:'6. Fase '+others[0]+' aterrada (não medida)',state:st(tdPhaseEarthed(others[0]))},
-   {label:'7. Fase '+others[1]+' aterrada (não medida)',state:st(tdPhaseEarthed(others[1]))},
-   {label:'8. Jumpers L1+L2+L3 retirados',state:tdJumpersOff()?'CORRETO':'INCORRETO',
-     detail:tdJumpersOff()?'sem interligação trifásica':'jumpers são do VLF, não do TD fase a fase'},
+   {label:'4. Fase em ensaio selecionada: '+cfg.phase,state:tdRun.completedPhases.indexOf(cfg.phase)>=0?'INCORRETO':'CORRETO',
+     detail:tdRun.completedPhases.indexOf(cfg.phase)>=0?'fase já medida; próxima: '+(tdRun.nextPhase||tdNextRemainingPhase()||'—'):'uma fase por vez · concluídas: '+(tdRun.completedPhases.join(', ')||'nenhuma')},
+   {label:'5. AT direta somente na fase '+cfg.phase+' (sem PD-TaD)',state:st(tdAtToSelected(cfg))},
+   {label:'6. Jumper interligando '+others[0]+'–'+others[1]+' (não ensaiadas)',
+     state:tdWrongJumperConnected(cfg)?'INCORRETO':st(tdJumperInstalled(cfg)),
+     detail:tdWrongJumperConnected(cfg)?'jumper errado instalado: interligue somente '+others.join(' e '):'jumper somente entre as fases não ensaiadas'},
+   {label:'7. Conjunto '+others.join('+')+' ligado à barra TERRA',state:st(tdEarthSetInstalled(cfg))},
+   {label:'8. PD-TaD fora do circuito (sem cabos)',state:tdPdOff()?'CORRETO':'INCORRETO',
+     detail:'TD é FRIDA TD + Power Box + notebook, parecido com o VLF'},
    {label:'9. Calibrador cali fora do circuito',state:tdCaliOff()?'CORRETO':'INCORRETO',detail:'cali só no DP'},
-   {label:'10. Cabo VSE FRIDA TD ↔ PD-TaD',state:st(connDone('vse'))},
-   {label:'11. Ethernet notebook ↔ Power Box 3',state:st(connDone('ethernet'))},
+   {label:'10. USB FRIDA TD ↔ notebook (software)',state:st(connDone('usb'))},
+   {label:'11. Cabo VERDE da vara ligado à barra TERRA',state:st(connDone('rod-earth'))},
    {label:'12. Configuração de níveis/frequência/capacitância',state:issues.length?'INCORRETO':'CORRETO',
      detail:issues.length?issues.join('; '):cfg.levels.map(function(v){return opFmt(v,1);}).join(' → ')+' kVrms · 0,10 Hz'}
   ];
@@ -6198,7 +6305,8 @@ function tdVerifyItems(){
 function tdSafetyOk(){return opSafetyDefs.every(function(d){return tdSafety[d[0]];});}
 function tdIsRunning(){return typeof tdRun!=='undefined'&&!!tdRun&&(tdRun.phase==='running'||tdRun.phase==='rampdown'||tdRun.phase==='discharge');}
 function tdCanStart(){
-  return trainingState==='modality'&&selectedModality==='td'&&!removalState.active&&!tdIsRunning()&&startupReady()&&
+  return trainingState==='modality'&&selectedModality==='td'&&!removalState.active&&!tdIsRunning()&&
+    (tdRun.phase==='idle'||tdRun.phase==='phasechange')&&startupReady()&&readiness().ready&&
     tdVerifyItems().every(function(it){return it.state==='CORRETO';})&&tdSafetyOk();
 }
 function tdTandValue(cfg,phase,voltage){
@@ -6216,7 +6324,8 @@ function tdCapValue(cfg,phase,voltage){
 }
 function tdPhaseLabel(){
   return {idle:'Aguardando verificação',running:'MEDINDO tan δ (simulação)',rampdown:'Reduzindo tensão…',
-    discharge:'Tensão zero — descarregar L1/L2/L3 com a vara aterrada',safe:'Tensão zero — confirmar segurança e aterrar',
+    discharge:'Tensão zero — descarregar L1/L2/L3 com a vara antes de trocar de fase',
+    phasechange:'Descarga feita — reconfigurar para a próxima fase',safe:'Tensão zero — confirmar segurança e aterrar',
     done:'Encerrado com aterramento aplicado'}[tdRun.phase]||tdRun.phase;
 }
 function tdRefreshUi(){
@@ -6227,7 +6336,9 @@ function tdRefreshUi(){
   renderSafetyList('tdSafetyList',tdSafety,tdIsRunning(),function(){updateConnectionUi();});
   var cfg=tdConfig(),issues=tdConfigIssues(cfg),info=opEl('tdConfigInfo');
   if(info){
-    info.textContent='Fase '+cfg.phase+' em medição; '+tdOtherPhases(cfg.phase).join(' e ')+' aterradas. Níveis: '+
+    info.textContent='Sem PD-TaD. Fase '+cfg.phase+' em ensaio (AT direta); '+tdOtherPhases(cfg.phase).join(' e ')+
+      ' interligadas por jumper e ligadas à barra TERRA. Concluídas: '+(tdRun.completedPhases.join(', ')||'nenhuma')+
+      (tdRun.phase==='phasechange'?' · descarga feita, reconfigurar para '+(tdRun.nextPhase||cfg.phase):'')+'. Níveis: '+
       (cfg.levels.length?cfg.levels.map(function(v){return opFmt(v,1);}).join(' → ')+' kVrms':'—')+
       ' · tan δ até 20 kV · frequência 0,10 Hz · execução condensada: '+TRAINING_HOLD_SEC+' s reais de patamar por nível/fase.'+(issues.length?' ⛔ '+issues.join('; ')+'.':'');
     info.style.color=issues.length?'#c8102e':'';
@@ -6257,7 +6368,13 @@ function tdRefreshUi(){
   var start=opEl('tdStartBtn');if(start)start.disabled=!tdCanStart();
   var stop=opEl('tdStopBtn');if(stop)stop.disabled=tdRun.phase!=='running';
   var fb=opEl('tdFinishBox');
-  if(fb)fb.classList.toggle('hiddenFlow',!(tdRun.phase==='discharge'||tdRun.phase==='safe'||tdRun.phase==='done'));
+  if(fb)fb.classList.toggle('hiddenFlow',!(tdRun.phase==='discharge'||tdRun.phase==='phasechange'||tdRun.phase==='safe'||tdRun.phase==='done'));
+  var nextBtn=opEl('tdNextPhaseBtn');
+  if(nextBtn){
+    nextBtn.classList.toggle('hiddenFlow',tdRun.phase!=='phasechange');
+    nextBtn.textContent='Trocar para a fase '+(tdRun.nextPhase||tdNextRemainingPhase()||'—')+' (descarga já feita)';
+    nextBtn.disabled=tdRun.phase!=='phasechange'||cfg.phase===(tdRun.nextPhase||tdNextRemainingPhase());
+  }
   var safeBtn=opEl('tdSafeBtn'),earthBtn=opEl('tdEarthBtn');
   if(safeBtn)safeBtn.disabled=!(tdRun.phase==='safe'&&!tdRun.safeConfirmed);
   if(earthBtn)earthBtn.disabled=!(tdRun.phase==='safe'&&tdRun.safeConfirmed&&!tdRun.earthApplied);
@@ -6309,24 +6426,34 @@ function tdStart(){
     if(!tdSafetyOk())miss.push('intertravamentos de segurança pendentes');
     setConnMessage('Tangente Delta bloqueado: '+miss.join(' · '),false);beep(false);tdRefreshUi();drawVrPanel();return;
   }
-  var cfg=tdConfig(),keep=tdRun.results;
-  tdRun={phase:'running',currentPhase:cfg.phase,levelIndex:0,levelT:0,levelStage:'ramp',rampT:0,rampFrom:0,tSec:0,voltage:0,
-    tand:0,cap:0,result:'Em medição',events:[],results:keep,report:tdRun.report||'',
-    safeConfirmed:false,earthApplied:false,scenario:cfg.scenario,dischargeT:0,recorded:false};
+  var cfg=tdConfig(),continuing=tdRun.phase==='phasechange';
+  var keepResults=continuing?tdRun.results:{L1:[],L2:[],L3:[]};
+  var keepEvents=continuing?tdRun.events:[];
+  var keepCompleted=continuing?tdRun.completedPhases.slice():[];
+  var keepOrders=continuing?tdRun.dischargeOrders.slice():[];
+  var keepT=continuing?tdRun.tSec:0;
+  tdRun={phase:'running',currentPhase:cfg.phase,levelIndex:0,levelT:0,levelStage:'ramp',rampT:0,rampFrom:0,tSec:keepT,voltage:0,
+    tand:0,cap:0,result:'Em medição',events:keepEvents,results:keepResults,report:'',
+    safeConfirmed:false,earthApplied:false,scenario:cfg.scenario,dischargeT:0,recorded:false,
+    completedPhases:keepCompleted,nextPhase:null,interrupted:false,dischargeOrders:keepOrders};
   tdRun.results[cfg.phase]=[];
   hideOpSafetyEarth();rodReset();
-  tdEvent('Início pelo notebook/BAUR Software: medição tan δ da fase '+cfg.phase+', com '+TRAINING_HOLD_SEC+' s reais de patamar por nível (tempo configurado '+opFmt(cfg.hold,0)+' s/nível condensado para treinamento).');
+  tdEvent('Início pelo notebook/BAUR Software: medição tan δ da fase '+cfg.phase+
+    ' (AT direta, sem PD-TaD; '+tdOtherPhases(cfg.phase).join(' e ')+' interligadas por jumper ao terra), com '+
+    TRAINING_HOLD_SEC+' s reais de patamar por nível (tempo configurado '+opFmt(cfg.hold,0)+' s/nível condensado para treinamento).');
   setConnMessage('Tangente Delta iniciado pelo notebook: fase '+cfg.phase+', '+TRAINING_HOLD_SEC+' s reais por nível. Não manipule cabos com AT aplicada.',true);
   beep(true);updateConnectionUi();
 }
 function tdBeginFinish(reason,result){
   if(tdRun.phase!=='running')return;
+  if(tdRun.completedPhases.indexOf(tdRun.currentPhase)<0)tdRun.interrupted=true;
   tdRun.phase='rampdown';tdRun.levelStage='rampdown';tdRun.rampFrom=tdRun.voltage;tdRun.result=result||'Encerrando';tdEvent(reason);
   setConnMessage(reason+' Reduzindo a tensão até zero…',false);updateConnectionUi();
 }
 function tdEmergency(){
   if(tdRun.phase==='running'||tdRun.phase==='rampdown'){
     tdRun.phase='discharge';tdRun.levelStage='discharge';tdRun.dischargeT=0;tdRun.result='PARADA DE EMERGÊNCIA';
+    tdRun.interrupted=true;
     tdRun.voltage=0;tdEvent('Parada de emergência acionada — AT cortada imediatamente.');
     setConnMessage('⛔ Parada de emergência: AT cortada. Descarregue L1, L2 e L3 com a vara aterrada e siga a finalização segura.',false);
     beep(false);updateConnectionUi();
@@ -6359,6 +6486,7 @@ function tdUpdate(dt){
         ' após '+TRAINING_HOLD_SEC+' s reais: tan δ '+opFmt(tdTandValue(cfg,tdRun.currentPhase,target)*1000,2)+'×10⁻³.');
       tdRun.levelIndex++;tdRun.levelT=0;
       if(tdRun.levelIndex>=cfg.levels.length){
+        if(tdRun.completedPhases.indexOf(tdRun.currentPhase)<0)tdRun.completedPhases.push(tdRun.currentPhase);
         var last=tdRun.results[tdRun.currentPhase][tdRun.results[tdRun.currentPhase].length-1];
         var first=tdRun.results[tdRun.currentPhase][0];
         var tip=last&&first?(last.tand-first.tand)*1000:0;
@@ -6386,11 +6514,19 @@ function tdUpdate(dt){
   if(vrPanelMode==='td')drawVrPanel();
 }
 function tdConfirmSafe(){
+  if(tdRun.phase==='phasechange'){
+    setConnMessage('Descarga já feita e troca de fase liberada: reconfigure para '+(tdRun.nextPhase||'a próxima fase')+
+      ' ou, para encerrar sem medir as demais, siga o procedimento aprovado. A confirmação final é após a última fase.',false);
+    beep(false);return;}
   if(tdRun.phase==='discharge'){rodGuardFinish('confirmar a condição segura');return;}
   if(tdRun.phase!=='safe'||!rodGuardFinish('confirmar a condição segura'))return;
   tdRun.safeConfirmed=true;tdEvent('Condição segura confirmada pelo operador.');updateConnectionUi();
 }
 function tdApplyEarth(){
+  if(tdRun.phase==='phasechange'){
+    setConnMessage('Ainda faltam fases ('+tdRemainingPhases().join(', ')+'): após a descarga, reconfigure para '+
+      (tdRun.nextPhase||'a próxima fase')+'. Aterramento de segurança final só depois da última fase e da descarga final.',false);
+    beep(false);return;}
   if(tdRun.phase==='discharge'){rodGuardFinish('aplicar o aterramento de segurança e encerrar');return;}
   if(tdRun.phase!=='safe'||!tdRun.safeConfirmed||!rodGuardFinish('aplicar o aterramento de segurança e encerrar'))return;
   tdRun.earthApplied=true;tdRun.phase='done';
@@ -6403,8 +6539,9 @@ function tdApplyEarth(){
 function tdWriteReport(){
   var cfg=tdConfig();
   var lines=['RELATÓRIO TANGENTE DELTA — DADOS SIMULADOS/DIDÁTICOS (não é medição real)',
-   'Equipamento: BAUR FRIDA TD (tan δ integrado) + PD-TaD 80 na bancada + BAUR Software (representação didática)',
-   'Circuito/cabo: '+cfg.cableId+' · Sistema: 13,8 kV · Configuração: uma fase por vez, demais aterradas',
+   'Equipamento: BAUR FRIDA TD (tan δ integrado) + Power Box + notebook/BAUR Software (representação didática) · PD-TaD NÃO utilizado no Tangente Delta',
+   'Circuito/cabo: '+cfg.cableId+' · Sistema: 13,8 kV · Configuração: uma fase por vez (AT direta); outras duas interligadas por jumper e ligadas à barra TERRA',
+   'Fases concluídas nesta sessão: '+(tdRun.completedPhases.join(', ')||'nenhuma')+(tdRun.interrupted?' · sessão interrompida antes de concluir todas as fases':''),
    'Frequência de medição: '+opFmt(cfg.freq,2)+' Hz · Capacitância configurada: '+opFmt(cfg.cap,0)+' nF · Cenário: '+cfg.scenario,
    'Registro por fase/nível:'];
   ['L1','L2','L3'].forEach(function(ph){
@@ -6419,7 +6556,9 @@ function tdWriteReport(){
   lines.push('Resultado simulado: '+tdRun.result);
   lines.push('Ocorrências:\n- '+tdRun.events.join('\n- '));
   lines.push('Tempo configurado por nível: '+opFmt(cfg.hold,0)+' s · Execução de treinamento condensada: '+TRAINING_HOLD_SEC+' s em tempo real de patamar por nível/fase, com subidas/redução curtas (tempo total decorrido '+opFmt(tdRun.tSec,1)+' s).');
-  lines.push('Finalização: rampa até zero e desligamento; descarga fase a fase com a vara de manobra aterrada na barra TERRA ('+rodOrderText()+'); condição segura confirmada e aterramento de segurança aplicado (a vara não o substitui).');
+  lines.push('Descargas com a vara aterrada a cada troca de fase e na finalização: '+
+    (tdRun.dischargeOrders.length?tdRun.dischargeOrders.map(function(o,i){return (i+1)+'ª ('+o+')';}).join(' · '):rodOrderText())+
+    '; condição segura confirmada e aterramento de segurança aplicado (a vara não o substitui).');
   var txt=lines.join('\n');
   var rep=opEl('tdReport');if(rep)rep.textContent=txt;
   tdRun.report=txt;
@@ -6801,7 +6940,12 @@ function notebookStartInfo(){
       detail:tdRun.levelStage==='ramp'?('Subida ao nível '+opFmt(tdRun.rampT,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s'):
         ('Nível '+(tdRun.levelIndex+1)+' · patamar '+opFmt(Math.min(tdRun.levelT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s'),
       enabled:false,action:'running'};
-    return {label:'▶ INICIAR TANGENTE DELTA',detail:tdCanStart()?'Gatilho/clique para iniciar pelo notebook':'Montagem/verificação ainda pendente',
+    if(tdRun.phase==='discharge')return {label:'DESCARREGAR COM A VARA',
+      detail:'Descarregue L1, L2 e L3 antes de trocar de fase',enabled:false,action:'running'};
+    if(tdRun.phase==='phasechange')return {label:'TROCAR PARA '+(tdRun.nextPhase||'PRÓXIMA FASE'),
+      detail:'Descarga feita: reconfigure AT/jumper/terra e reverifique',enabled:false,action:'running'};
+    return {label:'▶ INICIAR TANGENTE DELTA '+tdConfig().phase,
+      detail:tdCanStart()?'Gatilho/clique para iniciar pelo notebook':'Montagem/verificação ainda pendente',
       enabled:tdCanStart(),action:'start'};
   }
   if(selectedModality==='dp'&&typeof dpRun!=='undefined'){
@@ -6899,6 +7043,7 @@ function refreshNotebookScreen(){
     lines=['Fase '+tdRun.currentPhase+' · nível '+(tdRun.levelIndex+1)+'/'+Math.max(1,cfg.levels.length),
       'Tensão: '+opFmt(tdRun.voltage,1)+' kVrms · 0,10 Hz',
       'tan δ: '+(tdRun.phase==='idle'?'—':opFmt(tdRun.tand*1000,2)+' ×10⁻³')+' · C: '+(tdRun.phase==='idle'?'—':opFmt(tdRun.cap,1)+' nF'),
+      'Sem PD-TaD · outras duas com jumper ao terra · concluídas: '+(tdRun.completedPhases.join(', ')||'nenhuma'),
       tdRun.phase==='running'?(tdRun.levelStage==='ramp'?'Subida: '+opFmt(tdRun.rampT,1)+'/'+opFmt(TRAINING_RAMP_SEC,1)+' s':
         'Patamar: '+opFmt(Math.min(tdRun.levelT,TRAINING_HOLD_SEC),1)+'/'+opFmt(TRAINING_HOLD_SEC,1)+' s reais'):'Estado: '+tdPhaseLabel()];
   }else if(selectedModality==='dp'&&typeof dpRun!=='undefined'){
@@ -7052,10 +7197,14 @@ function drawTdVrPanel(g,w,h,addHit){
     });
   }else if(tdVrPage==='config'){
     ui.line('Configuração didática editável; valores reais vêm do procedimento aprovado.','#ffb3ab',20);
-    ui.btn('Fase em medição: '+cfg.phase+' (tocar p/ trocar)',function(){
-      var sel=opEl('tdPhase');sel.selectedIndex=(sel.selectedIndex+1)%3;updateConnectionUi();
+    ui.btn('Fase em ensaio: '+cfg.phase+' (tocar p/ trocar)',function(){
+      var order=['L1','L2','L3'];
+      tdRequestPhaseChange(order[(order.indexOf(cfg.phase)+1)%3]);drawVrPanel();
     },false,tdIsRunning(),false);
-    ui.line('Outras fases aterradas: '+tdOtherPhases(cfg.phase).join(' e '));
+    ui.line('Sem PD-TaD · AT direta em '+cfg.phase);
+    ui.line(tdOtherPhases(cfg.phase).join(' e ')+' com jumper, conjunto à barra TERRA');
+    ui.line('Concluídas: '+(tdRun.completedPhases.join(', ')||'nenhuma')+
+      (tdRun.phase==='discharge'?' · troca bloqueada até descarregar com a vara':''));
     ui.line('Níveis: '+cfg.levels.map(function(v){return opFmt(v,1);}).join(' → ')+' kVrms · 0,10 Hz');
     ui.line('Capacitância: '+opFmt(cfg.cap,0)+' nF · tempo/nível: '+opFmt(cfg.hold,0)+' s');
     ui.btn('Cenário: '+cfg.scenario+' (tocar p/ trocar)',function(){
@@ -7099,6 +7248,14 @@ function drawTdVrPanel(g,w,h,addHit){
           (function(p2){return function(){applyRodToPhase(p2);drawVrPanel();};})(ph),
           rodState.discharged[ph],rodState.discharged[ph],false);
       });
+    }
+    if(tdRun.phase==='phasechange'){
+      ui.line('DESCARGA FEITA — TROCAR PARA '+(tdRun.nextPhase||'PRÓXIMA FASE'),'#7ee2a0',21);
+      ui.btn('Selecionar fase '+(tdRun.nextPhase||'—'),function(){
+        tdRequestPhaseChange(tdRun.nextPhase||tdNextRemainingPhase());drawVrPanel();
+      },cfg.phase===(tdRun.nextPhase||tdNextRemainingPhase()),
+        cfg.phase===(tdRun.nextPhase||tdNextRemainingPhase()),true);
+      ui.btn('Reconfigurar AT / jumper / terra',function(){vrPanelMode='connections';drawVrPanel();},false,false,false);
     }
     if(tdRun.phase==='safe'){
       ui.btn('Confirmar condição segura',function(){tdConfirmSafe();drawVrPanel();},tdRun.safeConfirmed,tdRun.safeConfirmed,false);
@@ -7209,6 +7366,13 @@ if(dpCaliChargeEl)dpCaliChargeEl.addEventListener('input',function(){
   if(dpRun.calDone&&Number(dpCaliChargeEl.value)!==dpRun.calCharge)dpRun.calDone=false;
   updateConnectionUi();
 });
+var tdPhaseSelectEl=opEl('tdPhase');
+if(tdPhaseSelectEl)tdPhaseSelectEl.addEventListener('change',function(){
+  tdRequestPhaseChange(tdPhaseSelectEl.value);
+});
+if(opEl('tdNextPhaseBtn'))opEl('tdNextPhaseBtn').addEventListener('click',function(){
+  if(tdRun.phase==='phasechange')tdRequestPhaseChange(tdRun.nextPhase||tdNextRemainingPhase());
+});
 if(opEl('tdStartBtn'))opEl('tdStartBtn').addEventListener('click',tdStart);
 if(opEl('tdStopBtn'))opEl('tdStopBtn').addEventListener('click',function(){
   tdBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');});
@@ -7254,10 +7418,39 @@ function guideRunState(){
   if(selectedModality==='dp'&&typeof dpRun!=='undefined')return dpRun;
   return null;
 }
+function tdGuideReconfigure(){
+  if(selectedModality!=='td'||typeof tdConfig!=='function')return null;
+  var cfg=tdConfig();
+  function wrongEnd(id){
+    var c=cableById[id];if(!c)return null;
+    var e=c.ends.filter(function(x){return !x.fixed&&x.terminal;})[0];
+    return e?{cable:c,end:e}:null;
+  }
+  if(cableById.at.ends[1].terminal&&cableById.at.ends[1].terminal!==tdPhaseTerminal(cfg.phase))
+    return wrongEnd('at');
+  var wrongJumper=['jumper-l12','jumper-l23','jumper-l13'].filter(function(id){
+    return id!==tdJumperIdForPhase(cfg.phase)&&cableConnected(cableById[id]);
+  })[0];
+  if(wrongJumper)return wrongEnd(wrongJumper);
+  var earth=cableById['earth-phase-1'];
+  if(earth&&earth.ends.some(function(e){return e.terminal===tdPhaseTerminal(cfg.phase);}))
+    return wrongEnd('earth-phase-1');
+  var pdCable=['pd-hv','earth-pd','screen','vse','pd-link','poe','ethernet','earth-phase-2'].filter(function(id){
+    return cableById[id]&&cableConnected(cableById[id]);
+  })[0];
+  if(pdCable)return wrongEnd(pdCable);
+  return null;
+}
 function guideNextCable(){
   var order=['mains','pb-frida','pb-nb','ethernet','poe','usb','earth-frida',
-    'earth-pd','earth-phase-1','earth-phase-2','screen','rod-earth','pd-link',
-    'vse','jumper-l12','jumper-l23','cali-red','cali-black','pd-hv','at'];
+    'earth-pd','jumper-l12','jumper-l23','jumper-l13','earth-phase-1','screen','rod-earth','pd-link',
+    'vse','cali-red','cali-black','pd-hv','at'];
+  if(selectedModality==='td'&&typeof tdConfig==='function'){
+    var correctJumper=tdJumperIdForPhase(tdConfig().phase);
+    order=order.filter(function(id){
+      return id.indexOf('jumper-')!==0||id===correctJumper;
+    });
+  }
   var ids=order.filter(function(id){
     return MODALITY_INFO[selectedModality].cables.indexOf(id)>=0;});
   for(var i=0;i<ids.length;i++){
@@ -7313,7 +7506,10 @@ function guideCurrent(source){
   if(run&&run.phase==='discharge'){
     var missing=rodMissingPhases();
     return {step:7,total:total,title:'Descarregue com a vara',
-      text:'Tensão zero. Descarregue '+(missing.join(', ')||'as fases')+' tocando em cada terminal olhal com a vara aterrada.',
+      text:mod==='td'?
+        ('Tensão zero. Antes de trocar de fase, descarregue '+(missing.join(', ')||'as fases')+
+         ' tocando em cada terminal olhal com a vara aterrada. Sem descarga, a troca fica bloqueada.'):
+        ('Tensão zero. Descarregue '+(missing.join(', ')||'as fases')+' tocando em cada terminal olhal com a vara aterrada.'),
       actions:[
         act('Selecionar vara de manobra',function(){rodSelectAction();updateConnectionUi();},!rodState.armed,false),
         act('Descarregar '+(missing[0]||'—')+' com a vara',function(){applyRodToPhase(missing[0]);},rodState.armed,!missing.length)]};
@@ -7330,6 +7526,16 @@ function guideCurrent(source){
           if(mod==='vlf')vlfConfirmSafe();else if(mod==='td')tdConfirmSafe();else dpConfirmSafe();
           updateConnectionUi();},true,false,true)]};
   }
+  if(mod==='td'&&run&&run.phase==='phasechange'){
+    var cfgTd=tdConfig();
+    if(run.completedPhases.indexOf(cfgTd.phase)>=0){
+      return {step:7,total:total,title:'Troque para a fase '+(run.nextPhase||tdNextRemainingPhase()||'—'),
+        text:'Descarga com a vara já feita. Selecione a próxima fase e reconfigure: AT nela, jumper entre as outras duas e conjunto à barra TERRA. Sem PD-TaD.',
+        actions:[act('Selecionar fase '+(run.nextPhase||tdNextRemainingPhase()||'—'),function(){
+          tdRequestPhaseChange(run.nextPhase||tdNextRemainingPhase());updateConnectionUi();
+        },true,false,true)]};
+    }
+  }
   var r=readiness();
   if(!r.ready){
     if(pendingEnd){
@@ -7339,10 +7545,27 @@ function guideCurrent(source){
         actions:[act('Cancelar seleção',function(){pendingEnd=null;refreshTerminalMarkers();updateConnectionUi();},false,false)]};
     }
     var doorClosed=(typeof cubDoors!=='undefined'&&cubDoors.cable&&cubDoors.cable.target===0);
+    var reconfig=(mod==='td'&&typeof tdGuideReconfigure==='function')?tdGuideReconfigure():null;
     var next=guideNextCable();
     var acts2=[];
     if(doorClosed)acts2.push(act('Abrir a porta de cabos',function(){toggleCubDoor('cable');updateConnectionUi();},true,false,true));
+    else if(reconfig)acts2.push(act('Desconectar: '+reconfig.cable.name,function(){
+      /* retira as duas pontas: jumper da fase anterior não fica pendurado no olhal */
+      reconfig.cable.ends.filter(function(e){return !e.fixed&&e.terminal;})
+        .forEach(function(e){disconnectEnd(reconfig.cable.id,e.index);});
+      updateConnectionUi();
+    },true,false,true));
     else if(next)acts2.push(act('Selecionar: '+next.cable.name,function(){selectCableEnd(next.cable.id,next.end.index);},true,false,true));
+    if(mod==='td'){
+      var cfgG=tdConfig(),othersG=tdOtherPhases(cfgG.phase);
+      return {step:2,total:total,
+        title:'Monte a fase '+cfgG.phase+' ('+r.done+' de '+r.total+')',
+        text:(run&&run.phase==='phasechange'?'Descarga feita. ':'')+
+          'Sem PD-TaD: AT direta em '+cfgG.phase+'; jumper entre '+othersG.join(' e ')+
+          ' e conjunto ligado à barra TERRA. '+
+          (reconfig?'Primeiro desconecte o arranjo da fase anterior. ':'Falta: '+r.missing[0]+'.'),
+        actions:acts2};
+    }
     return {step:2,total:total,title:'Conecte os cabos ('+r.done+' de '+r.total+')',
       text:'Falta: '+r.missing[0]+'. Toque numa extremidade de cabo e depois no terminal de destino.',
       actions:acts2};
@@ -7405,7 +7628,9 @@ function guideCurrent(source){
   }
   var canStart=(mod==='vlf')?vlfCanStart():(mod==='td')?tdCanStart():dpCanStart();
   return {step:5,total:total,title:'Tudo certo — inicie o teste',
-    text:canStart?'Montagem e verificação completas. Inicie pelo notebook; o teste dura 10 segundos.':
+    text:canStart?(mod==='td'?
+      ('Fase '+tdConfig().phase+' montada e verificada. Inicie pelo notebook; 10 segundos por nível. Depois descarregue com a vara antes de trocar de fase.'):
+      'Montagem e verificação completas. Inicie pelo notebook; o teste dura 10 segundos.'):
       'Ainda falta algum item da verificação. Abra Detalhes para ver a lista completa.',
     actions:[act('▶ Iniciar no notebook',function(){startCurrentTestFromNotebook();},true,!canStart,true)]};
 }
