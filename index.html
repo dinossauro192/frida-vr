@@ -379,7 +379,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <ol>
       <li>Abra o endereço desta página direto no navegador do Quest e toque em <b>Entrar em VR</b>.</li>
       <li><b>Alavanca esquerda</b> anda pela cena; <b>alavanca direita</b> vira em passos de 30°.</li>
-      <li>Aponte o controle: o objeto muda de cor, e o anel e a etiqueta mostram exatamente o alvo. <b>Verde</b> = selecionável; <b>laranja</b> = extremidade de cabo aguardando o terminal de destino. Aperte o <b>gatilho</b> para selecionar.</li>
+      <li>Aponte o controle: só o objeto sob a mira muda de cor (e volta ao normal ao sair dela), e o anel e a etiqueta mostram exatamente o alvo. <b>Verde</b> = selecionável; <b>laranja</b> = só a extremidade de cabo já selecionada, aguardando o terminal de destino. Aperte o <b>gatilho</b> para selecionar.</li>
       <li>Durante o ensaio, o painel de instruções fica ancorado <b>à direita do notebook</b>, junto à mesa única, sem cobrir cubículo, FRIDA TD nem cabos. <b>X/A</b> mostra/oculta o painel (se estiver longe, traz para a frente); os botões no topo do painel permitem <b>recentralizar na frente</b>, voltar <b>ao lado do PC</b>, <b>afastar</b> ou <b>ocultar</b>. <b>Y/B</b> volta ao ponto inicial. O painel mostra só o passo atual, com poucos botões grandes; listas completas ficam no botão <b>Detalhes</b>.</li>
     </ol>
     <h3>Fora do VR</h3>
@@ -2553,10 +2553,10 @@ function selectPart(id){
   document.querySelectorAll('#partGrid button').forEach(function(b){
     b.setAttribute('aria-pressed',b.dataset.part===id?'true':'false');
   });
-  if(!id){highlight.visible=false;return;}
-  var p=parts[id];
   phaseMats.forEach(function(m){m.emissive=new THREE.Color(0x000000);});
   ensaioMats.forEach(function(m){m.emissive=new THREE.Color(0x000000);});
+  if(!id){highlight.visible=false;return;}
+  var p=parts[id];
   var enMatch=id.match(/^cub-ensaio-(l[123])$/);
   if(enMatch) ensaioMats['l1 l2 l3'.split(' ').indexOf(enMatch[1])].emissive=new THREE.Color(0x8a0f1d);
   var phMatch=id.match(/-(l[123])$/);
@@ -3518,14 +3518,15 @@ function aimTargetInfo(hit){
       subtitle:e.label+(samePending?' — selecionada; agora aponte o terminal de destino':
         (e.terminal?' — ligada em '+TERMINALS[e.terminal].name+'; gatilho desconecta':
           (pending?' — gatilho troca a extremidade selecionada':' — gatilho para selecionar'))),
-      valid:true};
+      valid:true,pendingSelf:!!samePending};
   }
   if(u.connCable&&typeof cableById!=='undefined'&&cableById[u.connCable]){
     var cc=cableById[u.connCable];
     return {key:'connCable:'+cc.id,kind:'connCable',title:'Cabo · '+cc.name,
       subtitle:(pending&&pending.id===cc.id)?
         'Extremidade selecionada — agora aponte o terminal de destino':
-        'Gatilho seleciona uma extremidade livre',valid:true};
+        'Gatilho seleciona uma extremidade livre',valid:true,
+      pendingSelf:!!(pending&&pending.id===cc.id)};
   }
   if(u.notebookScreen&&typeof notebookStartInfo==='function'){
     var nbInfo=notebookStartInfo();
@@ -3565,9 +3566,37 @@ function aimTintRoot(hit,info){
   if(u.partId&&parts[u.partId]&&parts[u.partId].group)return parts[u.partId].group;
   return hit.object;
 }
+/* Registro único de realce, compartilhado pelos dois controles: cada mesh
+   tingido guarda o material ORIGINAL e quais controles o estão apontando.
+   Sem isso, se os dois controles apontassem o mesmo objeto (notebook, porta
+   do cubículo, vara), o segundo guardaria o clone já tingido como
+   "original" e a cor ficava presa no objeto depois de sair da mira. */
+var aimTintRegistry=new Map();
+function aimTintApply(entry,color){
+  var tint=new THREE.Color(color);
+  entry.clones.forEach(function(c,i){
+    var m=entry.origMats[i];
+    if(c.emissive){c.emissive=tint.clone();c.emissiveIntensity=0.55;}
+    else if(c.color&&m.color)c.color=m.color.clone().lerp(tint,0.65);
+  });
+}
 function clearAimTint(aim){
   if(!aim||!aim.tinted)return;
-  aim.tinted.forEach(function(t){t.mesh.material=t.orig;});
+  aim.tinted.forEach(function(mesh){
+    var entry=aimTintRegistry.get(mesh);
+    if(!entry)return;
+    entry.owners.delete(aim);
+    if(entry.owners.size===0){
+      /* nenhum controle apontando: cor original volta na hora */
+      mesh.material=entry.orig;
+      aimTintRegistry.delete(mesh);
+      entry.clones.forEach(function(c){if(c.dispose)c.dispose();});
+    }else{
+      /* o outro controle continua apontando: mantém a cor dele */
+      var remaining=Array.from(entry.owners.values());
+      aimTintApply(entry,remaining[remaining.length-1]);
+    }
+  });
   aim.tinted=[];aim.tintKey='';
 }
 function updateAimTint(aim,hit,info,color){
@@ -3577,18 +3606,22 @@ function updateAimTint(aim,hit,info,color){
   clearAimTint(aim);
   if(!root)return;
   aim.tintKey=key;
-  var tint=new THREE.Color(color),count=0;
+  var count=0;
   root.traverse(function(o){
     if(count>=240||!o.isMesh||!o.material||o.visible===false)return;
-    var mats=Array.isArray(o.material)?o.material:[o.material];
-    var clones=mats.map(function(m){
-      var c=m.clone();
-      if(c.emissive){c.emissive=tint.clone();c.emissiveIntensity=0.55;}
-      else if(c.color)c.color=c.color.clone().lerp(tint,0.65);
-      return c;
-    });
-    aim.tinted.push({mesh:o,orig:o.material});
-    o.material=Array.isArray(o.material)?clones:clones[0];
+    if(aim.tinted.indexOf(o)>=0)return;
+    var entry=aimTintRegistry.get(o);
+    if(!entry){
+      var mats=Array.isArray(o.material)?o.material:[o.material];
+      entry={orig:o.material,origMats:mats,
+        clones:mats.map(function(m){return m.clone();}),
+        owners:new Map()};
+      aimTintRegistry.set(o,entry);
+    }
+    entry.owners.set(aim,color);
+    o.material=Array.isArray(entry.orig)?entry.clones:entry.clones[0];
+    aimTintApply(entry,color);
+    aim.tinted.push(o);
     count++;
   });
 }
@@ -3607,8 +3640,14 @@ function updateControllerAim(ctrl,index,now){
              :origin.clone().addScaledVector(dir,dist);
   var state=pending?'pending':(!info?'none':'select');
   var rayColor=AIM_COLORS[state];
-  var markerColor=(info&&info.valid===false)?AIM_COLORS.invalid:
-    ((pending&&info&&info.kind==='terminal')?AIM_COLORS.select:rayColor);
+  /* A cor do objeto/anel/etiqueta só muda no que está sob a mira: verde no
+     alvo selecionável, vermelho no destino inválido e laranja apenas na
+     própria extremidade selecionada (ou sem alvo, aguardando destino).
+     Objetos sem relação com a extremidade pendente (notebook, porta do
+     cubículo, vara) NÃO ficam laranja só porque há um cabo selecionado. */
+  var markerColor=!info?rayColor:
+    (info.valid===false?AIM_COLORS.invalid:
+      (info.pendingSelf?AIM_COLORS.pending:AIM_COLORS.select));
   aim.ray.visible=true;
   aim.ray.material.color.set(rayColor);
   aim.ray.material.opacity=info?0.95:0.45;
