@@ -47,6 +47,20 @@ ol{margin:8px 0;padding-left:22px;line-height:1.65}
 .connGrid{display:grid;gap:8px}.connRow{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}.connRow span{line-height:1.3}.connOk{color:#137333;font-weight:700}.connMissing{color:var(--muted)}.connAlert{border-left:4px solid #c8102e;background:var(--panel2);border-radius:8px;padding:10px 12px;margin:10px 0;line-height:1.45}.connReady{border-left-color:#137333}progress{width:100%;height:18px}.termGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.termGrid button{text-align:left}button:disabled{opacity:.45;cursor:not-allowed}
 .flowSteps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.flowSteps span{border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:12.5px;font-weight:700;color:var(--muted)}.flowSteps span.on{background:var(--accent);border-color:var(--accent);color:#fff}.trainBox{border:2px solid var(--accent2);border-radius:14px;padding:12px;background:var(--panel2);margin-bottom:14px}.trainBox h3{margin-top:0}.primaryBtn{width:100%;background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px;padding:14px;margin-top:10px}.modalityGrid{display:grid;gap:8px;margin-top:10px}.modalityGrid button{text-align:left;padding:13px}.modalityGrid button small{display:block;font-weight:500;opacity:.85;margin-top:3px;line-height:1.35}.equipInfo{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:11px 12px;margin-top:10px;line-height:1.5}.equipInfo dt{font-weight:800;margin-top:7px}.equipInfo dd{margin:2px 0 0;color:var(--muted)}.hiddenFlow{display:none!important}.flowActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .vlfBox{border:2px solid var(--accent);border-radius:14px;padding:12px;background:var(--panel2);margin-top:14px}.vlfBox h3{margin-top:0}.vlfGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vlfGrid label{display:grid;gap:3px;font-size:13px;font-weight:700}.vlfGrid input,.vlfGrid select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);min-height:40px}.vlfCheck{display:grid;gap:6px;margin:8px 0}.vlfCheck label{display:flex;gap:8px;align-items:flex-start;line-height:1.35;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px}.vlfCheck input{width:20px;height:20px;flex:0 0 auto}.vlfStatus{font-weight:800}.st-ok{color:#137333}.st-pend{color:#9a6a00}.st-bad{color:#c8102e}.st-unv{color:var(--muted)}#vlfGraph{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#05090f;border:1px solid #7d8b99;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.vlfReadout{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.vlfReadout div{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px}.vlfReadout b{display:block;font-size:18px}.emergBtn{background:#c8102e;border-color:#7a0d0d;color:#fff;width:100%;font-size:17px;padding:13px}.opGraph{width:100%;height:240px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.startupBox{border:2px solid var(--accent2);border-radius:14px;padding:12px;background:var(--panel2);margin-top:14px}.startupBox h3{margin-top:0}.vlfReport{white-space:pre-wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;line-height:1.5;font-size:14px}
+.guideCard{border:2px solid var(--accent);border-radius:14px;background:var(--panel);padding:14px;margin:10px 0}
+.guideProgress{font-size:13px;font-weight:800;letter-spacing:.05em;color:var(--accent2);text-transform:uppercase}
+.guideBar{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin:8px 0;overflow:hidden}
+.guideBar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+#guideTitle{font-size:21px;margin:4px 0}
+#guideText{font-size:17px;line-height:1.45;margin:6px 0 12px}
+.guideActions{display:grid;gap:9px}
+.guideActions button{font-size:17px;padding:15px 14px;border-radius:12px;text-align:center}
+.guideActions button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.guideActions button.big{font-size:19px;padding:19px 14px;font-weight:800}
+#guideDetailsBtn{width:100%;margin-top:9px;background:transparent;border-style:dashed;color:var(--muted)}
+body:not(.showDetails) .detailsOnly{display:none!important}
+#detailsWrap{display:grid;gap:14px;margin-top:12px}
+body:not(.showDetails) #detailsWrap{display:none!important}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);font-size:13.5px;line-height:1.55}
 </style>
 </head>
@@ -70,7 +84,15 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
   <section aria-label="Treinamento e partes identificadas">
     <div class="trainBox" id="trainingBox">
       <h3 id="trainingTitle">Tela inicial — apresentação dos equipamentos</h3>
-      <div class="flowSteps" id="flowSteps" aria-label="Etapas do treinamento">
+      <div class="guideCard" id="guideCard" aria-live="polite">
+        <div class="guideProgress" id="guideProgress">Passo 1 de 8</div>
+        <div class="guideBar"><i id="guideBarFill" style="width:12.5%"></i></div>
+        <h3 id="guideTitle">Escolha o ensaio</h3>
+        <p id="guideText">Toque em um dos três ensaios para começar.</p>
+        <div class="guideActions" id="guideActions"></div>
+        <button type="button" id="guideDetailsBtn" aria-expanded="false">Detalhes ▸</button>
+      </div>
+      <div class="flowSteps detailsOnly" id="flowSteps" aria-label="Etapas do treinamento">
         <span data-flow="home">1 · Equipamentos</span><span data-flow="select">2 · Escolher ensaio</span><span data-flow="modality">3 · Organizar e conectar</span><span data-flow="verify">4 · Verificar</span><span data-flow="measure">5 · Medição</span><span data-flow="removal">6 · Remoção guiada</span>
       </div>
       <p class="muted" id="trainingIntro">Conheça os equipamentos BAUR na bancada. Selecione um item para ver função, aplicação, conectores e cuidados antes de iniciar.</p>
@@ -106,13 +128,13 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
           <button type="button" id="bootResetBtn">Reiniciar sequência</button>
         </div>
       </div>
-      <div class="flowActions">
+      <div class="flowActions" id="backActions">
         <button type="button" id="backHomeBtn">Voltar à apresentação</button>
         <button type="button" id="backSelectBtn">Trocar de ensaio</button>
       </div>
     </div>
-    <h3>Partes identificadas</h3>
-    <h3>Cubículo MT — portas e disjuntor</h3>
+    <h3 class="detailsOnly">Partes identificadas</h3>
+    <h3 class="detailsOnly">Cubículo MT — portas e disjuntor</h3>
     <div class="equipBtns" id="cubControls">
       <button type="button" data-cub-door="lv" aria-pressed="false">Porta baixa tensão</button>
       <button type="button" data-cub-door="breaker" aria-pressed="false">Porta do disjuntor</button>
@@ -351,14 +373,14 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 22px;color:var(--muted);fon
     <div id="infoBox"><b>Comece pela tampa</b><p class="muted">Abra e feche a tampa oca (o cabo vermelho da saída AT recolhe para dentro dela), ande em volta do equipamento e selecione cada ponto — repare na botoeira de emergência com chave, ao lado do conector do cabo. Nesta primeira parte não há ensaio — é reconhecimento do equipamento em escala real.</p></div>
     <div class="warn"><b>Segurança:</b> este simulador é só para estudo e reconhecimento. Ele não substitui o manual do fabricante, o procedimento da planta, a NR-10 nem equipe habilitada. No cubículo, só as posições do disjuntor são mostradas — nenhuma sequência de manobra é ensinada. Nunca energize equipamento real seguindo apenas esta cena.</div>
   </section>
-  <section aria-label="Como usar">
+  <section class="detailsOnly" aria-label="Como usar">
     <h2>Como usar</h2>
     <h3>No Meta Quest</h3>
     <ol>
       <li>Abra o endereço desta página direto no navegador do Quest e toque em <b>Entrar em VR</b>.</li>
       <li><b>Alavanca esquerda</b> anda pela cena; <b>alavanca direita</b> vira em passos de 30°.</li>
-      <li>Aponte o controle: o anel e a etiqueta mostram exatamente o alvo. <b>Verde</b> = selecionável; <b>laranja</b> = extremidade de cabo aguardando o terminal de destino. Aperte o <b>gatilho</b> para selecionar.</li>
-      <li>Durante o ensaio, o painel de instruções fica ancorado <b>à direita do notebook</b>, junto à mesa única, sem cobrir cubículo, FRIDA TD nem cabos. <b>X/A</b> mostra/oculta o painel (se estiver longe, traz para a frente); os botões no topo do painel permitem <b>recentralizar na frente</b>, voltar <b>ao lado do PC</b>, <b>afastar</b> ou <b>ocultar</b>. <b>Y/B</b> volta ao ponto inicial. Comece pela aba <b>TREINO</b>, escolha um ensaio e depois use <b>CONEXÕES</b>.</li>
+      <li>Aponte o controle: o objeto muda de cor, e o anel e a etiqueta mostram exatamente o alvo. <b>Verde</b> = selecionável; <b>laranja</b> = extremidade de cabo aguardando o terminal de destino. Aperte o <b>gatilho</b> para selecionar.</li>
+      <li>Durante o ensaio, o painel de instruções fica ancorado <b>à direita do notebook</b>, junto à mesa única, sem cobrir cubículo, FRIDA TD nem cabos. <b>X/A</b> mostra/oculta o painel (se estiver longe, traz para a frente); os botões no topo do painel permitem <b>recentralizar na frente</b>, voltar <b>ao lado do PC</b>, <b>afastar</b> ou <b>ocultar</b>. <b>Y/B</b> volta ao ponto inicial. O painel mostra só o passo atual, com poucos botões grandes; listas completas ficam no botão <b>Detalhes</b>.</li>
     </ol>
     <h3>Fora do VR</h3>
     <p>Arraste para girar a vista, pinça ou roda do mouse para aproximar, WASD/setas para andar e clique nas partes ou na lista ao lado.</p>
@@ -2961,6 +2983,7 @@ function renderTrainingUi(){
   backHome.disabled=backHome.disabled||layoutAnimating||removalState.active;
   backSelect.disabled=backSelect.disabled||layoutAnimating||removalState.active;
   if(typeof refreshRemovalUi==='function')refreshRemovalUi();
+  if(typeof renderGuide==='function')renderGuide();
 }
 function applyFlowLayout(modality){
   /* painel de instruções acompanha o conjunto do ensaio: ao selecionar a
@@ -3163,6 +3186,33 @@ function drawVrPanel(){
     mesh.userData.btn={action:action,label:label||'Botão do painel'}; vrPanel.add(mesh);
     vrButtons.push({mesh:mesh,action:action});
   }
+  if(!vrDetails&&typeof drawGuideVrPanel==='function'){
+    /* modo simples: sem abas nem listas — só o passo atual */
+    (function(){
+      var labels=[['⌖ NA FRENTE','front'],['▸ AO LADO DO PC','notebook'],
+        ['AFASTAR','away'],['OCULTAR','hidden']];
+      var bw=(w-56-18)/4;
+      labels.forEach(function(d,i){
+        var x=28+i*(bw+6),active=(panelDock===d[1]);
+        g.fillStyle=active?'#f2c230':'rgba(255,255,255,0.10)';
+        g.beginPath();g.roundRect(x,108,bw,34,9);g.fill();
+        g.fillStyle=active?'#14202e':'#eef4fa';
+        g.font='700 16px system-ui,sans-serif';g.textAlign='center';
+        g.fillText(d[0],x+bw/2,108+23);
+        addHit(x,108,bw,34,(function(kind){return function(){
+          setPanelDock(kind);drawVrPanel();
+        };})(d[1]),'Posição do painel: '+d[0]);
+      });
+    })();
+    drawGuideVrPanel(g,w,h,addHit);panelTexture.needsUpdate=true;return;
+  }
+  /* detalhes: voltar ao guia simples */
+  (function(){
+    g.fillStyle='#137333';g.beginPath();g.roundRect(28,164,190,30,9);g.fill();
+    g.fillStyle='#fff';g.font='700 17px system-ui,sans-serif';g.textAlign='center';
+    g.fillText('← GUIA SIMPLES',28+95,164+21);
+    addHit(28,164,190,30,function(){vrDetails=false;vrPanelMode='training';drawVrPanel();},'Voltar ao guia simples');
+  })();
   /* abas: um equipamento por vez, sem misturar numerações */
   var tabY=108,tabH=54,tabW=(w-56-6*(PART_GROUPS.length+1))/(PART_GROUPS.length+2);
   (function(){
@@ -3197,7 +3247,7 @@ function drawVrPanel(){
   })();
   /* posição do painel: recentralizar na frente, ancorar à direita do
      notebook, afastar para o leste ou ocultar — sem andar até o menu */
-  (function(){
+  if(!vrDetails)(function(){
     var labels=[['⌖ NA FRENTE','front'],['▸ AO LADO DO PC','notebook'],
       ['AFASTAR','away'],['OCULTAR','hidden']];
     var bw=(w-56-18)/4;
@@ -3279,11 +3329,11 @@ vrPanel.position.set(0.55,1.45,2.60); vrPanel.rotation.y=0.5; vrPanel.visible=fa
 
 
 /* ---------- mira VR precisa (um conjunto por controle) ----------
-   O raio termina no alvo; anel + ponto marcam o ponto exato, uma caixa
-   translúcida contorna o objeto e uma etiqueta nomeia o que está sob a
-   mira. Cores: cinza-azulado = sem alvo; verde = selecionável; laranja =
-   extremidade de cabo selecionada aguardando destino; vermelho no anel =
-   destino incompatível/ocupado. */
+   O raio termina no alvo; anel + ponto marcam o ponto exato, o próprio
+   objeto apontado muda de cor/brilho (sem caixa translúcida sobre ele) e
+   uma etiqueta nomeia o que está sob a mira. Cores: cinza-azulado = sem
+   alvo; verde = selecionável/destino compatível; laranja = extremidade de
+   cabo selecionada aguardando destino; vermelho = destino incompatível. */
 var AIM_COLORS={none:0x8fa3b8,select:0x2ee6a8,pending:0xff8c1a,invalid:0xff4d4d};
 function aimClamp(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
 function aimWrapLines(g,text,maxW,maxLines){
@@ -3354,25 +3404,13 @@ function createControllerAim(index){
     tick.position.set(t[0],t[1],0);tick.rotation.z=t[2];tick.renderOrder=41;marker.add(tick);
   });
   scene.add(marker);
-  var boxFillMat=new THREE.MeshBasicMaterial({
-    color:AIM_COLORS.select,transparent:true,opacity:0.09,depthTest:false});
-  var boxEdgeMat=new THREE.LineBasicMaterial({
-    color:AIM_COLORS.select,transparent:true,opacity:0.95,depthTest:false});
-  var boxGroup=new THREE.Group();boxGroup.visible=false;boxGroup.renderOrder=38;
-  var boxFill=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),boxFillMat);
-  boxFill.renderOrder=38;boxGroup.add(boxFill);
-  var boxEdges=new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),boxEdgeMat);
-  boxEdges.renderOrder=39;boxGroup.add(boxEdges);scene.add(boxGroup);
   return {index:index,ray:ray,marker:marker,markerMat:markerMat,
-    boxGroup:boxGroup,boxFillMat:boxFillMat,boxEdgeMat:boxEdgeMat,
-    label:createAimLabel(),lastBoxKey:'',lastBoxAt:0,boxSize:null};
+    label:createAimLabel(),tinted:[],tintKey:''};
 }
 function hideControllerAim(aim){
   if(!aim)return;
   aim.ray.visible=false;aim.marker.visible=false;
-  aim.boxGroup.visible=false;aim.label.sprite.visible=false;
-  aim.lastBoxKey='';aim.boxSize=null;
+  clearAimTint(aim);aim.label.sprite.visible=false;
 }
 
 /* ---------- controles VR + locomoção (mesmo padrão do simulador de falhas) ---------- */
@@ -3518,38 +3556,41 @@ function aimTargetInfo(hit){
   return {key:'object:'+o.uuid,kind:'object',title:'Objeto selecionável',
     subtitle:'Gatilho para selecionar',valid:true};
 }
-function aimBoxRoot(hit,info){
+function aimTintRoot(hit,info){
   var u=hit.object.userData||{};
-  if(info.kind==='panel'||u.terminalId)return hit.object;
+  if(info.kind==='panel')return null; /* botão do painel: anel + etiqueta bastam */
+  if(u.terminalId)return hit.object;
   if(u.connEnd)return hit.object.parent||hit.object;
-  if(u.connCable)return null; /* cabo longo: anel no ponto + etiqueta */
+  if(u.connCable)return hit.object; /* o próprio cabo muda de cor */
   if(u.partId&&parts[u.partId]&&parts[u.partId].group)return parts[u.partId].group;
   return hit.object;
 }
-function updateAimBox(aim,hit,info,color,now){
-  var root=aimBoxRoot(hit,info);
-  if(!root){aim.boxGroup.visible=false;aim.boxSize=null;aim.lastBoxKey='';return;}
-  if(aim.lastBoxKey!==info.key||now-aim.lastBoxAt>180){
-    aim.lastBoxKey=info.key;aim.lastBoxAt=now;
-    var box=new THREE.Box3().setFromObject(root);
-    if(box.isEmpty()){aim.boxGroup.visible=false;aim.boxSize=null;return;}
-    var size=box.getSize(new THREE.Vector3());
-    var center=box.getCenter(new THREE.Vector3());
-    var maxDim=Math.max(size.x,size.y,size.z);
-    if(maxDim>1.18||size.length()>1.5){
-      aim.boxGroup.visible=false;aim.boxSize=null;return;
-    }
-    var pad=0.014+Math.min(0.02,hit.distance*0.004);
-    aim.boxGroup.position.copy(center);
-    aim.boxGroup.scale.set(Math.max(size.x,0.025)+pad*2,
-      Math.max(size.y,0.025)+pad*2,Math.max(size.z,0.025)+pad*2);
-    aim.boxSize=size;
-  }
-  if(aim.boxSize){
-    aim.boxGroup.visible=true;
-    aim.boxFillMat.color.set(color);aim.boxEdgeMat.color.set(color);
-    aim.boxFillMat.opacity=0.085+0.025*Math.sin(elapsed*6+aim.index*1.7);
-  }
+function clearAimTint(aim){
+  if(!aim||!aim.tinted)return;
+  aim.tinted.forEach(function(t){t.mesh.material=t.orig;});
+  aim.tinted=[];aim.tintKey='';
+}
+function updateAimTint(aim,hit,info,color){
+  var root=aimTintRoot(hit,info);
+  var key=info.key+':'+color;
+  if(aim.tintKey===key)return;
+  clearAimTint(aim);
+  if(!root)return;
+  aim.tintKey=key;
+  var tint=new THREE.Color(color),count=0;
+  root.traverse(function(o){
+    if(count>=240||!o.isMesh||!o.material||o.visible===false)return;
+    var mats=Array.isArray(o.material)?o.material:[o.material];
+    var clones=mats.map(function(m){
+      var c=m.clone();
+      if(c.emissive){c.emissive=tint.clone();c.emissiveIntensity=0.55;}
+      else if(c.color)c.color=c.color.clone().lerp(tint,0.65);
+      return c;
+    });
+    aim.tinted.push({mesh:o,orig:o.material});
+    o.material=Array.isArray(o.material)?clones:clones[0];
+    count++;
+  });
 }
 var aimTmpHead=new THREE.Vector3(),aimTmpRight=new THREE.Vector3(),
     aimTmpUp=new THREE.Vector3(),aimTmpQuat=new THREE.Quaternion();
@@ -3585,7 +3626,7 @@ function updateControllerAim(ctrl,index,now){
   aimTmpRight.setFromMatrixColumn(camera.matrixWorld,0).normalize();
   aimTmpUp.setFromMatrixColumn(camera.matrixWorld,1).normalize();
   if(info){
-    updateAimBox(aim,hit,info,markerColor,now);
+    updateAimTint(aim,hit,info,markerColor);
     drawAimLabel(aim,info.title,info.subtitle,markerColor);
     var labelW=info.kind==='panel'?aimClamp(0.34+dist*0.10,0.38,0.58)
                                   :aimClamp(dist*0.42,0.36,0.95);
@@ -3610,7 +3651,7 @@ function updateControllerAim(ctrl,index,now){
     aim.label.sprite.position.copy(labelPos);
     aim.label.sprite.visible=true;
   }else{
-    aim.boxGroup.visible=false;aim.boxSize=null;aim.lastBoxKey='';
+    clearAimTint(aim);
     if(pending&&!(hit&&hit.blocker)){
       drawAimLabel(aim,'Escolha o terminal de destino',
         pending.name+' — '+pending.ends[pendingEnd.endIndex].label,AIM_COLORS.pending);
@@ -7144,6 +7185,269 @@ if(opEl('dpSafeBtn'))opEl('dpSafeBtn').addEventListener('click',dpConfirmSafe);
 if(opEl('dpEarthBtn'))opEl('dpEarthBtn').addEventListener('click',dpApplyEarth);
 refreshStartupUi();tdRefreshUi();dpRefreshUi();
 
+
+/* ---------- interface guiada simples (um passo de cada vez) ----------
+   Cartão único na página e no painel VR: só o passo atual, progresso
+   simples e no máximo 3 botões de ação. Listas longas de verificação,
+   inicialização, cabos e partes ficam recolhidas atrás de "Detalhes",
+   sem perder nenhuma lógica nem bloqueio de segurança existente. */
+var vrDetails=false;
+function guideOpenDetails(source){
+  if(source==='vr'){
+    vrDetails=true;
+    if(trainingState!=='modality')vrPanelMode='parts';
+    else if(guideCurrent('vr').step===2)vrPanelMode='connections';
+    else if(guideCurrent('vr').step===3)vrPanelMode='startup';
+    else vrPanelMode=selectedModality||'training';
+    drawVrPanel();return;
+  }
+  document.body.classList.add('showDetails');
+  var b=document.getElementById('guideDetailsBtn');
+  if(b){b.textContent='Detalhes ▾';b.setAttribute('aria-expanded','true');}
+}
+function guideChooseModality(id,source){
+  if(trainingState==='home')startTraining();
+  requestModality(id,source);
+}
+function guideRunState(){
+  if(selectedModality==='vlf'&&typeof vlfRun!=='undefined')return vlfRun;
+  if(selectedModality==='td'&&typeof tdRun!=='undefined')return tdRun;
+  if(selectedModality==='dp'&&typeof dpRun!=='undefined')return dpRun;
+  return null;
+}
+function guideNextCable(){
+  var order=['mains','pb-frida','pb-nb','ethernet','poe','usb','earth-frida',
+    'earth-pd','earth-phase-1','earth-phase-2','screen','rod-earth','pd-link',
+    'vse','jumper-l12','jumper-l23','cali-red','cali-black','pd-hv','at'];
+  var ids=order.filter(function(id){
+    return MODALITY_INFO[selectedModality].cables.indexOf(id)>=0;});
+  for(var i=0;i<ids.length;i++){
+    var c=cableById[ids[i]];
+    if(c&&!cableConnected(c)){
+      var free=c.ends.filter(function(e){return !e.fixed&&!e.terminal;})[0];
+      if(free)return {cable:c,end:free};
+    }
+  }
+  return null;
+}
+function guideCurrent(source){
+  source=source||'page';
+  var total=8;
+  function act(label,run,primary,disabled,big){
+    return {label:label,run:run,primary:!!primary,disabled:!!disabled,big:!!big};
+  }
+  if(trainingState!=='modality'||!selectedModality){
+    return {step:1,total:total,title:'Escolha o ensaio',
+      text:trainingMessage||'Toque em um dos três ensaios para começar. Os equipamentos se organizam sozinhos.',
+      actions:[
+        act('ENSAIO VLF',function(){guideChooseModality('vlf',source);},true,layoutAnimating,true),
+        act('TANGENTE DELTA',function(){guideChooseModality('td',source);},false,layoutAnimating,true),
+        act('DESCARGAS PARCIAIS',function(){guideChooseModality('dp',source);},false,layoutAnimating,true)]};
+  }
+  var mod=selectedModality,run=guideRunState();
+  if(removalState.active){
+    var rstep=removalCurrentStep();
+    return {step:8,total:total,title:'Remova os cabos',
+      text:removalState.done?'Remoção completa. Volte à seleção para o próximo ensaio.':
+        ('Remova agora: '+(rstep?rstep.label:'')+' ('+Math.min(removalState.index+1,removalState.steps.length)+' de '+removalState.steps.length+').'),
+      actions:[removalState.done?
+        act('Voltar à seleção de ensaio',function(){finishRemoval();},true,false,true):
+        act('Remover este item',function(){performRemovalStep();},true,false,true)]};
+  }
+  if(run&&(run.phase==='running'||run.phase==='rampdown')){
+    var info=(typeof notebookStartInfo==='function')?notebookStartInfo():{label:'Testando',detail:''};
+    var acts=[];
+    if(mod==='vlf')acts.push(act(vlfRun.paused?'▶ Retomar':'❚❚ Pausar',function(){vlfTogglePause();updateConnectionUi();},true,false));
+    acts.push(act('Interromper com segurança',function(){
+      if(mod==='vlf')vlfBeginFinish('Interrupção solicitada pelo operador.','INTERROMPIDO PELO OPERADOR (simulado)');
+      else if(mod==='td')tdBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');
+      else dpBeginFinish('Encerramento solicitado pelo operador.','ENCERRADO PELO OPERADOR (simulado)');
+      updateConnectionUi();
+    },mod!=='vlf',run.phase==='rampdown'));
+    acts.push(act('⛔ Emergência',function(){
+      if(mod==='vlf')vlfEmergency();else if(mod==='td')tdEmergency();else dpEmergency();
+      updateConnectionUi();
+    },false,false));
+    return {step:6,total:total,title:info.label,
+      text:(info.detail?info.detail+'. ':'')+'Não toque nos cabos enquanto houver tensão.',actions:acts};
+  }
+  if(run&&run.phase==='discharge'){
+    var missing=rodMissingPhases();
+    return {step:7,total:total,title:'Descarregue com a vara',
+      text:'Tensão zero. Descarregue '+(missing.join(', ')||'as fases')+' tocando em cada terminal olhal com a vara aterrada.',
+      actions:[
+        act('Selecionar vara de manobra',function(){rodSelectAction();updateConnectionUi();},!rodState.armed,false),
+        act('Descarregar '+(missing[0]||'—')+' com a vara',function(){applyRodToPhase(missing[0]);},rodState.armed,!missing.length)]};
+  }
+  if(run&&run.phase==='safe'){
+    return {step:7,total:total,title:'Confirme e aterre',
+      text:run.safeConfirmed?'Aplique o aterramento de segurança para encerrar e gerar o relatório.':
+        'Descarga feita. Confirme a condição segura do circuito.',
+      actions:[run.safeConfirmed?
+        act('Aplicar aterramento de segurança',function(){
+          if(mod==='vlf')vlfApplyEarth();else if(mod==='td')tdApplyEarth();else dpApplyEarth();
+          updateConnectionUi();},true,false,true):
+        act('Confirmar condição segura',function(){
+          if(mod==='vlf')vlfConfirmSafe();else if(mod==='td')tdConfirmSafe();else dpConfirmSafe();
+          updateConnectionUi();},true,false,true)]};
+  }
+  var r=readiness();
+  if(!r.ready){
+    if(pendingEnd){
+      var pc=cableById[pendingEnd.cableId];
+      return {step:2,total:total,title:'Ligue o cabo',
+        text:'Agora toque no terminal de destino de: '+pc.name+'. O destino certo fica verde ao apontar.',
+        actions:[act('Cancelar seleção',function(){pendingEnd=null;refreshTerminalMarkers();updateConnectionUi();},false,false)]};
+    }
+    var doorClosed=(typeof cubDoors!=='undefined'&&cubDoors.cable&&cubDoors.cable.target===0);
+    var next=guideNextCable();
+    var acts2=[];
+    if(doorClosed)acts2.push(act('Abrir a porta de cabos',function(){toggleCubDoor('cable');updateConnectionUi();},true,false,true));
+    else if(next)acts2.push(act('Selecionar: '+next.cable.name,function(){selectCableEnd(next.cable.id,next.end.index);},true,false,true));
+    return {step:2,total:total,title:'Conecte os cabos ('+r.done+' de '+r.total+')',
+      text:'Falta: '+r.missing[0]+'. Toque numa extremidade de cabo e depois no terminal de destino.',
+      actions:acts2};
+  }
+  if(typeof bootState!=='undefined'&&!startupReady()){
+    var b=bootState,acts3=[],txt='';
+    if(b.booting){txt='Aguarde o FRIDA TD inicializar…';acts3.push(act('Inicializando…',function(){},true,true,true));}
+    else if(!b.power){txt='Ligue o FRIDA TD na chave geral.';acts3.push(act('Ligar FRIDA TD',function(){bootAction('power');},true,false,true));}
+    else if(b.transfer==='idle'||b.transfer==='menu'){
+      if(FRIDA_MENU[b.menuIndex]==='Controle via software'){
+        txt='Pressione o botão giratório para confirmar “Controle via software”.';
+        acts3.push(act('Pressionar o giratório',function(){bootAction('knobPress');},true,false,true));
+      }else{
+        txt='Gire o botão giratório até “Controle via software” (agora: “'+FRIDA_MENU[b.menuIndex]+'”).';
+        acts3.push(act('Girar o botão giratório ▸',function(){bootAction('knobRotate');},true,false,true));
+      }
+    }
+    else if(b.transfer==='awaitPower'){txt='O display pede: aperte o botão POWER, o de cima.';acts3.push(act('Botão POWER (de cima)',function(){bootAction('keyPower');},true,false,true));}
+    else if(b.transfer==='awaitI'){txt='Agora aperte o botão “I”, logo abaixo do POWER.';acts3.push(act('Botão I (abaixo do POWER)',function(){bootAction('keyI');},true,false,true));}
+    else if(!b.notebookPower){txt='Ligue o notebook.';acts3.push(act('Ligar notebook',function(){bootAction('notebook');},true,false,true));}
+    else if(!b.softwareOpen){txt='Abra o BAUR Software no notebook.';acts3.push(act('Abrir BAUR Software',function(){bootAction('software');},true,false,true));}
+    else if(b.searching){txt='O software está procurando o FRIDA TD…';acts3.push(act('Procurando…',function(){},true,true,true));}
+    else{txt='Reconheça o FRIDA TD no software para liberar o ensaio.';acts3.push(act('Reconhecer FRIDA TD',function(){bootAction('recognize');},true,false,true));}
+    return {step:3,total:total,title:'Ligue e conecte',text:txt,actions:acts3};
+  }
+  /* confirmações um a um (verificação + intertravamentos + calibração) */
+  var checks=[];
+  if(mod==='vlf'&&typeof vlfChecks!=='undefined'){
+    [['xlpe','Confirmo: cabo XLPE 13,8 kV identificado'],
+     ['shield','Confirmo: blindagem individual das fases'],
+     ['jumperIntegrity','Confirmo: jumpers de AT íntegros e classificados'],
+     ['distances','Confirmo: isolamento e distâncias de segurança']
+    ].forEach(function(d){if(!vlfChecks[d[0]])checks.push({label:d[1],run:function(){vlfChecks[d[0]]=true;updateConnectionUi();}});});
+    var load=vlfLoad(vlfConfig());
+    if(!load.valid||load.overCapacity)
+      return {step:4,total:total,title:'Ajuste a configuração',
+        text:'A carga capacitiva está fora da capacidade configurada do FRIDA TD. Ajuste tensão, frequência ou capacitância em Detalhes.',
+        actions:[act('Abrir Detalhes',function(){guideOpenDetails(source);},true,false,true)]};
+  }
+  var safetyObj=(mod==='vlf'&&typeof vlfSafety!=='undefined')?vlfSafety:
+    (mod==='td'&&typeof tdSafety!=='undefined')?tdSafety:
+    (mod==='dp'&&typeof dpSafety!=='undefined')?dpSafety:null;
+  var safetyDefs=(mod==='vlf'&&typeof vlfSafetyDefs!=='undefined')?vlfSafetyDefs:
+    (typeof opSafetyDefs!=='undefined'?opSafetyDefs:[]);
+  if(safetyObj)safetyDefs.forEach(function(d){
+    if(!safetyObj[d[0]])checks.push({label:'Confirmo: '+d[1],run:function(){safetyObj[d[0]]=true;updateConnectionUi();}});
+  });
+  if(checks.length){
+    return {step:4,total:total,title:'Confirme a segurança',
+      text:'Confira no circuito e confirme um item de cada vez. Faltam '+checks.length+'.',
+      actions:[act(checks[0].label,checks[0].run,true,false,true)]};
+  }
+  if(mod==='dp'&&typeof dpRun!=='undefined'&&!dpRun.calDone){
+    if(dpRun.calPhase==='calibrating')
+      return {step:4,total:total,title:'Calibrando com o cali',text:'Aguarde a calibração IEC 60270 terminar.',
+        actions:[act('Calibrando…',function(){},true,true,true)]};
+    return {step:4,total:total,title:'Calibre com o cali',
+      text:'A calibração IEC 60270 é obrigatória antes de medir descargas parciais.',
+      actions:[act('Calibrar com cali (IEC 60270)',function(){dpCalibrate();updateConnectionUi();},true,!dpCanCalibrate(),true)]};
+  }
+  var canStart=(mod==='vlf')?vlfCanStart():(mod==='td')?tdCanStart():dpCanStart();
+  return {step:5,total:total,title:'Tudo certo — inicie o teste',
+    text:canStart?'Montagem e verificação completas. Inicie pelo notebook; o teste dura 10 segundos.':
+      'Ainda falta algum item da verificação. Abra Detalhes para ver a lista completa.',
+    actions:[act('▶ Iniciar no notebook',function(){startCurrentTestFromNotebook();},true,!canStart,true)]};
+}
+function renderGuide(){
+  var card=document.getElementById('guideCard');
+  if(!card||typeof trainingState==='undefined')return;
+  var g=guideCurrent('page');
+  var prog=document.getElementById('guideProgress');
+  if(prog)prog.textContent='Passo '+g.step+' de '+g.total+
+    (selectedModality?' · '+MODALITY_INFO[selectedModality].name:'');
+  var fill=document.getElementById('guideBarFill');
+  if(fill)fill.style.width=Math.round(g.step/g.total*100)+'%';
+  var t=document.getElementById('guideTitle');if(t)t.textContent=g.title;
+  var tx=document.getElementById('guideText');if(tx)tx.textContent=g.text;
+  var holder=document.getElementById('guideActions');
+  if(holder){
+    holder.innerHTML='';
+    g.actions.slice(0,3).forEach(function(a){
+      var b=document.createElement('button');b.type='button';b.textContent=a.label;
+      b.className=(a.primary?'primary ':'')+(a.big?'big':'');
+      b.disabled=!!a.disabled;
+      b.addEventListener('click',function(){a.run();renderGuide();});
+      holder.appendChild(b);
+    });
+  }
+}
+function drawGuideVrPanel(g,w,h,addHit){
+  var guide=guideCurrent('vr'),y=216;
+  g.textAlign='left';g.fillStyle='#f2c230';g.font='800 24px system-ui,sans-serif';
+  g.fillText('PASSO '+guide.step+' DE '+guide.total+
+    (selectedModality?' · '+MODALITY_INFO[selectedModality].name:''),32,y);y+=18;
+  g.fillStyle='rgba(255,255,255,0.14)';g.beginPath();g.roundRect(28,y,w-56,12,6);g.fill();
+  g.fillStyle='#c8102e';g.beginPath();
+  g.roundRect(28,y,(w-56)*guide.step/guide.total,12,6);g.fill();y+=44;
+  g.fillStyle='#eef4fa';g.font='800 40px system-ui,sans-serif';
+  y=wrapVrText(g,guide.title,32,y+34,w-64,46,2)+10;
+  g.fillStyle='#c7d5e2';g.font='500 29px system-ui,sans-serif';
+  y=wrapVrText(g,guide.text,32,y+30,w-64,38,5)+26;
+  function addBtn(label,action,primary,disabled,big){
+    var bh=big?86:64;
+    g.fillStyle=disabled?'rgba(255,255,255,0.05)':(primary?'#c8102e':'rgba(255,255,255,0.12)');
+    g.beginPath();g.roundRect(28,y,w-56,bh,16);g.fill();
+    g.fillStyle=disabled?'#7d8b99':'#ffffff';
+    g.font='800 '+(big?30:26)+'px system-ui,sans-serif';g.textAlign='center';
+    var text=label;
+    while(g.measureText(text).width>w-96&&text.length>8)text=text.slice(0,-2);
+    if(text!==label)text=text.slice(0,-1)+'…';
+    g.fillText(text,w/2,y+bh/2+10);g.textAlign='left';
+    if(!disabled)addHit(28,y,w-56,bh,action,label);
+    y+=bh+14;
+  }
+  guide.actions.slice(0,3).forEach(function(a){
+    addBtn(a.label,function(){a.run();drawVrPanel();renderGuide();},a.primary,a.disabled,a.big);
+  });
+  addBtn('Detalhes ▸',function(){guideOpenDetails('vr');},false,false,false);
+  if(trainingState==='modality'&&!removalState.active&&
+     !(typeof anyTestRunning==='function'&&anyTestRunning()))
+    addBtn('Trocar de ensaio',function(){backToSelect('vr');},false,layoutAnimating,false);
+}
+/* recolhe as listas longas da página atrás do botão Detalhes */
+(function(){
+  var box=document.getElementById('trainingBox');
+  var card=document.getElementById('guideCard');
+  if(!box||!card)return;
+  var wrap=document.createElement('div');wrap.id='detailsWrap';
+  (card.parentNode||box).insertBefore(wrap,card.nextSibling);
+  ['trainingIntro','equipmentPresentBtns','equipmentInfo','startTrainingBtn',
+   'modalitySelect','modalitySummary','startupPanel','backActions','cubControls',
+   'breakerState','connectionArea','vlfPanel','tdPanel','dpPanel','removalPanel',
+   'partGrid','infoBox'].forEach(function(id){
+    var el=document.getElementById(id);if(el)wrap.appendChild(el);
+  });
+  var btn=document.getElementById('guideDetailsBtn');
+  if(btn)btn.addEventListener('click',function(){
+    var open=document.body.classList.toggle('showDetails');
+    btn.textContent=open?'Detalhes ▾':'Detalhes ▸';
+    btn.setAttribute('aria-expanded',open?'true':'false');
+  });
+  renderGuide();
+})();
+
 /* destaque ao apontar (hover) nos conectores ENSAIO L1/L2/L3 */
 var hoverId=null;
 var hoverRing=new THREE.Mesh(new THREE.TorusGeometry(0.052,0.006,10,32),
@@ -7225,6 +7529,13 @@ renderer.setAnimationLoop(function(){
   }
   ledG2.material.emissiveIntensity=(typeof bootState!=='undefined'&&bootState&&bootState.power)?(0.9+0.5*Math.sin(elapsed*2.4)):0.05;
   updatePanelDock(dt);
+  if(elapsed-(renderGuide._t||0)>0.3&&
+     ((typeof anyTestRunning==='function'&&anyTestRunning())||
+      (typeof bootState!=='undefined'&&(bootState.booting||bootState.searching))||
+      (typeof dpRun!=='undefined'&&dpRun.calPhase==='calibrating'))){
+    renderGuide._t=elapsed;renderGuide();
+    if(!vrDetails)drawVrPanel();
+  }
   updateVrAim();
   if(renderer.xr.isPresenting){
     updateVrLocomotion(dt);
