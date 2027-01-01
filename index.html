@@ -11,11 +11,13 @@
 @media(prefers-color-scheme:dark){:root{--bg:#0c131c;--panel:#141f2c;--panel2:#101926;--ink:#e8eff6;--muted:#9db0c2;--line:#2a3a4c;--accent:#e63950;--accent2:#35b6dd}}
 *{box-sizing:border-box}html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-button{font:inherit;cursor:pointer;min-height:40px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:600}
+button{font:inherit;cursor:pointer;min-height:40px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:600;box-shadow:0 1px 2px rgba(16,32,48,.10),inset 0 1px 0 rgba(255,255,255,.55);transition:border-color .15s,box-shadow .15s,transform .12s,background .15s}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
 button:hover{border-color:var(--accent)}button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-#stage{position:relative;height:64svh;min-height:390px;background:#0a1119;overflow:hidden;touch-action:none}
+#stage{position:relative;height:64svh;min-height:390px;background:#cfd8df;overflow:hidden;touch-action:none;box-shadow:inset 0 -1px 0 rgba(16,32,48,.18)}
 #stage canvas{display:block}
-.chip{position:absolute;background:var(--chip);color:var(--chip-ink);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;pointer-events:none;max-width:78%}
+.chip{position:absolute;background:var(--chip);color:var(--chip-ink);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 13px;font-size:14px;line-height:1.35;pointer-events:none;max-width:78%;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 8px 24px rgba(5,15,25,.35)}
 #chipTitle{top:12px;left:12px}#chipTitle b{font-size:17px}
 #chipHint{bottom:12px;left:12px;font-size:13px;max-width:calc(100% - 190px)}
 #vrBtn{position:absolute;top:12px;right:12px;background:var(--accent);border-color:var(--accent);color:#fff;font-size:16px;padding:12px 18px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.45);z-index:3}
@@ -28,7 +30,7 @@ button:hover{border-color:var(--accent)}button[aria-pressed="true"]{background:v
 main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(300px,430px) 1fr;align-items:start}
 @media(max-width:860px){main{grid-template-columns:1fr}#stage{height:58svh;min-height:350px}}
 @media(max-width:640px){#vrBtn{top:auto;bottom:170px;right:12px;font-size:14.5px;padding:10px 14px}#lidBtn{top:auto;bottom:224px;right:12px}#chipHint{max-width:calc(100% - 168px)}}
-section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(16,32,48,.08)}
 h2{margin:0 0 10px;font-size:18px}h3{margin:16px 0 8px;font-size:15px}h3:first-child{margin-top:0}
 p{margin:6px 0;line-height:1.55}.muted{color:var(--muted);font-size:14px}
 .partgrid{display:grid;gap:14px}
@@ -50,7 +52,7 @@ ol{margin:8px 0;padding-left:22px;line-height:1.65}
 .guideCard{border:2px solid var(--accent);border-radius:14px;background:var(--panel);padding:14px;margin:10px 0}
 .guideProgress{font-size:13px;font-weight:800;letter-spacing:.05em;color:var(--accent2);text-transform:uppercase}
 .guideBar{height:8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin:8px 0;overflow:hidden}
-.guideBar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.guideBar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .35s ease}
 #guideTitle{font-size:21px;margin:4px 0}
 #guideText{font-size:17px;line-height:1.45;margin:6px 0 12px}
 .guideActions{display:grid;gap:9px}
@@ -404,10 +406,11 @@ if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRec
 }
 
 var stage=document.getElementById('stage');
-var renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
 renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.04;
+if('outputColorSpace' in renderer&&THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.xr.enabled=true;
 stage.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
@@ -417,15 +420,25 @@ var camera=new THREE.PerspectiveCamera(58,1,0.05,60);
 var rig=new THREE.Group(); rig.add(camera); scene.add(rig);
 camera.position.set(0,1.6,0);
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x9aa4ae,1.55));
-var sun=new THREE.DirectionalLight(0xfff6e8,2.0);
-sun.position.set(2.5,5.2,2.5); sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-7;sun.shadow.camera.right=7;sun.shadow.camera.top=6;sun.shadow.camera.bottom=-6;
-sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.02;
-scene.add(sun);
-var fill=new THREE.DirectionalLight(0xeaf2ff,0.75); fill.position.set(-4,3.2,3); scene.add(fill);
-var fill2=new THREE.DirectionalLight(0xffffff,0.45); fill2.position.set(4,3,-3); scene.add(fill2);
+/* Iluminação de sala industrial clara: IBL procedural (reflexo de ambiente
+   nos metais, sem HDR externo) + uma luz principal com sombra suave e
+   dois preenchimentos fracos sem sombra — orçamento pensado p/ Quest 2. */
+try{
+  var pmrem=new THREE.PMREMGenerator(renderer);
+  scene.environment=pmrem.fromScene(new THREE.RoomEnvironment(),0.04).texture;
+  if('environmentIntensity' in scene)scene.environmentIntensity=0.42;
+  pmrem.dispose();
+}catch(e){/* sem IBL, as luzes abaixo seguram a cena */}
+scene.add(new THREE.HemisphereLight(0xf4f8ff,0x8d979f,0.85));
+var sun=new THREE.DirectionalLight(0xfff3e2,2.35);
+sun.position.set(2.6,5.4,2.2); sun.castShadow=true;
+sun.shadow.mapSize.set(1536,1536);
+sun.shadow.camera.left=-6.5;sun.shadow.camera.right=6.5;sun.shadow.camera.top=5.5;sun.shadow.camera.bottom=-5.5;
+sun.shadow.camera.near=0.5;sun.shadow.camera.far=16;
+sun.shadow.bias=-0.0003; sun.shadow.normalBias=0.025; sun.shadow.radius=4;
+scene.add(sun); scene.add(sun.target); sun.target.position.set(1.2,0,0.4);
+var fill=new THREE.DirectionalLight(0xe8f1fb,0.5); fill.position.set(-4,3.4,3.2); scene.add(fill);
+var fill2=new THREE.DirectionalLight(0xffffff,0.28); fill2.position.set(4.5,3,-3.5); scene.add(fill2);
 
 /* ---------- materiais ---------- */
 function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?0.55:r,metalness:m==null?0.15:m});}
@@ -3787,7 +3800,9 @@ function togglePanel(){
   if(headWorldPos().distanceTo(vrPanel.position)>1.7){summonPanel();return;}
   setPanelDock('hidden');
 }
+var vrVel=new THREE.Vector3(); /* velocidade suavizada da locomoção VR */
 function resetVrPosition(){
+  vrVel.set(0,0,0);
   rig.rotation.y=SPAWN.rot; rig.position.y=0;
   var head=headWorldPos();
   rig.position.x+=SPAWN.x-head.x; rig.position.z+=SPAWN.z-head.z;
@@ -3859,6 +3874,7 @@ function updateVrLocomotion(dt){
     });
   });
   var ax=stickAxes(left);
+  var vrTarget=new THREE.Vector3();
   if(ax){
     var mx=deadZone(ax.x),mz=deadZone(ax.y);
     if(mx||mz){
@@ -3867,9 +3883,14 @@ function updateVrLocomotion(dt){
       if(move.length()>1)move.normalize();
       var srcL=left.userData.inputSource;
       var boost=!!(srcL&&srcL.gamepad&&srcL.gamepad.buttons[1]&&srcL.gamepad.buttons[1].pressed);
-      rig.position.addScaledVector(move,(boost?2.7:1.5)*dt);
-      keepHeadInRoom();
+      vrTarget.copy(move).multiplyScalar(boost?2.7:1.5);
     }
+  }
+  /* aceleração/freio suaves: sem tranco ao soltar a alavanca */
+  vrVel.lerp(vrTarget,1-Math.exp(-dt*7));
+  if(vrVel.lengthSq()>0.000004){
+    rig.position.addScaledVector(vrVel,dt);
+    keepHeadInRoom();
   }
   var rax=stickAxes(rightCtrl),rx=rax?rax.x:0;
   if(snapReady&&Math.abs(rx)>0.7){
@@ -3965,7 +3986,8 @@ stage.addEventListener('pointerup',endPointer);
 stage.addEventListener('pointercancel',function(e){delete pointers[e.pointerId];pinchD=0;downAt=null;});
 stage.addEventListener('wheel',function(e){
   e.preventDefault();
-  cam.tDist=Math.max(0.55,Math.min(8,cam.tDist*(e.deltaY>0?1.1:0.9)));
+  var dy=e.deltaMode===1?e.deltaY*16:e.deltaY; /* linhas -> px */
+  cam.tDist=Math.max(0.55,Math.min(8,cam.tDist*Math.exp(dy*0.0011)));
 },{passive:false});
 
 /* ---------- entrada VR (requestSession direto no clique) ---------- */
@@ -7752,6 +7774,127 @@ stage.addEventListener('pointermove',function(e){
 });
 stage.addEventListener('pointerleave',function(){setHover(null);});
 
+
+/* ================================================================
+   EVOLUÇÃO VISUAL (2027-01-01) — materiais PBR com microtextura
+   procedural, detalhes industriais e orçamento de sombras.
+   Não altera sequências, intertravamentos, guia, mira nem telas:
+   os detalhes novos são decorativos e ficam fora de pickables.
+   ================================================================ */
+(function visualPass(){
+  /* microtexturas procedurais reutilizadas (canvas, offline) */
+  function microTex(kind){
+    var seed=kind.length*7919+13;
+    function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+    var t=canvasTex(256,256,function(g,w,h){
+      g.fillStyle='#808080';g.fillRect(0,0,w,h);
+      if(kind==='brushed'){ /* metal escovado: riscos horizontais */
+        for(var i=0;i<900;i++){var y=rnd()*h,v=96+Math.floor(rnd()*64);
+          g.strokeStyle='rgba('+v+','+v+','+v+',0.55)';g.lineWidth=1;
+          g.beginPath();g.moveTo(0,y);g.lineTo(w,y+(rnd()-0.5)*2);g.stroke();}
+      }else if(kind==='paint'){ /* pintura industrial: casca de laranja fina */
+        for(var i=0;i<5200;i++){var v=112+Math.floor(rnd()*34);
+          g.fillStyle='rgba('+v+','+v+','+v+',0.6)';
+          g.beginPath();g.arc(rnd()*w,rnd()*h,0.6+rnd()*1.5,0,7);g.fill();}
+      }else if(kind==='rubber'){ /* borracha: grão grosso */
+        for(var i=0;i<2600;i++){var v=88+Math.floor(rnd()*72);
+          g.fillStyle='rgba('+v+','+v+','+v+',0.65)';
+          g.fillRect(rnd()*w,rnd()*h,1+rnd()*2.4,1+rnd()*2.4);}
+      }else{ /* parede/piso: mancha bem sutil */
+        for(var i=0;i<380;i++){var v=116+Math.floor(rnd()*26);
+          g.fillStyle='rgba('+v+','+v+','+v+',0.35)';
+          g.beginPath();g.ellipse(rnd()*w,rnd()*h,6+rnd()*26,4+rnd()*14,rnd()*3,0,7);g.fill();}
+        for(var j=0;j<2200;j++){var v2=110+Math.floor(rnd()*38);
+          g.fillStyle='rgba('+v2+','+v2+','+v2+',0.4)';g.fillRect(rnd()*w,rnd()*h,1.4,1.4);}
+      }
+    });
+    t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3,3);
+    t.colorSpace=THREE.NoColorSpace||''; return t;
+  }
+  var texBrushed=microTex('brushed'),texPaint=microTex('paint'),
+      texRubber=microTex('rubber'),texWall=microTex('wall');
+  function skin(m,tex,bump,envI){
+    if(!m)return; m.bumpMap=tex; m.bumpScale=bump;
+    if(envI!=null)m.envMapIntensity=envI; m.needsUpdate=true;
+  }
+  [M.alu,M.aluDark,M.steel,M.darkSteel].forEach(function(m){skin(m,texBrushed,0.6,1.15);});
+  [envMat.tray,envMat.duct,envMat.shell,envMat.shell2,envMat.door,envMat.doorDark]
+    .forEach(function(m){skin(m,texPaint,0.5,0.8);});
+  [M.white,M.panel,M.red,M.yellow,M.green,M.bench,M.benchTop]
+    .forEach(function(m){skin(m,texPaint,0.45,0.65);});
+  [M.black,M.rubber,M.redCable].forEach(function(m){skin(m,texRubber,0.8,0.35);});
+  [envMat.wall,envMat.wallLow,envMat.ceil,envMat.column]
+    .forEach(function(m){skin(m,texWall,0.35,0.3);});
+  skin(envMat.seam,texBrushed,0.5,0.9); skin(envMat.skirt,texRubber,0.6,0.4);
+  M.screen.roughness=0.16; M.screen.envMapIntensity=1.25; M.screen.needsUpdate=true;
+  /* piso epóxi: reflexo controlado + grão, sem virar espelho */
+  floor.material.roughness=0.42; floor.material.bumpMap=texWall;
+  floor.material.bumpScale=0.5; floor.material.envMapIntensity=0.55;
+  floor.material.needsUpdate=true;
+
+  /* ---- detalhes industriais decorativos (fora da mira/pick) ---- */
+  function deco(mesh){mesh.castShadow=false;mesh.receiveShadow=true;return mesh;}
+  /* canaleta de rodapé + eletrodutos e caixas de passagem nas paredes */
+  deco(box(10.7,0.09,0.05,envMat.tray,0.55,0.17,ROOM.z0+0.045));
+  deco(box(0.05,0.09,8.0,envMat.tray,ROOM.x0+0.045,0.17,0.8));
+  [-3.85,-2.92,0.95].forEach(function(x){ /* descidas dos painéis/tomada */
+    var c=cyl(0.021,0.021,2.5,envMat.tray,x+0.52,1.45,ROOM.z0+0.05,scene,10);deco(c);
+    deco(box(0.13,0.17,0.06,envMat.shell2,x+0.52,2.62,ROOM.z0+0.05));
+  });
+  var conduit=cyl(0.024,0.024,10.7,envMat.tray,0.55,2.98,ROOM.z0+0.06,scene,10);
+  conduit.rotation.z=Math.PI/2; deco(conduit);
+  /* tubulação de incêndio no teto + chuveiros + detectores de fumaça */
+  var pipe=cyl(0.035,0.035,10.4,M.red,-0.2,3.34,2.55,scene,12);
+  pipe.rotation.z=Math.PI/2; deco(pipe);
+  for(var px=-4.6;px<=4.6;px+=1.85){
+    deco(cyl(0.012,0.012,0.14,M.darkSteel,px,3.24,2.55,scene,8));
+    deco(cyl(0.045,0.02,0.03,M.steel,px,3.16,2.55,scene,12));
+  }
+  [[-3.2,-0.6],[0.4,1.4],[3.9,-0.6],[-1.2,3.9]].forEach(function(p){
+    deco(cyl(0.055,0.065,0.035,M.white,p[0],ROOM.h-0.02,p[1],scene,16));
+  });
+  /* luz de emergência sobre a porta + placa de rota já existe */
+  var emerg=box(0.34,0.13,0.06,new THREE.MeshStandardMaterial({
+    color:0xeafff0,emissive:0x2fae5f,emissiveIntensity:0.85,roughness:0.4}),
+    -3.4,2.42,ROOM.z1-0.06); deco(emerg);
+  /* base/canaleta sob a fileira de cubículos + parafusos das tampas */
+  deco(box(4.30,0.09,1.52,envMat.seam,3.32,0.045,-1.58));
+  deco(box(4.30,0.025,0.06,envMat.dark,3.32,0.10,-0.85));
+  for(var bx=1.35;bx<=5.3;bx+=0.55)
+    deco(cyl(0.014,0.014,0.02,M.darkSteel,bx,0.115,-0.85,scene,10));
+  /* ralo de piso e junta de dilatação transversal */
+  var drain=cyl(0.11,0.11,0.012,envMat.dark,-3.6,0.006,2.9,scene,24); deco(drain);
+  for(var di=0;di<5;di++) deco(box(0.16,0.014,0.018,M.steel,-3.6,0.008,2.83+di*0.035));
+  deco(box(10.9,0.004,0.035,envMat.seam,0.55,0.003,0.95));
+  /* parafusos nos cantos das portas dos cubículos vizinhos */
+  [1.68,2.50,4.14,4.96].forEach(function(cx){
+    [[-0.32,2.16],[0.32,2.16],[-0.32,0.18],[0.32,0.18]].forEach(function(o){
+      var sc=cyl(0.011,0.011,0.012,M.darkSteel,cx+o[0],o[1],-0.845,scene,10);
+      sc.rotation.x=Math.PI/2; deco(sc);
+    });
+  });
+  /* etiquetas de identificação adicionais (sem inventar procedimento) */
+  signPlane(['QUADRO DE','COMANDO'],0.52,0.34,'#eef1f3','#26313d',-0.55,2.15,ROOM.z0+0.03,0,'#0b7ea4');
+  signPlane(['NÃO OBSTRUIR','O CORREDOR'],0.66,0.34,'#f2c230','#14202e',5.35,2.1,ROOM.z0+0.03,0,'#14202e');
+
+  /* ---- orçamento de sombras p/ Quest 2 ----
+     Peças minúsculas não projetam (sombra invisível, custo real);
+     superfícies grandes e equipamentos continuam projetando. */
+  var casters=0,meshes=0;
+  scene.traverse(function(o){
+    if(!o.isMesh)return; meshes++;
+    if(o.castShadow&&o.geometry){
+      o.geometry.computeBoundingSphere();
+      var r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius:1;
+      var sc=Math.max(Math.abs(o.scale.x),Math.abs(o.scale.y),Math.abs(o.scale.z));
+      if(r*sc<0.028)o.castShadow=false;
+    }
+    if(o.castShadow)casters++;
+  });
+  window.__fridaVisualStats={meshes:meshes,shadowCasters:casters,
+    lights:4,shadowMap:1536,envMap:!!scene.environment};
+})();
+
 /* ---------- loop ---------- */
 function resize(){
   var w=stage.clientWidth,h=stage.clientHeight;
@@ -7815,7 +7958,7 @@ renderer.setAnimationLoop(function(){
     if(strafe||fwd)moveDesktopBy(strafe,fwd,dt*1.5);
     if(moveKeys.q)cam.tAz+=dt*1.4;
     if(moveKeys.e)cam.tAz-=dt*1.4;
-    var k=Math.min(1,dt*7);
+    var k=1-Math.exp(-dt*6.5); /* damping independente da taxa de quadros */
     cam.az+=(cam.tAz-cam.az)*k; cam.el+=(cam.tEl-cam.el)*k;
     cam.dist+=(cam.tDist-cam.dist)*k;
     cam.tx+=(cam.tTx-cam.tx)*k; cam.ty+=(cam.tTy-cam.ty)*k; cam.tz+=(cam.tTz-cam.tz)*k;
